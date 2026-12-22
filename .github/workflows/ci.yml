@@ -2,14 +2,23 @@ name: ci
 
 on:
   push:
-    branches: [main, "wp/**"]
+    branches: [main, "wp/**", "claude/**"]
     paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
     paths-ignore: ["docs/**", "**/*.md"]
+  workflow_call:  # release.yml
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+# What a package says about its publisher: repository variables (Settings > Secrets and variables > Actions).
+env:
+  PRODUCT_ARGS: >-
+    -DTACHYON_REQUIRE_DOCS=ON
+    "-DTACHYON_VENDOR=${{ vars.TACHYON_VENDOR || 'Tachyon' }}"
+    "-DTACHYON_SUPPORT_CONTACT=${{ vars.TACHYON_SUPPORT_CONTACT }}"
 
 jobs:
   linux:
@@ -26,7 +35,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build clang-18 libclang-rt-18-dev clang-format-18 \
-            libdw-dev libelf-dev libcurl4-openssl-dev libsdl2-dev libgl-dev xvfb
+            libdw-dev libelf-dev libcurl4-openssl-dev libsdl2-dev libgl-dev xvfb \
+            python3-markdown desktop-file-utils lintian
           sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
           sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
       - uses: actions/cache@v4
@@ -34,7 +44,9 @@ jobs:
           path: build/_deps
           key: deps-${{ runner.os }}-${{ hashFiles('cmake/dependencies.cmake') }}
       - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
+        run: |
+          # python3-markdown belongs to the system's Python, which is not always the first one in PATH.
+          cmake --preset ${{ matrix.preset }} -DPython3_EXECUTABLE=/usr/bin/python3 ${{ env.PRODUCT_ARGS }}
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }}
       - name: Test
@@ -56,6 +68,34 @@ jobs:
         run: |
           files=$(git ls-files '*.h' '*.hpp' '*.c' '*.cpp' | grep -v '^third_party/' || true)
           [ -z "$files" ] || clang-format-18 --dry-run --Werror $files
+      - name: Package
+        if: matrix.preset == 'linux-release'
+        run: |
+          (cd build/linux-release && cpack -B "$PWD/packages")
+          rm -rf build/linux-release/packages/_CPack_Packages
+          ls -l build/linux-release/packages
+          lintian --fail-on error --suppress-tags-from-file packaging/test/lintian-ignored \
+            build/linux-release/packages/*.deb
+      - name: Install and use the package
+        if: matrix.preset == 'linux-release'
+        run: packaging/test/smoke_linux.sh build/linux-release/packages/*.deb build/linux-release/packages/*.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: matrix.preset == 'linux-release'
+        with:
+          name: packages-linux
+          path: build/linux-release/packages
+      - name: Collect the debug information of this build
+        if: matrix.preset == 'linux-release'
+        run: |
+          mkdir symbols
+          for p in agent cli report viewer; do
+            objcopy --only-keep-debug --compress-debug-sections build/linux-release/bin/tachyon-$p symbols/tachyon-$p.debug
+          done
+      - uses: actions/upload-artifact@v4
+        if: matrix.preset == 'linux-release'
+        with:
+          name: symbols-linux
+          path: symbols
 
   windows:
     runs-on: windows-2022
@@ -71,8 +111,40 @@ jobs:
           path: build/_deps
           key: deps-${{ runner.os }}-${{ hashFiles('cmake/dependencies.cmake') }}
       - name: Configure
-        run: cmake --preset windows-release
+        shell: bash
+        run: |
+          python -m pip install --quiet markdown==3.7
+          cmake --preset windows-release ${{ env.PRODUCT_ARGS }}
       - name: Build
         run: cmake --build --preset windows-release
       - name: Test
         run: ctest --preset windows-release
+      # Signing is off until the repository variable TACHYON_SIGN_COMMAND is set: a PowerShell command line that gets the
+      # files to sign appended. It can use $env:TACHYON_SIGN_SECRET.
+      - name: Sign the programs
+        if: vars.TACHYON_SIGN_COMMAND != ''
+        env: { TACHYON_SIGN_SECRET: "${{ secrets.TACHYON_SIGN_SECRET }}", SIGN: "${{ vars.TACHYON_SIGN_COMMAND }}" }
+        run: packaging/windows/sign.ps1 build/windows-release/bin/tachyon-*.exe
+      - name: Package
+        shell: bash
+        # Not "cpack": Chocolatey puts a program of that name first in PATH.
+        run: |
+          cmake --build --preset windows-release --target package
+          mkdir packages && mv build/windows-release/tachyon-*-windows-x64.{exe,zip} packages/
+      - name: Sign the installer
+        if: vars.TACHYON_SIGN_COMMAND != ''
+        env: { TACHYON_SIGN_SECRET: "${{ secrets.TACHYON_SIGN_SECRET }}", SIGN: "${{ vars.TACHYON_SIGN_COMMAND }}" }
+        run: packaging/windows/sign.ps1 packages/*.exe
+      - name: Install and use the package
+        run: |
+          $version = (Select-String -Path CMakeLists.txt -Pattern 'VERSION (\d+\.\d+\.\d+)').Matches[0].Groups[1].Value
+          packaging/test/smoke_windows.ps1 -Version $version `
+            -Installer (Get-Item packages/*.exe).FullName -Archive (Get-Item packages/*.zip).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-windows
+          path: packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: symbols-windows
+          path: build/windows-release/bin/tachyon-*.pdb
