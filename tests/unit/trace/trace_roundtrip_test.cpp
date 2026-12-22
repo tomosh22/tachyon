@@ -319,7 +319,7 @@ TEST(TraceRoundTrip, RejectsBadMagicAndVersion) {
   EXPECT_EQ(bad.error().code, ErrorCode::CorruptData);
   {
     std::fstream io(f.path(), std::ios::in | std::ios::out | std::ios::binary);
-    io.put('T');
+    io.put(kMagic[0]);
     io.seekp(8);
     io.put(9);
   }

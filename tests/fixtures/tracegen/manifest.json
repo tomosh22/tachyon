@@ -1,44 +1,44 @@
 {
   "scenarios": {
     "fibers": {
-      "fibers.expected.json": "40029ec001e3c6dd66e4d2cceaad87f579dbf829d0b0c9b28d24d7ec480cabed",
-      "fibers.symbols.json": "5662a12d5a3d9ce095c38be2f69826fcfb3fa2b7f83e4d39bb969fe72de30bd1",
-      "fibers.hotvane": "9e2ad33d3aa6fe8ef88ff0bfdb558a342d11a4b5b00324da32096f782d2c998f"
+      "fibers.expected.json": "4f9cf6ea3b55aa99e2c3b75e94fbe3482065c8d16c14aa0c613d7f836e39287c",
+      "fibers.hotvane": "4dfa418352ba2814ab947ab60a0c65160af50ab5051e29da189bd08316ac7424",
+      "fibers.symbols.json": "66e2dfb2df64929ff162a8dc47e0fb2189ce312baf16172b256d3ebc1a6f8a64"
     },
     "frames": {
-      "frames.expected.json": "8108a0dd07c24d76222104e54cf800c0f3052ba3db58c37f9488c38dac302c45",
-      "frames.symbols.json": "efaa82bc677e43b21734e8b3eaa1a15095f5ce90d4efe01dda11bcd0e6c7ad7d",
-      "frames.hotvane": "9e5ac40e8c4f059d0faefd4a149d3693cfabe98460bf11219bf9d7e45d08f44c"
+      "frames.expected.json": "620958151dc79385f2d5b44135c2ed9e839906cf2f65df73c880e7250ebd0024",
+      "frames.hotvane": "00fc3e053f111de0146a4174e60bd11176fe7607d8bb038033d1ce78b7fc7a13",
+      "frames.symbols.json": "5bd216471cd29d694011d68c0782031c925616b6ba5367826cec5f8bc818cf91"
     },
     "medium": {
-      "medium.expected.json": "97f08f82e19fe4a342a7d048c0dc72857c1a40497a486c769715699365e81513",
-      "medium.symbols.json": "d528bed6834ae7510ad30b24c75eb7a990ec9c17db44b103a919497a8be7dac6",
-      "medium.hotvane": "98f573a864deaae67310023d2a76b74e8bf1a7e1e94934be4240d7338b2275c2"
+      "medium.expected.json": "715f68a0f8f647b29ba1454ed66512ee11af0ddcb8807a071feea7d18a530635",
+      "medium.hotvane": "5ba13604c9ffe051e4654af75dfa49e85df54464578d53c480211b47a55fe4db",
+      "medium.symbols.json": "4a7293bc0e69ca6447b66c671ed37862c1a8656c8892cfae8b153889db60e2f9"
     },
     "partial": {
-      "partial.expected.json": "8d41f14d7c532bc1a1feb26367e81903b94dce56e22289d1442f844d8db911fe",
-      "partial.symbols.json": "5094df92a340439728e55303b8e32db78be18b1827d67375b556ae790fe55926",
-      "partial.hotvane": "2abbbecfe622b0cb950a89020f374cb673282d3a5f4d4a79f10e8fed9c51e8b0"
+      "partial.expected.json": "497dba55573e66a691990122c4240b3435481e83b9b3b94f1b91e679e20d4e89",
+      "partial.hotvane": "9a7737ce5a9f162b09f9030fbc10a385e1774e6836cbdacff7798aa6905bb8ff",
+      "partial.symbols.json": "edd89650c4c36c3fa0e871e1936b8055e7c4ab8196235e05918cf71e1636c4bd"
     },
     "partial_torn": {
-      "partial_torn.expected.json": "f1d94ad05907304c83e7f2684959c9b3f509972ab535fcda4ed1c711d7353cc9",
-      "partial_torn.symbols.json": "3c658cf97e655b37df32702fd1da37617f014d7b89a68586fac225c5b59f0267",
-      "partial_torn.hotvane": "02ab56da50ec80c28ca86371a776633b568581c42f397331383ea72b7ade7476"
+      "partial_torn.expected.json": "a883bd247a5ac2d3dafe36eed8c5abb9da9abed1af3c97c6333d78cbc7ab180e",
+      "partial_torn.hotvane": "855343b6723503344ae19beec789cf293bb2e101dda9719b0d3940d85fa6647d",
+      "partial_torn.symbols.json": "6a24a4da824eee393c260698c4958d58a6bbdec05b13db6c8e06ceda558ff4ef"
     },
     "recursion": {
-      "recursion.expected.json": "fbc6c5d1ca2758c49b739e1da44b4e6ce428b2a13243017478b8431fe86a55a6",
-      "recursion.symbols.json": "e0a45b7319f9a10a8fc25a5e7acb979a8c56aebfcfc990167696178e4a1ac784",
-      "recursion.hotvane": "dc2deff6167e3a2d1b3757f69af7ce34e2cdca629f30a7aa772d9cbb58731913"
+      "recursion.expected.json": "4a78d442abe2776a8c28790b6feee4d4a78fcbf20235baf64889139eee7add99",
+      "recursion.hotvane": "e012a587772773a2b4b40ff8f6c6d3092d36cff1787121a74947cfeded510dc9",
+      "recursion.symbols.json": "7c598a4e48f5a654629643213a6de9ba260ff58d230b14a67bccffa6451d114c"
     },
     "scopes": {
-      "scopes.expected.json": "67b4a55c54b7fe3131fbe5920892bb610ea5e763d813c9d632fbeabee9cfbd65",
-      "scopes.symbols.json": "95eeac04bffdcdf224ecd263f7c8426d30a9a51afc80d6f70380945852b03aa0",
-      "scopes.hotvane": "9d5b8a5b4b85b9e7f5db6e6d376afa04ef36daef0222ac7a1628fd2bb0c8bce0"
+      "scopes.expected.json": "823d2defa34af41133cee6e6d0ec7b76c7fb5c815e924da7d634a592e265a440",
+      "scopes.hotvane": "70dfd7fcfae1cc218b4b618fb4e0449d9eb452ca3a1530ae9c4d673136314c80",
+      "scopes.symbols.json": "2accff58a69d87949d52a7cba7fbe726aa16169d723db93da77dcaf888a18946"
     },
     "tiny": {
-      "tiny.expected.json": "e8b95c31ef0e56536c43ad93c88ff651bc16c35a6e2c9cd849657b84596edd71",
-      "tiny.symbols.json": "21a423efeed4ef912374ebe455f7dd1d5f6ce8c2f42fcaa8b8aaaa61f7fd0447",
-      "tiny.hotvane": "edb65e63030781ab2d28d60ebe5f11b6d84669753e5e2c436e47b8b711193a76"
+      "tiny.expected.json": "0017280049890816825f85be651e6cad9dca68f0cc90b81fe2f8233cded6f44b",
+      "tiny.hotvane": "5eabcc914a4db3393051596c31accc140ee09d7ab75cb9093773331dcd8f2e40",
+      "tiny.symbols.json": "34d056087ff259e85bd81c0b137ce7d20c4535969f8b17b5d414b0bbaece61f8"
     }
   },
   "schema": "hotvane-fixture-manifest-1"

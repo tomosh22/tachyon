@@ -58,8 +58,8 @@ TEST(MergeEnvironment, OverridesWinCaseInsensitivelyAndResultIsSorted) {
   const auto merged =
       mergeEnvironment(parent, {{"path", "D:\\other"}, {"HOTVANE_AGENT_PIPE", "pipe0"}, {"B", "2"}});
   const std::vector<EnvVar> expected = {
-      {"=C:", "C:\\work"}, {"A", "1"}, {"B", "2"}, {"path", "D:\\other"}, {"HOTVANE_AGENT_PIPE", "pipe0"},
-      {"TEMP", "C:\\tmp"}};
+      {"=C:", "C:\\work"},   {"A", "1"},         {"B", "2"}, {"HOTVANE_AGENT_PIPE", "pipe0"},
+      {"path", "D:\\other"}, {"TEMP", "C:\\tmp"}};
   EXPECT_EQ(merged, expected);
 }
 
