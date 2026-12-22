@@ -1,8 +1,8 @@
 # tachyon-cli
 
-Command-line client for `tachyon-agent` (the control protocol of `libs/control/protocol.h`) plus offline tools.
-There is no `--help` option: running `tachyon-cli` with no command or an unknown one prints the usage text on
-stderr and exits 3 (the full option list is also the header comment of `apps/cli/cli.h`).
+Command-line client for the capture agent, `tachyon-agent`, plus offline tools.
+`tachyon-cli --help` prints the usage text and `tachyon-cli --version` the version. With no command, or an unknown
+one, the usage text goes to stderr and the exit code is 3.
 
 ```
 tachyon-cli [--socket PATH | --pipe NAME | --agent ADDRESS] [--token-file FILE] [--json] [--timeout SECONDS]
@@ -39,7 +39,7 @@ milliseconds (default: one attempt).
 | `live <target> ...` | see [live](#live) |
 | `fetch PATH [--out FILE]`, `processes` | see [Remote agents](#remote-agents-tcp) |
 | `merge TRACE.tachyon INST.tachyon-inst [--out PATH] [--clip] [--no-siblings] [--force]` | offline: merge an SDK sidecar file, plus its numbered siblings `<stem>.<n><ext>` in numeric order, into the trace. Without `--out` the trace is replaced atomically through a temporary file; `--clip` drops records outside the trace window (default: keep them and extend the window); a sidecar merged before is refused without `--force`; unbalanced scopes and dropped records print as warnings on stderr (exit stays 0) |
-| `export TRACE.tachyon --format speedscope\|chrome --out PATH [--threads TID,...] [--from-ms X] [--to-ms Y] [--symbols PATH]... [--symbol-server URL]...` | offline: write a [speedscope](https://www.speedscope.app) file (one sampled profile per thread, names need symbols) or a Chrome / Perfetto trace (scopes, frame marks, markers, plots, per-cpu running slices); `--threads` takes OS thread ids, `--from-ms` / `--to-ms` are milliseconds from the trace start, `--out -` writes to stdout; with `--json` the summary is one JSON object |
+| `export TRACE.tachyon --format speedscope\|chrome --out PATH [--threads TID,...] [--from-ms X] [--to-ms Y] [--symbols PATH]... [--symbol-server URL]...` | offline: write a [speedscope](https://www.speedscope.app) file (one sampled profile per thread, names need symbols; `<trace>.symbols.json` beside the trace is used when it is there) or a Chrome / Perfetto trace (scopes, frame marks, markers, plots, per-cpu running slices); `--threads` takes OS thread ids, `--from-ms` / `--to-ms` are milliseconds from the trace start, `--out -` writes to stdout; with `--json` the summary is one JSON object |
 | `doctor [--hz N] [--agent PATH] [--socket PATH]` | see [doctor](#doctor-linux-and-windows) |
 
 **Target** (`start`, `capture`, `live`): `--launch EXE`, `--attach PID` or `--system`; or the long form `--mode
@@ -52,13 +52,17 @@ launch|attach|system [--exe E] [--pid N]`.
 | `--args "A B \"C D\""` | arguments of the launched program as one string, split with the Windows command-line rules |
 | `--args A B C` | legacy form: every following word up to the next `--option` |
 | `--arg A` | one argument, repeatable; the way to pass an argument that itself starts with `--` |
-| `--cwd D`, `--env K=V` (repeatable) | working directory and extra environment of the launched program |
+| `--cwd D`, `--env K=V` (repeatable) | working directory (default: the current directory) and extra environment of the launched program |
 | `--hz N` | sampling rate (default 8000; Linux: must not exceed `kernel.perf_event_max_sample_rate`) |
 | `--follow-children`, `--child-filter GLOB` | also capture child processes (only those whose image name matches GLOB) |
 | `--circular-mb N` | circular (flight recorder) capture of about N MiB instead of recording everything |
-| `--out PATH` | output trace. **Interpreted by the agent**: a relative name is relative to the agent's working directory; default `capture-<unix time>.tachyon` there |
+| `--out PATH` | output trace, relative to the current directory; default `capture-<unix time>.tachyon` in it. For a remote agent see [below](#remote-agents-tcp) |
 | `--no-kernel-stacks` | leave kernel frames out of the call stacks (both backends) |
 | `--no-profile`, `--no-cswitch`, `--no-readythread` | ETW only (ignored by the Linux backend): turn off sampling, context-switch or ready-thread events |
+
+An agent on this machine gets absolute paths for `--out`, `--cwd` and an executable named with a path, so it does not
+matter where the agent was started. On Linux the launched program also gets your `DISPLAY`, `WAYLAND_DISPLAY`,
+`XAUTHORITY`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, `PATH`, `LD_LIBRARY_PATH` and language settings.
 
 A `capture` of a launched program ends when `--duration` elapses or the program exits, whichever is first.
 `capture_done` is printed as `capture_done: path=... events_lost=N duration_s=...`; warnings from the agent (for
@@ -79,7 +83,7 @@ capture" in [apps/agent/LINUX.md](../agent/LINUX.md) (use a trusted network or `
 ```sh
 # on the machine with the game
 head -c 24 /dev/urandom | base64 > agent.token && chmod 600 agent.token
-tachyon-agent --listen 0.0.0.0:7331 --token-file agent.token --backend perf
+tachyon-agent --listen 0.0.0.0:7331 --token-file agent.token
 
 # on the workstation (agent.token copied over a secure channel)
 export TACHYON_AGENT_TOKEN_FILE=$PWD/agent.token
@@ -108,8 +112,7 @@ tachyon-cli [--agent ADDRESS] [--token-file FILE] [--json] live (--launch EXE [-
             [--cwd D] [--env K=V]... [--circular-mb N] [--out PATH]
 ```
 
-Starts a **live** capture (the agent decodes events as they arrive and streams them, see
-[docs/specs/live.md](../../docs/specs/live.md)), subscribes to it and prints one line per `--interval` seconds
+Starts a **live** capture (the agent decodes events as they arrive and streams them), subscribes to it and prints one line per `--interval` seconds
 (default 1) built from the last `--window` seconds (default 30) of the capture:
 
 ```
@@ -205,6 +208,3 @@ the agent executable; `--hz` is only echoed. Platforms other than Linux and Wind
 | `symbol_cache` | `%LOCALAPPDATA%\Tachyon\symbols` can be created and written | never (WARN) |
 | `nt_symbol_path` | `_NT_SYMBOL_PATH` elements are well formed (`srv*cache*server`, bare URLs, plain http, missing directories) | never (WARN) |
 | `dia` | `msdia140.dll` loads (next to the executable) | cannot be loaded |
-
-Needs Windows verification: the real calls (`OpenProcessToken`, `QueryAllTraces`, `WaitNamedPipe`, DIA loading);
-the windows CI job runs `tachyon-cli doctor --json` and checks that it parses.

@@ -3,32 +3,29 @@
 How to wire the Tachyon SDK into a C++ game engine: vendoring, linking, build flags, symbols, and the hooks
 that make jobs, fibers, locks, frames, streaming and hitches visible in the viewer. Everything here is
 exercised by `sdk/examples/engine_hooks_example.cpp` (a fake engine) and `sdk/examples/dynamic_load_example.cpp`,
-both built and run by CI. Code fragments below are lifted from them.
+both in the `examples` folder of the SDK. Code fragments below are lifted from them.
 
-Everything described here is implemented and merged: the SDK (header and runtime), the agent's ingestion of the
-instrumentation stream, the Windows and Linux capture backends, symbol resolution, the flight recorder and the
-viewer's instrumentation views. The one gap is GPU clock calibration, which the frozen API version 1 cannot
-express (section 5.7). What has not happened yet is a capture of *your* engine (the project's WP-14); the
-verification steps in section 9 are how to do it.
+The one gap is GPU clock calibration, which version 1 of the API cannot express (section 5.7). Section 9 has the steps
+to check the integration in your engine.
 
-## 0. Assumptions (open questions from the plan, Part 7)
+## 0. Assumptions
 
-The Part 7 answers have not arrived. This guide assumes the defaults:
+This guide assumes:
 
-- **Q3, profiling macros:** the engine has no existing profiling macro layer, so this guide introduces the
+- **Profiling macros:** the engine has no existing profiling macro layer, so this guide introduces the
   `TACHYON_*` macros. Section 5.8 shows how to map an existing `PROFILE_SCOPE`-style layer onto them.
-- **Q4, fibers and jobs:** fiber ids are 64-bit values available at switch time, and job names are static
+- **Fibers and jobs:** fiber ids are 64-bit values available at switch time, and job names are static
   strings (string literals or other static storage) with the dynamic part of a job (entity id, asset, chunk
   index) passed as `data`.
 - The engine is C++17 or later, ships on Windows x64 first and Linux second, and the build can be changed to
   emit symbols and keep frame pointers (sections 3 and 4).
 
-If an assumption is wrong, say so before wiring the hooks: both change the hook shape (section 5.2 and 5.3).
-(The project's progress file still lists these answers as assumed defaults.)
+If one of them does not hold for your engine, decide how to deal with it before wiring the hooks: it changes their shape
+(sections 5.2 and 5.3).
 
 ## 1. What you get from the SDK
 
-`sdk/include/tachyon/tachyon.h` is a C99/C++17 header with a C ABI (API version `0x00010000`, frozen). The
+`sdk/include/tachyon/tachyon.h` is a C99/C++17 header with a C ABI (API version `0x00010000`). The
 runtime behind it (`sdk/src`) gives each thread a lock-free ring buffer (64 KiB default) that a
 background thread drains to the capture agent, or to a sidecar `.tachyon-inst` file when no agent is
 reachable. The agent merges the stream into the `.tachyon` trace when the capture ends, so the viewer shows
@@ -47,23 +44,29 @@ Contracts to keep in mind everywhere:
 
 ## 2. Getting the SDK into the engine
 
-### 2.1 Vendor the header
+The SDK is the `sdk` folder of the installation (Windows: `C:\Program Files\Tachyon\sdk`, Linux:
+`/opt/tachyon-profiler/sdk`): `include`, `lib`, `bin` (the Windows DLL) and `examples`.
 
-Copy `sdk/include/tachyon/` (two headers, `tachyon.h` and `tachyon_loader.h`) into the engine tree, for
-example `engine/third_party/tachyon/include/tachyon/`, and add the `include` directory to the include path.
-The header is self-contained and its API is frozen at version 1; updating it is a plain file copy. Record the
-Tachyon commit you copied from in a `VENDORED.txt` next to it.
+### 2.1 Add it to the build
+
+With CMake:
+
+```cmake
+find_package(TachyonSDK REQUIRED PATHS "C:/Program Files/Tachyon/sdk" /opt/tachyon-profiler/sdk)
+target_link_libraries(engine PRIVATE tachyon::sdk)            # or tachyon::sdk_shared
+```
+
+With another build system, add `sdk/include` to the include path and link the library yourself. Most teams copy the
+`sdk` folder into the engine tree, for example to `engine/third_party/tachyon/`, so that every machine and the build
+server use the same version. The header is self-contained and its API is fixed at version 1, so an update is a plain copy.
+
+Without a link dependency at all, use the header with the run-time loader (section 2.4).
 
 ### 2.2 Option A: link statically (recommended default)
 
-Build `tachyon_sdk` (`add_library(tachyon_sdk STATIC ...)` in `sdk/CMakeLists.txt`) and link it into the
-executable, or vendor the three sources `sdk/src/sdk_impl.cpp`, `sdk_runtime.cpp`, `sdk_platform.cpp` together
-with the private headers beside them (`sdk_internal.h`, `sdk_platform.h`, `sdk_ring.h`, `sdk_runtime.h`,
-`inst_wire.h`; they need C++17 and a thread library) into the engine's build. With CMake from this repository:
-
-```cmake
-target_link_libraries(engine PRIVATE tachyon::sdk)            # static, ENABLED by default on Windows/Linux
-```
+`tachyon::sdk` (`tachyon_sdk.lib`, `libtachyon_sdk.a`) goes into the executable; there is no file to ship. On Windows it is
+built for the release runtime (`/MD`): a debug configuration (`/MDd`) or `/MT` should use the shared library, which does
+not depend on your runtime settings. On Linux also link `pthread`.
 
 ### 2.3 Option B: link the shared library
 
@@ -351,9 +354,7 @@ through the same path in `data`.
 `Tachyon_Plot(name, value)` records a numeric series (not per thread); `Tachyon_Marker(name, data, color)` an
 instant event. Typical uses: frame time, queue depths, memory budget, level-load events.
 
-**GPU timestamp calibration (known gap in API v1).** The trace format has a `ClockCalibrationRec`
-(CPU trace timestamp paired with another clock: TSC or GPU), but the frozen v1 API has no call to emit one, and
-this guide does not work around that with a private channel. For v1, record GPU frame times as plots and
+**GPU timestamps.** Version 1 of the API has no call that relates GPU timestamps to the CPU clock. Record GPU frame times as plots and
 correlate by markers:
 
 ```cpp
@@ -362,8 +363,7 @@ Tachyon_Marker("GPU.FrameSubmitted", frameLabel, kColorRender);  // CPU time the
 ```
 
 The viewer shows them against the CPU timeline at the time the plot sample was *recorded*, so they are
-accurate to the latency of your query readback, not to GPU timestamp resolution. A future API version (see
-the project plan) should add a calibration call.
+accurate to the latency of your query readback, not to GPU timestamp resolution.
 
 ### 5.8 Mapping an existing profiling layer
 
@@ -383,7 +383,7 @@ keep that API but make it go through `TACHYON_SCOPE_DATA("Dynamic", name.c_str()
 a macro equivalent (markers, plots, fibers, flush) go through one small engine-owned layer, `engine::prof`
 in the example, with every function compiled out when `TACHYON_ENABLED == 0`; this is also how you keep the
 engine building without the SDK. Do **not** declare the `TACHYON_*` macros in your own headers: they are part
-of the frozen header.
+of the SDK header.
 
 ### 5.9 Hitch trigger and flight recorder
 
@@ -486,7 +486,8 @@ On Windows open the pipe with `CreateFileA` and use `WriteFile`/`ReadFile` in by
 same. Responses are `{"id":N,"ok":true,...}` or `{"id":N,"ok":false,"error":"...","code":"ENOPRIV|EBUSY|ENOTFOUND|EINTERNAL"}`;
 `stop`/`flush` while idle give `ENOTFOUND`, a second `start` gives `EBUSY`. The agent also pushes unsolicited
 `{"event":"state",...}` and `{"event":"capture_done",...}` lines on the same connection, so a robust client
-skips lines without a matching `id`. Full definition: `docs/specs/control-protocol.md`.
+skips lines without a matching `id`. The full definition is the
+[protocol specification](specs/control-protocol.md).
 
 ## 6. Recommended default colors per subsystem
 
@@ -575,7 +576,7 @@ counters), not as an overhead target for typical frames: re-measure with the rea
 ## 9. Checklist
 
 Build and symbols
-- [ ] `tachyon/` headers vendored (and the commit recorded) or the SDK sources added to the build.
+- [ ] The SDK of the installed Tachyon version added to the build (and its version recorded).
 - [ ] Linking mode chosen (static, shared with `TACHYON_SDK_USE_SHARED` on Windows, or run-time load); only
       one SDK runtime per process.
 - [ ] MSVC: `/Zi /Zo /Oy- /DEBUG:FULL`; Clang/GCC: `-g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer`
@@ -615,9 +616,8 @@ Verification
 |---|---|
 | SDK header, runtime, sidecar file, `Tachyon_RequestFlush`, shared library and loader | available |
 | Agent ingests the instrumentation stream and merges it into the `.tachyon` capture | available (Windows and Linux) |
-| Windows ETW capture, 8 kHz sampling, context switches | available; real-machine runs of some acceptance checks are still queued (see `docs/PROGRESS.md`) |
+| Windows ETW capture, 8 kHz sampling, context switches | available |
 | Linux capture (`perf_event_open` sampling; scheduler events when tracefs is readable) | available |
 | Flight recorder (circular buffer, flush on request or from `Tachyon_RequestFlush`) | available |
 | Symbol server client, `.gnu_debuglink` / `.build-id` lookup, local cache | available |
-| Capture of the real engine (project work package WP-14) | not done: needs the engine owner |
 | GPU clock calibration records | needs an SDK API addition (not in API version 1) |

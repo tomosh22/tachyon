@@ -5,9 +5,9 @@ waiting, which functions the samples hit, how long each instance of a function t
 which. It also drives captures (the agent) and shows a running capture live. It is a Dear ImGui application on
 SDL2 and OpenGL 3.3 and runs on Windows and Linux.
 
-![Default layout on the medium fixture: Function Statistics strip, Threads timeline, Call Graph and Source](images/viewer-default-layout.png)
+![Default layout: Function Statistics strip, Threads timeline, Call Graph and Source](images/viewer-default-layout.png)
 
-*The default layout on a synthetic fixture (`medium.tachyon`): Function Statistics across the top, the Threads
+*The default layout: Function Statistics across the top, the Threads
 timeline in the middle, Call Graph (with its pie) and Source along the bottom.*
 
 Contents: [Starting](#starting-the-viewer) · [Layout](#the-default-layout) · [Themes](#themes) ·
@@ -32,8 +32,10 @@ tachyon-viewer capture.tachyon       # open a trace
   view is open).
 - A big trace first shows a *preview* of the first part ("preview: first N% of the trace, loading the rest" in
   the status bar) and swaps in the complete trace when it has loaded.
-- Sample traces without capturing anything: build the repository and open
-  `build/<preset>/fixtures/medium.tachyon` or `frames.tachyon` (see the [README](../README.md#try-the-viewer-without-capturing)).
+- **Open the sample trace** in the empty window, or **File > Open Sample Trace**, shows a small trace with one slow
+  frame, so you can look around before you record anything. **Run a program...** beside it starts a capture.
+- **Help > User Guide** (F1) opens this documentation, **Help > About Tachyon...** shows the version to quote in a
+  support request (**Copy version details**) and the licences of the third-party software.
 
 ## The default layout
 
@@ -75,9 +77,9 @@ levels and stops caching analysis results (a warning says so) instead of running
 - The palettes, including the thread-state colours, are tuned for contrast in both themes.
 - The command palette has "View: Cycle Theme (System / Light / Dark)".
 
-![Light theme on the scopes fixture: instrumentation lanes in the timeline, scope rows in the Call Graph](images/viewer-light-scopes.png)
+![Light theme: instrumentation lanes in the timeline, scope rows in the Call Graph](images/viewer-light-scopes.png)
 
-*Light theme on the `scopes` fixture: the timeline rows show instrumentation scope lanes under the thread bands, and
+*Light theme: the timeline rows show instrumentation scope lanes under the thread bands, and
 scopes appear (blue diamonds) in the Call Graph.*
 
 ## Threads timeline
@@ -91,7 +93,8 @@ One row per thread, sorted by running time by default. Every row has two stacked
 Click the chevron at the right end of a thread's label (or press E on the selected thread, or double-click the
 label) to **expand** the row into a flame chart of the sampled call stacks over time. The eye at the left of the
 label hides the thread (the **Hidden (n)** button lists hidden threads and shows them again). Right-click a row
-for Expand / Collapse, Pin to top, Hide, *Row shows* (when the trace has scopes) and Select.
+for Expand / Collapse, Pin to top, Hide, *Row shows* (when the trace has scopes), Select and **Analyze only this
+thread** (see [filtering](#selection-and-time-range-filtering)).
 
 Above the rows: the **Overview** (a whole-trace miniature of average CPU use with a frame showing the visible
 window; drag it to move the view, the filter and the selection are drawn on it), the **ruler** (time since the
@@ -163,9 +166,9 @@ For traces captured with the SDK the timeline can also show:
   group below the rows; the Plots header collapses it.
 - Fibers: with *Group by fiber* scopes are paired and blended per fiber.
 
-![Frames fixture: frame graph with a planted hitch, scope-free thread rows, a hover tooltip, Function Statistics for Render::submit](images/viewer-frames.png)
+![Frame graph with a planted hitch, scope-free thread rows, a hover tooltip, Function Statistics for Render::submit](images/viewer-frames.png)
 
-*The `frames` fixture: the frame graph shows one tall red bar (the planted hitch), the "Hitch" marker lies below the
+*The frame graph shows one tall red bar (the planted hitch), the "Hitch" marker lies below the
 rows, and the tooltip describes the sampled state under the cursor.*
 
 ## Thread-state colours
@@ -194,7 +197,7 @@ Preempted threads are drawn amber, not as a wait (a thread that is runnable is R
 ## Selection and time-range filtering
 
 Everything below the timeline answers for the current **filter**: a time range, optionally narrowed to one
-call-graph subtree. The status bar shows it as "Filter: none" or, for example, "Filter: time 1.200-1.800 s,
+call-graph subtree and to some threads. The status bar shows it as "Filter: none" or, for example, "Filter: time 1.200-1.800 s,
 subtree Engine::update".
 
 1. **Time range.** Drag a range (Shift+drag, the Zoom or Measure modes, or a drag on the ruler), then press `F`
@@ -205,10 +208,12 @@ subtree Engine::update".
    "Call graph subtree" tick boxes) to one call path; the "x" next to the subtree label in the Call Graph clears
    it.
 
+3. **Threads.** Right-click a thread and choose **Analyze only this thread**: the analysis panels then count only its
+   samples. Right-click another one to add it. The timeline's toolbar shows "Only: *thread*"; its x, or **Analyze all
+   threads** in the row menu, ends the restriction. Not available in a live view.
+
 Selecting a *thread* (click a label or a row, Up / Down, or a row in Trace Info) is a selection, not a filter: it
-drives the E / P keys and the Source and Interaction panels' context, but the analysis panels still cover all
-threads. (A thread restriction exists in the filter model, and shows in the status bar when set, but nothing in
-the viewer sets one yet.)
+drives the E / P keys and the Source and Interaction panels' context.
 
 Selecting a function anywhere (timeline, Call Graph, Function List, Butterfly, Thread Interaction stacks,
 Function Statistics) selects it in every panel: Source shows it and Function Statistics can take it with
@@ -302,15 +307,16 @@ unless you configure a server; there is **no default symbol server**.
 
 - The status bar shows **Symbols: resolved/total** (amber when some failed). Click it to open the **Symbols**
   panel: one row per module with state (Pending, Loading, Resolved, NotFound, Failed), the reason, **Retry**
-  and **Copy module info** per row, **Retry all**, **Add symbol path...** and the list of search paths.
+  and **Copy module info** per row, **Retry all**, **Add symbol path...**, **Add symbol server...** and the lists of
+  search paths and servers, where **Remove** takes one out.
   Hovering the status segment lists the modules.
 - **Symbols: Add Symbol Path...** (command palette, or the Symbols panel) adds a directory (searched for symbol
   files and `*.symbols.json`) or a file and re-runs resolution. The list is saved as `symbolSearchPaths`.
-- Symbol servers and the cache directory are set in `settings.json`: `symbolServers` (a list of URLs or local
-  store directories; nothing by default), `cacheDir` (default `%LOCALAPPDATA%\Tachyon\symbols` on Windows,
-  `$XDG_CACHE_HOME/tachyon/symbols` or `~/.cache/tachyon/symbols` on Linux). For example, to resolve Windows
-  system DLLs add `"https://msdl.microsoft.com/download/symbols"`. The viewer does not read `DEBUGINFOD_URLS`;
-  list a debuginfod server in `symbolServers` instead.
+- **Add symbol server...** (Symbols panel) takes a URL or a local symbol store directory, and offers Microsoft's server
+  for the names of Windows functions and a debuginfod server for Linux system libraries. A server sees the names and ids
+  of the modules it is asked for. The list is saved as `symbolServers`. The viewer does not read `DEBUGINFOD_URLS`.
+- Downloads are cached in `cacheDir` (default `%LOCALAPPDATA%\Tachyon\symbols` on Windows,
+  `$XDG_CACHE_HOME/tachyon/symbols` or `~/.cache/tachyon/symbols` on Linux).
 - A trace from another machine resolves as long as the debug files are reachable by identity; for a remote
   trace, `.gnu_debuglink` names cannot be followed (the link lives in the image).
 
@@ -326,8 +332,8 @@ the status bar shows the agent segment (click it for the Capture window) with St
 `tachyon-agent` next to the viewer binary (`agentExe`) with the platform's backend (`agentBackend`: `etw` on
 Windows, `perf` on Linux, or `mock`) and any `agentArgs`. When the viewer itself lacks the privileges the backend
 needs, the Capture window offers **Start with pkexec** (Linux) or **Start agent (administrator)** (Windows UAC),
-and **Start without elevation**. A pkexec agent hands its socket to the invoking user, so the unprivileged viewer
-can connect.
+and **Start without elevation**. An agent started with pkexec runs the program you record with your
+rights, not as root, and the traces are yours.
 
 **Dialogs.** All three capture dialogs share the fields below; a *Remote agent* note appears when connected to
 one (paths and processes are then on the agent's machine).
@@ -450,8 +456,8 @@ empty = the platform's real backend), `agentArgs` (extra arguments for an agent 
 `startImmediately` (`true`), `samplingHz` (`8000`), `circularMb` (`0`), `followChildren`, `childFilter`,
 `kernelStacks` (`true`).
 
-Environment: `TACHYON_WINDOW_SIZE=<w>x<h>` sets the initial window size (default 1600x900; a developer hook used
-for the screenshots), `TACHYON_AGENT_PIPE` is the default agent address.
+Environment: `TACHYON_WINDOW_SIZE=<w>x<h>` sets the initial window size (default 1600x900; meant for
+screenshots), `TACHYON_AGENT_PIPE` is the default agent address.
 
 ## Command line
 
@@ -463,6 +469,7 @@ tachyon-viewer [options] [trace.tachyon]
                       panning and zooming frames (CPU ms) with the timeline and panels open
   --bench-frames <n>  frames per --bench phase (default 300; 10 to 100000)
   --demo-select       (for screenshots) select the hottest call-graph function once it is ready
+  --version           print the version
   -h, --help          show this help
 ```
 

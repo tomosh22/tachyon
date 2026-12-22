@@ -1,6 +1,6 @@
 # tachyon-report
 
-CI report tool (WP-62). Turns a `.tachyon` trace into a JSON and/or Markdown report, optionally compares it with
+CI report tool. Turns a `.tachyon` trace into a JSON and/or Markdown report, optionally compares it with
 the report of a previous run, and exits non-zero on a regression. The logic is in `libs/report`
 (`tachyon::report`); this directory holds `main.cpp`, the JSON schema and this document.
 
@@ -58,7 +58,7 @@ it. Keys appear in the order below. Times are milliseconds rounded to 1e-6, perc
 - `schema_version` (1), `tool` (`"tachyon-report"`).
 - `trace`: `duration_ms`, `platform`, `clock_frequency_hz`, `sampling_hz`, `events_lost`, `partial`
   (unfinalized or torn file), `throttle_events`, `thread_count`, `sample_count`, `has_instrumentation`,
-  `warnings` (CaptureInfo `warnings`, at most 32), `total_cpu_ms` (running time summed over all threads; WP-69,
+  `warnings` (CaptureInfo `warnings`, at most 32), `total_cpu_ms` (running time summed over all threads,
   absent in older reports).
 - `settings`: `top_n`, `frame_budget_ms`, `blend_scopes` (effective: requested and the trace has scopes),
   `frame_series` (the filter or `null`).
@@ -72,10 +72,10 @@ it. Keys appear in the order below. Times are milliseconds rounded to 1e-6, perc
 - `functions`: `total_exclusive_ms`, `function_count`, `top[]` (by exclusive time, ties by name then module):
   `name`, `module`, `kind` (`function` or `scope`), `exclusive_ms`, `inclusive_ms`, `exclusive_pct` (of
   `total_exclusive_ms`), `samples`. Functions with no exclusive time are not listed. With `blend_scopes`
-  instrumentation scopes appear as `kind: "scope"` rows. WP-69 adds the baseline function set: `significant[]`
+  instrumentation scopes appear as `kind: "scope"` rows. The baseline function set is `significant[]`
   (same row fields; every function with `exclusive_pct >= 0.5`, at most 2000, same order) and
   `significant_floor_pct` (0.5, or the smallest listed share when the cap cut the list). A function not in
-  `significant` has a share below the floor. Both are absent in reports written before WP-69; the diff then
+  `significant` has a share below the floor. Both are absent in reports of older versions; the diff then
   falls back to the top N.
 - `scopes`: `scope_count`, `top[]` (by total time): `name`, `count`, `min_ms`, `median_ms`, `p95_ms`, `max_ms`,
   `total_ms`, `mean_ms`, `unterminated`, `orphan_ends` (`scopeStats`; `p95_ms` from `scopeInstances`).
@@ -107,7 +107,7 @@ stable across builds. A thresholds file is a JSON object with any of the keys be
 Functions are compared through the baseline function set (`functions.significant`, every function with at
 least 0.5% exclusive share), so a function rising from 1% to 4% in a flat profile is flagged even when it is
 outside the top N. A function missing from a report's set is assumed to be below `significant_floor_pct`; such
-values are marked `*_is_upper_bound`. A report without the set (written before WP-69) is compared on its top N
+values are marked `*_is_upper_bound`. A report without the set (written by an older version) is compared on its top N
 only: a missing function is assumed to have at most the share of that report's smallest listed function (0 when
 the list was not full). Scopes are compared by their top N. Notes (not failures) list scopes that are new or
 removed, frame series missing from either report, a partial current or baseline trace, and traces whose

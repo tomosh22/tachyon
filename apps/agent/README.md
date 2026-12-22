@@ -1,7 +1,7 @@
 # tachyon-agent
 
 The capture daemon. It owns the capture backend, runs **one capture at a time**, and is driven over the control
-protocol ([docs/specs/control-protocol.md](../../docs/specs/control-protocol.md): one JSON object per line) by
+protocol (one JSON object per line, [specification](../../docs/specs/control-protocol.md)) by
 [`tachyon-cli`](../cli/README.md), by the viewer's Capture menu, and by the SDK's flush trigger. It also ingests
 the instrumentation stream of SDK clients and merges it into the finished `.tachyon` trace.
 
@@ -10,17 +10,16 @@ tachyon-agent [--backend mock|etw|perf] [--socket PATH | --pipe NAME] [--socket-
               [--log-level trace|debug|info|warn|error]
               [--listen HOST:PORT --token-file FILE [--allow-remote-launch] [--remote-out-dir DIR]]
               [--mock-fixture FILE] [--mock-duration-ms N] [--mock-steps N] [--mock-live-speed X]
-              [--etw-delete-raw] [--perf-delete-raw] [--perf-ring-pages N]
+              [--keep-raw] [--perf-ring-pages N]
               [--inst-spool-mb N] [--inst-spool-dir DIR] [--keep-inst-spool]
               [--flush-seconds N] [--flush-coalesce-ms N] [--ring-min-mb N] [--live-window-seconds N]
 ```
 
-`tachyon-agent --help` prints the same text. The agent runs in the foreground until it receives Ctrl+C /
+`tachyon-agent --help` prints the same text, `--version` the version. The agent runs in the foreground until it receives Ctrl+C /
 SIGINT / SIGTERM (Windows: also console close and shutdown), then exits 0.
 
-**The default backend is `mock`**, which does not capture: it copies a fixture trace to the requested output
-path. For real captures always pass `--backend etw` (Windows) or `--backend perf` (Linux), or start the agent
-from the viewer, which picks the platform's real backend.
+The default backend is the platform's real one: `etw` on Windows, `perf` on Linux. The viewer starts the agent for
+you, so you only need this page to run it yourself, on another machine, or in a script.
 
 ## Privileges
 
@@ -48,19 +47,20 @@ SDK finds the agent.
 Start the agent, then use the CLI (see its README for every command and flag):
 
 ```sh
-tachyon-agent --backend perf &                       # Linux; Windows: tachyon-agent.exe --backend etw (elevated)
+tachyon-agent        # leave it running (Windows: in an administrator prompt) and use a second terminal
 tachyon-cli capture --launch ./game --duration 30 --out /data/captures/game.tachyon
 ```
 
-- **Output location.** `--out` is interpreted by the agent: a relative name lands in the *agent's* working
-  directory, and no `--out` produces `capture-<unix time>.tachyon` there. Use absolute paths, or `fetch` the file.
+- **Output location.** `tachyon-cli` turns `--out` into an absolute path in its own directory before it asks the
+  agent. A client that sends a relative path over the control protocol gets the file in the *agent's* directory.
+- **Rights (Linux).** An agent that runs as root for another user (`sudo`, `pkexec`, `--socket-owner`) starts the
+  program with that user's rights, groups and home directory, and the finished traces belong to that user.
 - **State machine.** `idle` -> `starting` -> `capturing` -> `converting` -> `done` -> `idle`; a `start` while not
   idle is refused with `EBUSY`. A launch started with `--no-start` is parked (`starting`) until `resume`.
   `cancel` discards a capture. When a launched or attached target exits, the agent finishes the capture itself.
-- **Backend files.** The ETW backend keeps the raw `<out>.etl` next to the trace unless `--etw-delete-raw`. The
-  perf backend keeps its spool directory `<out>.perfspool` unless `--perf-delete-raw`; `--perf-ring-pages N` sets
-  the per-cpu ring size (a power of two, default 256 pages = 1 MiB). These can be large; delete them when you
-  only need the `.tachyon` file.
+- **Raw files.** The raw recording (`<out>.etl` on Windows, the directory `<out>.perfspool` on Linux) is deleted once
+  the trace is written; it stays when the conversion fails. `--keep-raw` keeps it always.
+  `--perf-ring-pages N` sets the per-cpu ring size on Linux (a power of two, default 256 pages = 1 MiB).
 - **Lost events.** `capture_done` reports `events_lost`; `tachyon-cli capture` then exits 4 though the trace is
   written, and the viewer shows a warning.
 
@@ -77,8 +77,7 @@ capture ends the spool is merged into the trace (scopes, fibers, frame marks, ma
 - Only processes that belong to the capture may say hello: the launched or attached process, any process in a
   system capture, descendants with `--follow-children`. The agent checks the peer pid of the connection.
 - If no agent answers, the SDK writes a sidecar `<exe>-<pid>.tachyon-inst` instead; add it with
-  `tachyon-cli merge`. See [docs/engine-integration.md](../../docs/engine-integration.md#7-environment-variables).
-- The wire format is [docs/specs/inst-wire.md](../../docs/specs/inst-wire.md).
+  `tachyon-cli merge`. See [the engine integration guide](../../docs/engine-integration.md#7-environment-variables).
 
 ## Flight recorder
 
@@ -101,8 +100,8 @@ them; the viewer's Flight Recorder panel lists them).
 
 A capture started with live mode (`tachyon-cli live`, the viewer's *Capture > Live...*) streams decoded events
 to clients that subscribe; the agent retains the last `--live-window-seconds` seconds (default 30) for a client
-that joins late. The final trace is the same with or without live. Design and costs:
-[docs/specs/live.md](../../docs/specs/live.md) and the "Live view" section of [LINUX.md](LINUX.md).
+that joins late. The final trace is the same with or without live. Costs: the "Live view" section of
+[LINUX.md](LINUX.md#live-view).
 
 ## Remote capture
 
@@ -123,7 +122,7 @@ times real time (default 0: nothing is emitted). Useful for trying the viewer's 
 cannot capture:
 
 ```sh
-tachyon-agent --backend mock --mock-fixture build/linux-release/fixtures/medium.tachyon &
+tachyon-agent --backend mock --mock-fixture any-trace.tachyon &
 tachyon-cli capture --system --duration 3 --out /tmp/mock.tachyon
 ```
 
@@ -137,7 +136,7 @@ tachyon-cli capture --system --duration 3 --out /tmp/mock.tachyon
 
 | Code | Meaning |
 |---|---|
-| 0 | normal shutdown (signal), or `--help` |
+| 0 | normal shutdown (signal), `--help` or `--version` |
 | 1 | fatal error (backend not available in this build, cannot listen, ...) |
 | 2 | usage error (unknown option, bad value, `--listen` without `--token-file`, unsafe `--remote-out-dir`) |
 | 3 | `ENOPRIV`: the backend needs privileges the process does not have |

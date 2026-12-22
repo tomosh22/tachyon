@@ -49,6 +49,13 @@ The viewer, the CLI, the report tool, the exporters and the trace reader need no
 Without tracefs access, Linux captures still show which thread ran on which CPU, but thread waits are drawn
 grey ("waiting, reason unknown") and there are no wait reasons, blocking stacks or wakers.
 
+## Install
+
+Packages with the programs, the SDK, a sample trace and the documentation are built by CI (artifacts `packages-linux`
+and `packages-windows`) and by `cmake --build --preset <preset> --target package`: an installer and a `.zip` for Windows,
+a `.deb` and a `.tar.gz` for Linux. [Getting started](docs/getting-started.md) is the first page for users;
+[docs/RELEASING.md](docs/RELEASING.md) describes how a release is made.
+
 ## Build
 
 Prerequisites:
@@ -113,38 +120,25 @@ Everything below uses the bundled testbed, a program whose hot functions have kn
 ### Linux
 
 ```sh
-./tachyon-cli doctor                                 # what is missing on this machine?
-sudo setcap cap_perfmon,cap_sys_ptrace+ep ./tachyon-agent   # once, and after every rebuild of the agent
-./tachyon-agent --backend perf &                     # listens on the default socket (see below)
-./tachyon-cli capture --launch ./tachyon-testbed \
-    --args "--scenario spin --duration 10" --duration 10 --out /tmp/spin.tachyon
+./tachyon-cli doctor          # what is missing on this machine?
+sudo ./tachyon-agent          # leave it running, and use a second terminal
+./tachyon-cli capture --launch ./tachyon-testbed --args "--scenario spin --duration 10" --out /tmp/spin.tachyon
 ./tachyon-viewer /tmp/spin.tachyon
 ```
 
-Use an absolute `--out`: a relative name is resolved by the **agent**, in the agent's working directory, and
-without `--out` the trace is named `capture-<unix time>.tachyon` there. `capture` prints `capture_done: path=...
-events_lost=N` and exits 4 when events were lost. The default socket is `$TACHYON_AGENT_PIPE`, else
-`/run/user/<uid>/tachyon-agent.sock`, else `/tmp/tachyon-agent.sock`. Running the agent with `sudo` instead of
-`setcap` works too, but then the launched program runs as root.
-
-The agent defaults to `--backend mock` (it copies a fixture trace instead of capturing). Always pass
-`--backend perf` (Linux) or `--backend etw` (Windows) for real captures, or let the viewer start the agent for
-you (below).
+The launched program and the trace belong to you, not to root. `setcap` or `tachyon-enable-capture` lets you record
+without `sudo` ([Linux notes](apps/agent/LINUX.md)). `capture` prints `capture_done: path=... events_lost=N` and exits
+4 when events were lost.
 
 ### Windows
 
-In an **elevated** prompt:
+Run the agent in an **elevated** prompt and the rest in any prompt:
 
 ```bat
-tachyon-agent.exe --backend etw
-tachyon-cli.exe capture --launch tachyon-testbed.exe --args "--scenario spin --duration 20" --duration 20 --out "%CD%\spin.tachyon"
+tachyon-agent.exe
+tachyon-cli.exe capture --launch tachyon-testbed.exe --args "--scenario spin --duration 20" --out spin.tachyon
 tachyon-viewer.exe spin.tachyon
 ```
-
-(`--out` is resolved by the agent, so give a full path.) The CLI and the viewer do not need to be elevated: the agent creates its named pipe
-(`\\.\pipe\tachyon-agent`) so that the invoking, unelevated user can connect. (These Windows commands are
-verified in CI on an elevated runner; the interactive run on a developer machine is still on the verification
-list below.)
 
 ### From the viewer
 
@@ -184,13 +178,15 @@ build/linux-release/bin/tachyon-viewer build/linux-release/fixtures/frames.tachy
 | `sdk/` | the public SDK header (`sdk/include/tachyon/`), its runtime, and example "engines" |
 | `tools/` | `tracegen` (synthetic trace generator) and `etlstat` (ETW spike tool) ([README](tools/README.md)) |
 | `tests/` | unit, integration, perf-budget, Linux-privileged and Windows tests, and fixture inputs ([fixtures](tests/fixtures/README.md), [Windows tests](tests/windows/README.md)) |
-| `cmake/`, `CMakePresets.json` | dependency pins, warning flags, presets |
+| `cmake/`, `CMakePresets.json` | dependency pins, warning flags, presets, install and package rules |
+| `packaging/` | icon, licence texts, installer inputs, documentation build and the tests of the finished packages |
 | `docs/` | guides, specifications and project documents (below) |
 
 ## Documentation
 
 User and integrator guides:
 
+- [docs/getting-started.md](docs/getting-started.md): installation, the first trace, common problems.
 - [docs/viewer-guide.md](docs/viewer-guide.md): the viewer, panel by panel, with keys, settings and command line.
 - [docs/engine-integration.md](docs/engine-integration.md): wiring the SDK into an engine; symbols in CI; hooks for
   jobs, fibers, locks, frames and hitches.
@@ -208,6 +204,7 @@ Specifications and project documents (for contributors):
   instrumentation wire format.
 - [docs/etw-notes.md](docs/etw-notes.md): ETW event layouts and findings.
 - [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md): the plan, decisions, work packages and gates.
+- [docs/RELEASING.md](docs/RELEASING.md): making a release, and what is still to decide before the first one.
 - [docs/PROGRESS.md](docs/PROGRESS.md): what has merged, measured numbers, open follow-ups and the verification
   queue.
 - [docs/BACKGROUND_AND_ROADMAP.md](docs/BACKGROUND_AND_ROADMAP.md): research background.

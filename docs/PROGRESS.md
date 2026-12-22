@@ -10,13 +10,8 @@ Maintained by the orchestrator. Updated after every merge. Status values: not st
   - Milestone gates M4 (manual hitch hunt; 60 fps on `large` on a real GPU), M5 (engine integration, overhead) and M6 (flight recorder, CI report in the engine pipeline, 10-minute engine capture). See Milestone gates.
 - **Needs a real Windows machine:** see "Windows / privileged verification queue".
 - **Plan concerns awaiting a decision:** see "Plan concerns awaiting user decision" (40 ns SDK target, 3× resident memory, M5 overhead wording). Also: uniform interning 11.99 s vs 10 s; the timeline 64-row frame target on `large` on a 4-vCPU VM; unprivileged Linux capture at perf_event_paranoid 1–2.
-- **Gaps found by the 2026-11-15 docs review** (documented as actual behaviour; not yet fixed):
-  - The viewer has no thread filter: selecting a thread does not filter the analysis panels, and `ViewFilter.threads` is never set by the UI.
-  - The timeline's "Inline frames" checkbox is permanently disabled. The Call Graph, Function List and Butterfly have a working one.
-  - `tachyon-cli export` does not pick up `<stem>.symbols.json` automatically; the viewer and `tachyon-report` do.
-  - A relative or missing `--out` is resolved in the agent's working directory, not the CLI's.
-  - `tachyon-agent` defaults to `--backend mock`.
-  - Perf captures keep `<out>.perfspool` unless `--perf-delete-raw` is given.
+- **Product work (2026-12-22, version 0.9.0):** version numbers, installers, packaged SDK and documentation, release workflow, embedded fonts, symbol server dialog; Linux agents that run as root launch programs as the invoking user. The gaps of the 2026-11-15 docs review are fixed. What the owner has to decide before a sale is in [RELEASING.md](RELEASING.md).
+- **Seen once under load:** `SchedTracepointCapture.LockScenarioWaitersAreWokenByTheHolderSystemWide` failed when three test suites ran at once on 4 CPUs (9 to 14 ms of Unknown thread state in 3 s, limit 1 ms); 3 of 3 runs alone passed. Cause not known.
 - **Optional viewer follow-ups:**
   - Call Graph Thread States column (L; needs a libs query).
   - Call Graph thread / time-display filters (M).

@@ -31,7 +31,7 @@ code so identical-code folding cannot merge them.
 `inline_a/b/c` are `TACHYON_FORCEINLINE` and appear only as inline frames in an optimized build (never as real
 frames). Their share is still measured with `rdtsc` between the inlined bodies.
 
-## `--instrument` (WP-52)
+## `--instrument`
 
 With `--instrument` the testbed also emits Tachyon SDK events, to the agent named by `TACHYON_AGENT_PIPE` (a
 `tachyon-agent` launching it sets that) or, without an agent, to a sidecar `<exe>-<pid>.tachyon-inst` file in the

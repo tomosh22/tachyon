@@ -34,9 +34,10 @@ Common rules:
 
 ## Linux perf backend (`LinuxPerfBackend`, agent `--backend perf`; WP-70, WP-71)
 - System mode uses per-CPU events and needs CAP_PERFMON/CAP_SYS_ADMIN or `perf_event_paranoid` ≤ 0. Launch and attach use the same per-CPU plan when it is allowed. Otherwise they use per-task `inherit=1` events per CPU, with all of a CPU's events sharing one ring via PERF_EVENT_IOC_SET_OUTPUT. That costs threads × cpus file descriptors (checked against RLIMIT_NOFILE up front; the soft limit is raised to the hard one and the error names the count).
-- `rawPath` is the spool directory `<out>.perfspool` (session.json, meta.bin, data-NNNNNN.bin), kept unless `--perf-delete-raw`. A flush writes `<dir>/<name>.tachyon` without stopping the capture; with raw files kept it also writes `<name>.perfspool`.
+- `rawPath` is the spool directory `<out>.perfspool` (session.json, meta.bin, data-NNNNNN.bin), deleted after a successful conversion unless the agent runs with `--keep-raw`. A flush writes `<dir>/<name>.tachyon` without stopping the capture; with raw files kept it also writes `<name>.perfspool`.
 - PERF_RECORD_LOST adds to `events_lost`. THROTTLE periods do not: they are reported as warnings and under `throttle` in CaptureInfo.
 - A launch with `startImmediately=false` parks the forked child before exec until the second `start()`. The stop-on-start pipe guarantees that events are enabled before exec (enable_on_exec).
+- `LinuxPerfBackendConfig::launchAsUid` (the agent sets it to the socket owner): the launched program gets that user's uid, gid, groups, HOME, USER, LOGNAME and SHELL. A step that fails is reported like a failed exec; the program never starts with more rights.
 - Kernel frames are written as absolute frames (module kInvalidIdx, address ≥ 0xFFFF800000000000). Modules are created when a sample first lands in a mapping, and `base` follows the ELF rule in trace-format.md.
 - Scheduler events (WP-71): the sched tracepoint path (needs tracefs) records switches with wait reasons and blocking stacks and wakeups as ReadyRecs; the fallback (per-thread plans, or no tracefs) records PERF_RECORD_SWITCH only. CaptureInfo `sched.path` records which, and a warning explains what is missing. Encoding of the records: attribution-rules.md, "Wait reasons".
 - Exiting tasks (WP-71b, 2026-11-15): switch records (PERF_RECORD_SWITCH / SWITCH_CPU_WIDE) of a task the kernel has already unhashed (an exiting task's final switch) carry tid −1.
@@ -46,7 +47,7 @@ Common rules:
 - Live source (WP-65a): decodes the same rings as they are drained; chunks that waited more than 2 s (`LiveSourceConfig::maxLag`) are dropped from the live view only and reported through `onDropped`.
 
 ## Windows ETW backend (`WindowsEtwBackend`, agent `--backend etw`; WP-11, WP-12, WP-13, WP-65w)
-- Session recipe and event layouts: `docs/etw-notes.md`. The agent keeps the raw `<out>.etl` next to the trace unless `--etw-delete-raw`.
+- Session recipe and event layouts: `docs/etw-notes.md`. The agent deletes the raw `<out>.etl` after a successful conversion unless it runs with `--keep-raw`.
 - Only the ETW backend implements `ITargetWatch` (`libs/capture/windows_etw/target_watch.h`: `launchPending()`, `targetExited()`, `rootPid()`), which lets the agent finish a capture when the target exits, defer a launch (`startImmediately=false`) and check `inst_hello` pids.
 - Circular flush restarts the session, so each flushed trace's sampled data covers the ETL segment since the previous flush, capped to `seconds` (known limitation). The capture gap of a restart was ≈ 47–54 ms on the CI runner.
 - Live source (WP-65w): see live.md.

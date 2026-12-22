@@ -1,6 +1,6 @@
 # Running tachyon-agent on Linux
 
-The Linux agent (`tachyon-agent --backend perf`) samples with `perf_event_open`: a software cpu-clock event with
+The Linux agent samples with `perf_event_open`: a software cpu-clock event with
 frame-pointer callchains, plus the `sched` tracepoints for thread states. There is no eBPF and no kernel module.
 This page covers what the kernel has to allow, how to give the agent the right privileges, and how the SDK reaches
 the agent. `tachyon-cli doctor` checks everything below and prints the fix for what it finds
@@ -10,18 +10,33 @@ recorder, exit codes) is in [README.md](README.md).
 Quick start:
 
 ```sh
-tachyon-cli doctor                                       # what is missing on this machine?
-sudo setcap cap_perfmon,cap_sys_ptrace+ep tachyon-agent  # Linux 5.8 or newer
-tachyon-agent --backend perf &
-tachyon-cli capture --launch ./game --duration 30 --out /abs/path/game.tachyon   # --out is resolved by the agent
+tachyon-cli doctor                          # what is missing on this machine?
+sudo tachyon-agent                          # leave it running, and use a second terminal
+tachyon-cli capture --launch ./game --duration 30 --out game.tachyon
 ```
 
-The agent keeps the raw spool directory `<out>.perfspool` next to each trace unless it is started with
-`--perf-delete-raw`; it can be large, delete it when you only need the `.tachyon` file.
+`sudo` is enough to begin with: the launched program and the finished trace are yours, not root's. To record without a
+password, use one of the ways below.
 
 ## Privileges
 
-### File capabilities (recommended)
+### tachyon-enable-capture (recommended)
+
+```sh
+sudo tachyon-enable-capture              # allow yourself; --user NAME allows somebody else
+sudo tachyon-enable-capture --disable    # back to the default
+```
+
+Log out and in again afterwards. The command does what the next sections describe by hand:
+
+* it gives `tachyon-agent` the file capabilities and lets only root and the group `tachyon` run it,
+* it adds the user to that group,
+* it lets the group read `/sys/kernel/tracing`, now and after every restart, so that captures show why threads wait.
+
+Members of the group can observe every process of the machine. An upgrade of the `.deb` package keeps the setting; after
+unpacking a new `.tar.gz`, run the command again.
+
+### File capabilities by hand
 
 ```sh
 sudo setcap cap_perfmon,cap_sys_ptrace+ep /path/to/tachyon-agent
@@ -38,9 +53,8 @@ getcap /path/to/tachyon-agent        # tachyon-agent cap_sys_ptrace,cap_perfmon=
   it does not do. The capability lives in an extended attribute, so it is lost whenever the file is replaced
   (rebuild, `cp`, package upgrade): run `setcap` again. The file system must support `security.*` xattrs and must
   not be mounted `nosuid`.
-* A process started by the agent does not inherit the capabilities, but it does run as the agent's user. That is
-  the reason to prefer `setcap` over `sudo tachyon-agent`: under `sudo` the profiled program runs as root, and an
-  SDK in it connects to a root-owned socket (see "SDK transport" below).
+* A process started by the agent does not inherit the capabilities. It runs as the agent's user, or, when the agent runs
+  as root for another user (`sudo`, `pkexec`, `--socket-owner`), as that user.
 
 The agent refuses to start the `perf` backend (exit code 3, `ENOPRIV`) unless it is root, holds `CAP_PERFMON` or
 `CAP_SYS_ADMIN`, or `kernel.perf_event_paranoid` is 0 or lower.
@@ -132,8 +146,8 @@ CLI. The path must be shorter than 108 bytes.
   the unprivileged viewer, CLI and instrumented programs can connect and nobody else can. The user is, in this
   order: `--socket-owner UID` (the viewer passes its own uid), `$PKEXEC_UID`, `$SUDO_UID` (only honoured when
   the agent's effective uid is 0; uid 0 is never accepted). The group is the user's primary group from the
-  account database. Run the agent with `--socket`/`TACHYON_AGENT_PIPE` pointing into a directory that user can
-  enter (the default path of a root process is `/run/user/0/...`, which the user cannot). An agent started as
+  account database. The default address is then the one that user's programs look for. Launched programs run as that
+  user, and finished traces are handed to the user too. An agent started as
   root by other means (a service, `su`) has no invoking user: pass `--socket-owner`, otherwise the socket stays
   root's and the viewer reports "permission denied".
 * An SDK client sends `inst_hello` with its pid on the control socket; the agent answers with a per-process
@@ -143,9 +157,7 @@ CLI. The path must be shorter than 108 bytes.
 * `inst_hello` is answered only while a capture is starting or running, and only for processes that belong to it
   (the launched or attached process; any pid in a system capture; descendants with `--follow-children`).
 * The SDK and the agent therefore have to run as the same user, or the agent has to hand its sockets to the
-  SDK's user (`--socket-owner`, above). A program started under a third account cannot talk to this agent. With
-  `sudo tachyon-agent` and a *launched* program, the program also runs as root; prefer `setcap` when the agent
-  launches programs.
+  SDK's user (`--socket-owner`, above). A program started under a third account cannot talk to this agent.
 * Without a reachable agent the SDK writes a sidecar file `<exe>-<pid>.tachyon-inst` in the current directory (set
   `TACHYON_SIDECAR=off` to disable it, or a path to choose it). `tachyon-cli merge` adds it to a trace afterwards.
   A capture that shows no scopes while the program was instrumented usually means the SDK never reached the
@@ -155,7 +167,7 @@ CLI. The path must be shorter than 108 bytes.
 
 A `start` with `"live":true` (`tachyon-cli live ...`, or the viewer's Live document) makes the perf backend decode
 the records the drain thread reads as they arrive, in addition to writing the spool for the final trace. The
-decoder (`libs/capture/linux_perf/live_source.h`) runs on its own thread behind a bounded queue (64 MiB of
+decoder runs on its own thread behind a bounded queue (64 MiB of
 sample and switch records, 256 MiB of FORK / COMM / MMAP / EXIT records): when it falls behind it drops live
 sample and switch records, counts them (`dropped` in the live stream, `onDropped` in the sink) and never touches
 the spool, so the final trace is the same with or without `live`. The decoder keeps its own process, thread and
@@ -172,7 +184,7 @@ thread), and `window x rate x 20` bytes of retained batches (about 80 MB for 30 
 
 ```sh
 head -c 24 /dev/urandom | base64 > agent.token && chmod 600 agent.token     # 32 characters
-tachyon-agent --backend perf --listen 0.0.0.0:7331 --token-file agent.token
+tachyon-agent --listen 0.0.0.0:7331 --token-file agent.token
 ```
 
 `--listen HOST:PORT` adds a TCP listener next to the local socket (both serve the same agent). The host has to be
@@ -182,8 +194,7 @@ non-loopback binds. Without `--listen` there is no network listener.
 
 * **Not encrypted.** The channel is plain TCP; the token is the only protection and a bearer secret that anyone
   who can read the traffic can replay. Use a trusted network, or tunnel it: `ssh -L 7331:localhost:7331 buildbox`
-  and connect to `localhost:7331` (start the agent with `--listen 127.0.0.1:7331`). TLS is not in the dependency
-  list for v1.
+  and connect to `localhost:7331` (start the agent with `--listen 127.0.0.1:7331`). TLS is not supported.
 * **Token.** `--token-file PATH` is required with `--listen`. The agent refuses to start the TCP listener when the
   file is missing, empty, holds fewer than 32 characters in its first line, contains blanks, or (POSIX) is
   readable or writable by group or others. The first line a TCP client sends must be
