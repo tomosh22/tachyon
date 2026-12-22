@@ -114,7 +114,9 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet markdown==3.7
-          cmake --preset windows-release ${{ env.PRODUCT_ARGS }}
+          # CMake would otherwise pick another of the runner's Python versions.
+          python_exe=$(python -c 'import sys; print(sys.executable.replace(chr(92), "/"))')
+          cmake --preset windows-release "-DPython3_EXECUTABLE=$python_exe" ${{ env.PRODUCT_ARGS }}
       - name: Build
         run: cmake --build --preset windows-release
       - name: Test
