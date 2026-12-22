@@ -31,6 +31,7 @@ add_library(tachyon_viewer_core STATIC
   command_registry.cpp
   document.cpp
   file_browser.cpp
+  fonts.cpp
   functions/butterfly_model.cpp
   functions/butterfly_panel.cpp
   functions/function_list_model.cpp
@@ -56,6 +57,7 @@ add_library(tachyon_viewer_core STATIC
   stats/function_stats_panel.cpp
   stats/instance_index.cpp
   stats/stats_model.cpp
+  status/about_dialog.cpp
   status/capture_warnings.cpp
   status/path_picker.cpp
   status/shortcut_sheet.cpp
@@ -76,6 +78,20 @@ add_library(tachyon_viewer_core STATIC
   timeline/timeline_rows.cpp
   timeline/timeline_widget.cpp)
 add_library(tachyon::viewer_core ALIAS tachyon_viewer_core)
+
+# The fonts come with the ImGui sources; its converter turns them into C arrays (fonts.cpp).
+FetchContent_GetProperties(imgui)
+add_executable(tachyon-embed-font ${imgui_SOURCE_DIR}/misc/fonts/binary_to_compressed_c.cpp)
+set_target_properties(tachyon-embed-font PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+set(_font_dir ${CMAKE_CURRENT_BINARY_DIR}/fonts)
+file(MAKE_DIRECTORY ${_font_dir})
+add_custom_command(OUTPUT ${_font_dir}/embedded_fonts.h
+  COMMAND tachyon-embed-font ${imgui_SOURCE_DIR}/misc/fonts/DroidSans.ttf TachyonInterfaceFont > ${_font_dir}/interface.inl
+  COMMAND tachyon-embed-font ${imgui_SOURCE_DIR}/misc/fonts/Cousine-Regular.ttf TachyonCodeFont > ${_font_dir}/code.inl
+  COMMAND ${CMAKE_COMMAND} -E cat ${_font_dir}/interface.inl ${_font_dir}/code.inl > ${_font_dir}/embedded_fonts.h
+  DEPENDS tachyon-embed-font VERBATIM)
+target_sources(tachyon_viewer_core PRIVATE ${_font_dir}/embedded_fonts.h)
+target_include_directories(tachyon_viewer_core SYSTEM PRIVATE ${_font_dir})
 # Include root is apps/ so headers are included as "viewer/<header>.h".
 target_include_directories(tachyon_viewer_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(tachyon_viewer_core
@@ -89,6 +105,9 @@ endif()
 target_compile_features(tachyon_viewer_core PUBLIC cxx_std_20)
 tachyon_set_warnings(tachyon_viewer_core)
 
-# Console subsystem on Windows (no WIN32 flag) so --selftest output is visible; SDL2main supplies the entry
-# point and hands main() UTF-8 arguments.
+# A GUI program on Windows (no console window when started from the Start menu); main.cpp attaches to the console
+# of the shell for --help, --selftest and the like. SDL2main supplies the entry point and hands main() UTF-8
+# arguments.
 tachyon_add_executable(tachyon-viewer SOURCES main.cpp DEPS tachyon::viewer_core)
+set_target_properties(tachyon-viewer PROPERTIES WIN32_EXECUTABLE ON)
+tachyon_product_executable(tachyon-viewer DESCRIPTION "Tachyon CPU profiler")

@@ -115,3 +115,23 @@ TEST(ViewerPaths, SymbolCacheDirFollowsPlatformConventions) {
   // No symbol servers unless configured.
   EXPECT_TRUE(Settings{}.symbolServers.empty());
 }
+
+TEST(InstalledFiles, AreFoundBesideTheProgramDirectoryOnlyWhenTheyExist) {
+  const fs::path prefix = fs::path(::testing::TempDir()) / "tachyon_installed_files";
+  fs::remove_all(prefix);
+  fs::create_directories(prefix / "bin");
+  EXPECT_TRUE(installedSampleTrace(prefix / "bin").empty());
+  EXPECT_TRUE(installedUserGuide({}).empty());
+  fs::create_directories(prefix / "samples");
+  fs::create_directories(prefix / "docs");
+  std::ofstream(prefix / "samples" / "frame-hitch.tachyon") << "x";
+  std::ofstream(prefix / "docs" / "index.html") << "x";
+  EXPECT_EQ(installedSampleTrace(prefix / "bin"), prefix / "samples" / "frame-hitch.tachyon");
+  EXPECT_EQ(installedUserGuide(prefix / "bin"), prefix / "docs" / "index.html");
+  fs::remove_all(prefix);
+}
+
+TEST(CliArgs, VersionIsAFlag) {
+  EXPECT_FALSE(parseCliArgs({"t.tachyon"}).version);
+  EXPECT_TRUE(parseCliArgs({"--version"}).version);
+}

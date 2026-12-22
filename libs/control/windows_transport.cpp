@@ -258,7 +258,7 @@ class PipeListener final : public IListener {
 
 }  // namespace
 
-std::string defaultAgentAddress() {
+std::string defaultAgentAddress(int64_t) {
   char* env = nullptr;
   size_t len = 0;
   std::string result = R"(\\.\pipe\tachyon-agent)";

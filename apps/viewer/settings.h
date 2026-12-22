@@ -107,6 +107,8 @@ struct Settings {
   // Not thread-safe. Appends `path` to symbolSearchPaths unless present or empty; returns whether it was
   // added.
   bool addSymbolSearchPath(const std::string& path);
+  // Not thread-safe. The same for symbolServers.
+  bool addSymbolServer(const std::string& server);
   // Not thread-safe (WP-45). Appends the rule unless an equal one exists or `from`/`to` is empty; returns
   // whether it was added.
   bool addSourcePathMapping(const SourcePathMapping& mapping);

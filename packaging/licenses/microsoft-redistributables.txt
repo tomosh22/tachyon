@@ -1,0 +1,4 @@
+msdia140.dll (Debug Interface Access SDK) and the Visual C++ runtime libraries (vcruntime140*.dll, msvcp140*.dll,
+concrt140.dll) are Microsoft redistributable files. (c) Microsoft Corporation. They are distributed unmodified
+under the Microsoft Software License Terms for Visual Studio, "Distributable Code"
+(https://learn.microsoft.com/visualstudio/releases/2022/redistribution).

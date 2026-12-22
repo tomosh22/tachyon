@@ -1,7 +1,8 @@
 // The "Symbols" panel (WP-48): the modules of the open trace whose symbols are not (yet) resolved, with the
 // reason (SymbolService::moduleError). Per module: "Retry" and "Copy module info". Above the table:
 // "Add symbol path..." (opens the PathPicker; the chosen directory or symbol file is persisted in
-// Settings::symbolSearchPaths) and "Retry all". The list of configured search paths is shown below.
+// Settings::symbolSearchPaths), "Add symbol server..." and "Retry all". The configured search paths and
+// servers are listed below, each with "Remove".
 //
 // Cost of Retry / Add symbol path: the document's symbol resolution runs again for ALL modules (a fresh
 // SymbolService; modules that resolved before are loaded again), because SymbolService has no per-module
@@ -22,7 +23,10 @@ namespace tachyon::viewer {
 // What the panel asks of the application (all main-thread only).
 struct SymbolsPanelHost {
   std::function<void()> addSymbolPath;  // open the picker
-  std::function<void()> retry;          // re-run the symbol resolution of the document
+  // Adds a symbol server; false with `error` set when the text is neither a URL nor a directory.
+  std::function<bool(const std::string& server, std::string& error)> addServer;
+  std::function<void(const std::string&)> removePath, removeServer;
+  std::function<void()> retry;  // re-run the symbol resolution of the document
   std::function<void(ToastLevel, std::string)> toast;
   // WP-67: what the last scan of the search paths found wrong (stopped scans, unreadable directories).
   std::function<const std::vector<std::string>&()> pathProblems;
@@ -59,7 +63,11 @@ class SymbolsPanel final : public IPanel {
   uint64_t focusRequests() const { return m_focusRequests; }
 
  private:
+  void drawServerPopup();
+  void drawSources(const PanelContext& context);
+
   SymbolsPanelHost m_host;
+  std::string m_serverInput, m_serverError;
   bool m_haveDocument = false;
   uint64_t m_generation = 0;
   std::vector<bool> m_referenced;

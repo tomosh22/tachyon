@@ -942,6 +942,12 @@ void Agent::noteProduced(const std::filesystem::path& path,
     TACHYON_LOG_WARN("agent: {} is not the file the agent reserved for it; not served", path.string());
     return;
   }
+  // An agent that records as root for another user leaves files that this user can rename and delete.
+  if (m_config.socketOwner.set()) {
+    const control::SocketOwner& owner = m_config.socketOwner;
+    if (auto given = control::giveFileToUser(path, info->identity, owner.uid, owner.gid); !given.ok())
+      TACHYON_LOG_WARN("agent: {}", given.error().message);
+  }
   const std::filesystem::path key = producedKey(path);
   if (key.empty()) return;
   std::lock_guard lock(m_producedMutex);

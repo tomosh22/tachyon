@@ -2,9 +2,11 @@
 
 #include "capture/windows_etw/launch.h"
 #include "cli/cli.h"
+#include "cli/local_paths.h"
 #include "control/auth.h"
 #include "control/client.h"
 #include "control/protocol.h"
+#include "control/session_env.h"
 #include "control/tcp.h"
 #include "control/transport.h"
 #include "core/platform.h"
@@ -256,6 +258,11 @@ int runLive(const std::vector<std::string>& args, bool json, std::ostream& out, 
     auto loaded = loadTokenFile(tokenFile, 1);
     if (!loaded.ok()) return fail("EUSAGE", loaded.error().message, kExitUsage);
     token = std::move(*loaded);
+  }
+  if (!remote) {
+    std::error_code ec;
+    resolveLocalPaths(a.start, std::filesystem::current_path(ec));
+    control::addSessionEnvironment(a.start);
   }
   auto connected = Client::connectWithRetry(a.address, 0, token);
   if (!connected.ok())

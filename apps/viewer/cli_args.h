@@ -16,7 +16,8 @@ struct CliArgs {
   bool demoSelect = false;                            // --demo-select (screenshots, see AppOptions)
   int benchFrames = 300;                              // --bench-frames <n>: frames per phase
   bool help = false;
-  std::string error;  // non-empty when the arguments are invalid
+  bool version = false;  // --version
+  std::string error;     // non-empty when the arguments are invalid
 };
 
 // Thread-safe: pure function. `args` excludes argv[0] and is UTF-8.

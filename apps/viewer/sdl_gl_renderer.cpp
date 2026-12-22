@@ -1,4 +1,5 @@
 // Interactive backend: SDL2 window, OpenGL 3.3 core context, Dear ImGui SDL2 + OpenGL3 backends.
+#include "viewer/fonts.h"
 #include "viewer/renderer.h"
 
 #include <SDL.h>
@@ -19,6 +20,11 @@ class SdlGlRenderer final : public IRenderer {
   ~SdlGlRenderer() override { shutdown(); }
 
   bool init(std::string& error) override {
+#if defined(SDL_HINT_APP_NAME) && defined(__linux__)
+    // The window class / Wayland app id that packaging/linux/tachyon-viewer.desktop names (StartupWMClass).
+    SDL_setenv("SDL_VIDEO_X11_WMCLASS", "tachyon-viewer", 0);
+    SDL_setenv("SDL_VIDEO_WAYLAND_WMCLASS", "tachyon-viewer", 0);
+#endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
       error = std::string("SDL_Init failed: ") + SDL_GetError();
       return false;
@@ -136,9 +142,19 @@ class SdlGlRenderer final : public IRenderer {
     return std::clamp(ddpi / 96.0f, 0.5f, 4.0f);
   }
 
+  void setFontScale(float scale) override {
+    ImGui::GetIO().FontGlobalScale = 1.0f;  // the atlas has the final size
+    if (scale == m_fontScale) return;
+    m_fontScale = scale;
+    ImGui_ImplOpenGL3_DestroyFontsTexture();
+    loadFonts(scale);
+    ImGui_ImplOpenGL3_CreateFontsTexture();
+  }
+
   void setWindowTitle(const std::string& title) override {
     if (m_window) SDL_SetWindowTitle(m_window, title.c_str());
   }
+  bool openExternally(const std::string& target) override { return SDL_OpenURL(target.c_str()) == 0; }
   bool isHeadless() const override { return false; }
 
  private:
@@ -165,7 +181,8 @@ class SdlGlRenderer final : public IRenderer {
 
   SDL_Window* m_window = nullptr;
   SDL_GLContext m_context = nullptr;
-  Uint32 m_wakeEvent = 0;  // set once in init(), read by wake() from worker threads afterwards
+  float m_fontScale = 0.0f;  // of the atlas; 0: ImGui's built-in font
+  Uint32 m_wakeEvent = 0;    // set once in init(), read by wake() from worker threads afterwards
   bool m_sdlUp = false, m_platformUp = false, m_glUp = false;
 };
 

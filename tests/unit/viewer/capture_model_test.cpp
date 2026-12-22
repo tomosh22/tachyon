@@ -398,3 +398,18 @@ TEST(CaptureLauncher, SystemLauncherReportsMissingPrograms) {
   EXPECT_GT(ok->pid, 0u);
 #endif
 }
+
+TEST(CapturePrivileges, ReadsTheFileCapabilitiesOfTheAgent) {
+  // cap_perfmon,cap_sys_ptrace+ep as setcap writes it: revision 2, effective; perfmon is bit 38.
+  unsigned char caps[20] = {0x01, 0, 0, 0x02, 0, 0, 0x08, 0, 0, 0, 0, 0, 0x40, 0, 0, 0, 0, 0, 0, 0};
+  EXPECT_TRUE(fileCapabilitiesAllowCapture(caps, sizeof caps));
+  EXPECT_FALSE(fileCapabilitiesAllowCapture(caps, 12)) << "truncated";
+  caps[0] = 0;
+  EXPECT_FALSE(fileCapabilitiesAllowCapture(caps, sizeof caps)) << "permitted but not effective";
+  caps[0] = 1;
+  caps[12] = 0;
+  EXPECT_FALSE(fileCapabilitiesAllowCapture(caps, sizeof caps)) << "cap_sys_ptrace alone does not record";
+  caps[6] = 0x20;  // cap_sys_admin
+  EXPECT_TRUE(fileCapabilitiesAllowCapture(caps, sizeof caps));
+  EXPECT_FALSE(fileCapabilitiesAllowCapture(nullptr, 0));
+}

@@ -41,6 +41,12 @@ struct PathInfo {
 // Thread-safe. Fails with NotFound when nothing is there.
 Result<PathInfo> inspectPath(const std::filesystem::path& path);
 
+// Thread-safe. Makes the file at `path` belong to `uid` (and `gid`; < 0 leaves the group alone), if it is
+// still `expected`, a regular file of this process's user with a single name: a file another user put in its
+// place is never given away. No-op on Windows.
+Result<void> giveFileToUser(const std::filesystem::path& path, const FileIdentity& expected, int64_t uid,
+                            int64_t gid);
+
 // A regular file opened for reading. Move-only. readAt is positional, so it shares no file offset.
 class SafeFile {
  public:

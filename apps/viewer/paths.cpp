@@ -71,4 +71,24 @@ std::filesystem::path defaultConfigDir() {
   return configDirFromEnv(getEnvironmentVariable, kWindows);
 }
 
+namespace {
+
+std::filesystem::path installedFile(const std::filesystem::path& programDir,
+                                    const std::filesystem::path& relative) {
+  if (programDir.empty()) return {};
+  std::error_code ec;
+  const std::filesystem::path p = programDir.parent_path() / relative;
+  return std::filesystem::is_regular_file(p, ec) ? p : std::filesystem::path();
+}
+
+}  // namespace
+
+std::filesystem::path installedSampleTrace(const std::filesystem::path& programDir) {
+  return installedFile(programDir, std::filesystem::path("samples") / "frame-hitch.tachyon");
+}
+
+std::filesystem::path installedUserGuide(const std::filesystem::path& programDir) {
+  return installedFile(programDir, std::filesystem::path("docs") / "index.html");
+}
+
 }  // namespace tachyon::viewer

@@ -94,6 +94,23 @@ TEST_F(ExportCommand, MissingAndCorruptTraceExitOne) {
   EXPECT_FALSE(fs::exists(out("a.json")));
 }
 
+TEST_F(ExportCommand, SymbolsNextToTheTraceAreUsedWithoutAFlag) {
+  // The viewer and tachyon-report pick up "<stem>.symbols.json"; the export must give the same names.
+  const std::string alone = out("alone.tachyon"), paired = out("paired.tachyon");
+  fs::copy_file(tiny(), alone);
+  fs::copy_file(tiny(), paired);
+  fs::copy_file(tinySymbols(), out("paired.symbols.json"));
+  ASSERT_EQ(runCli({"export", paired, "--format", "speedscope", "--out", out("paired.json")}).code, kExitOk);
+  ASSERT_EQ(runCli({"export", tiny(), "--format", "speedscope", "--symbols", tinySymbols(), "--out",
+                    out("explicit.json")})
+                .code,
+            kExitOk);
+  ASSERT_EQ(runCli({"export", alone, "--format", "speedscope", "--out", out("alone.json")}).code, kExitOk);
+  const json frames = readJson(out("paired.json"))["shared"]["frames"];
+  EXPECT_EQ(frames, readJson(out("explicit.json"))["shared"]["frames"]);
+  EXPECT_NE(frames, readJson(out("alone.json"))["shared"]["frames"]);
+}
+
 TEST_F(ExportCommand, UnwritableOutputExitsOne) {
   const CliResult r = runCli({"export", tiny(), "--format", "chrome", "--out", out("no/such/dir/a.json")});
   EXPECT_EQ(r.code, kExitProtocolError);
@@ -127,7 +144,9 @@ TEST_F(ExportCommand, SpeedscopeExport) {
 }
 
 TEST_F(ExportCommand, SpeedscopeWithoutSymbolsWarnsAndNamesByAddress) {
-  const CliResult r = runCli({"export", tiny(), "--format", "speedscope", "--out", out("s.json")});
+  fs::copy_file(tiny(), out("nosymbols.tachyon"));  // away from its tiny.symbols.json
+  const CliResult r =
+      runCli({"export", out("nosymbols.tachyon"), "--format", "speedscope", "--out", out("s.json")});
   ASSERT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.err.find("no symbols for"), std::string::npos);
   const json doc = readJson(out("s.json"));

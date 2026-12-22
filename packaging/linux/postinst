@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  # An upgrade replaced the agent and with it the capabilities an administrator had given it.
+  if [ -f /etc/tachyon-profiler/capture-group ]; then
+    /opt/tachyon-profiler/bin/tachyon-enable-capture --reapply || \
+      echo "tachyon-profiler: run 'sudo tachyon-enable-capture --reapply' to restore recording without a password"
+  fi
+fi
+exit 0

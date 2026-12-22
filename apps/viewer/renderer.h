@@ -34,8 +34,13 @@ class IRenderer {
 
   // Main-thread only. Display DPI divided by 96, 1.0 if unknown.
   virtual float dpiScale() const = 0;
+  // Main-thread only, outside a frame. Called after applyTheme() with its scale: lets the backend draw the
+  // text at that size instead of enlarging a bitmap. The default keeps the built-in font.
+  virtual void setFontScale(float) {}
   // Main-thread only.
   virtual void setWindowTitle(const std::string& title) = 0;
+  // Main-thread only. Opens a local file or URL (UTF-8) with the desktop's default program. False on failure.
+  virtual bool openExternally(const std::string&) { return false; }
   // Thread-safe (callable from any thread). Wakes a pollEvents(timeoutMs > 0) that is blocked waiting, so
   // work finished on a worker (symbol resolution) shows up without waiting for the idle timeout. The wake
   // carries no input: pollEvents returns with hadInput == false. No-op for backends that never block (Null).

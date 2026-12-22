@@ -172,6 +172,7 @@ Result<void> LinuxPerfBackend::start(const CaptureOptions& options) {
       spec.args = options.args;
       spec.cwd = options.cwd;
       spec.env = options.env;
+      spec.runAsUid = m_config.launchAsUid;
       auto spawned = perf::LaunchedProcess::spawnParked(spec);
       if (!spawned.ok()) return fail(spawned.error());
       child = std::make_unique<perf::LaunchedProcess>(std::move(*spawned));

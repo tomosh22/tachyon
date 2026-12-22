@@ -3,6 +3,7 @@
 #include "control/auth.h"
 #include "control/client.h"
 #include "control/fetch.h"
+#include "control/session_env.h"
 #include "control/tcp.h"
 #include "control/transport.h"
 #include "core/log.h"
@@ -149,7 +150,8 @@ bool CaptureController::agentNeedsElevation() const {
   const CaptureSettings empty;
   const CaptureSettings& settings = m_host.settings ? m_host.settings->capture : empty;
   const AgentLaunchPlan plan = planAgentLaunch(settings, currentExecutablePath(), agentAddress(), false);
-  return plan.backendNeedsPrivileges && !currentProcessHasCapturePrivileges();
+  return plan.backendNeedsPrivileges && !currentProcessHasCapturePrivileges() &&
+         !programHasCaptureCapabilities(plan.spec.exe);
 }
 
 void CaptureController::startAgent(bool elevate) {
@@ -704,6 +706,7 @@ bool CaptureController::submitDialog() {
       m_errors.push_back({"outPath", "Cannot create " + pathToUtf8(out.parent_path()) + ": " + ec.message()});
       return false;
     }
+    control::addSessionEnvironment(*request);
   }
   if (m_host.settings) {
     storeFormInSettings(m_form, m_host.settings->capture);

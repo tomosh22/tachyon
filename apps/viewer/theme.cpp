@@ -209,7 +209,7 @@ void applyTheme(ColorScheme scheme, float scale) {
   style.WindowBorderSize = 1.0f;
   style.ChildBorderSize = 1.0f;
   style.PopupBorderSize = 1.0f;
-  style.FrameBorderSize = 0.0f;
+  style.FrameBorderSize = dark ? 0.0f : 1.0f;  // on white, an unticked box is invisible without a border
   style.TabBarBorderSize = 1.0f;
   style.TabBarOverlineSize = 2.0f;
   style.DockingSeparatorSize = 2.0f;

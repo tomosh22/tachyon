@@ -2,6 +2,7 @@
 // settings migration, palette contrast (WCAG) and the thread state colours of both palettes.
 #include "viewer/theme.h"
 #include "viewer/app.h"
+#include "viewer/fonts.h"
 #include "viewer/os_theme.h"
 #include "viewer/settings.h"
 #include "viewer/timeline/timeline_colors.h"
@@ -375,4 +376,24 @@ TEST(Palette, ApplyThemeSetsTheImGuiColoursFromThePalette) {
     EXPECT_EQ(&currentPalette(), &p);
   }
   ImGui::DestroyContext(ctx);
+}
+
+TEST(Fonts, AreBuiltForTheScaleAndCoverMoreThanAscii) {
+  ImGuiContext* previous = ImGui::GetCurrentContext();
+  ImGuiContext* context = ImGui::CreateContext();
+  ImGui::SetCurrentContext(context);
+  loadFonts(1.0f);
+  loadFonts(2.0f);  // replaces, does not add
+  ImFontAtlas* atlas = ImGui::GetIO().Fonts;
+  ASSERT_TRUE(atlas->Build());
+  ASSERT_EQ(atlas->Fonts.Size, 2);
+  ImFont* text = atlas->Fonts[0];
+  ImFont* code = atlas->Fonts[1];
+  EXPECT_FLOAT_EQ(text->FontSize, 28.0f);
+  EXPECT_FLOAT_EQ(code->FontSize, 28.0f);
+  for (const ImWchar c : {ImWchar('A'), ImWchar(0xFC), ImWchar(0x142), ImWchar(0x416), ImWchar(0x3B1)})
+    EXPECT_NE(text->FindGlyphNoFallback(c), nullptr) << "U+" << std::hex << c;
+  EXPECT_FLOAT_EQ(code->GetCharAdvance('i'), code->GetCharAdvance('W'));
+  ImGui::DestroyContext(context);
+  ImGui::SetCurrentContext(previous);
 }

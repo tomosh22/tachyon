@@ -6,6 +6,7 @@
 #include "linux_perf_test_util.h"
 
 #include <gtest/gtest.h>
+#include <pwd.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -308,6 +309,46 @@ TEST(LaunchHandshake, ReleaseReturnsOnlyAfterTheExec) {
   EXPECT_NE(exe.find("sleep"), std::string::npos) << exe;
   spawned->terminate();
   EXPECT_TRUE(spawned->exited());
+}
+
+TEST(LaunchHandshake, RunsAsTheRequestedUserWithoutRootsRights) {
+  const passwd* nobody = ::getpwnam("nobody");
+  if (::geteuid() != 0 || nobody == nullptr) GTEST_SKIP() << "needs root and a user 'nobody'";
+  const uid_t uid = nobody->pw_uid;
+  const gid_t gid = nobody->pw_gid;
+  const std::string home = nobody->pw_dir;
+  TempDir dir;
+  fs::permissions(dir.path(), fs::perms::all);
+  LaunchSpec spec;
+  spec.exe = "/bin/sh";
+  spec.args = {"-c",
+               "grep -E '^(Uid|Gid|Groups|CapEff):' /proc/self/status > out; echo \"$HOME $USER $X\" >> out"};
+  spec.cwd = dir.path().string();
+  spec.env = {{"X", "given"}};
+  spec.runAsUid = uid;
+  auto spawned = LaunchedProcess::spawnParked(spec);
+  ASSERT_TRUE(spawned.ok()) << spawned.error().toString();
+  ASSERT_TRUE(spawned->release().ok());
+  ASSERT_TRUE(waitFor([&] { return spawned->exited(); }));
+  EXPECT_EQ(WEXITSTATUS(spawned->waitStatus()), 0);
+
+  std::ifstream in(dir.path() / "out");
+  const std::string text((std::istreambuf_iterator<char>(in)), {});
+  const std::string u = std::to_string(uid), g = std::to_string(gid);
+  EXPECT_NE(text.find("Uid:\t" + u + "\t" + u + "\t" + u + "\t" + u), std::string::npos) << text;
+  EXPECT_NE(text.find("Gid:\t" + g + "\t" + g + "\t" + g + "\t" + g), std::string::npos) << text;
+  EXPECT_NE(text.find("CapEff:\t0000000000000000"), std::string::npos) << text;
+  EXPECT_EQ(text.find("Groups:\t0"), std::string::npos) << "root's groups were kept: " << text;
+  EXPECT_NE(text.find(home + " nobody given"), std::string::npos) << text;
+}
+
+TEST(LaunchHandshake, AnUnknownUserIsRefusedBeforeAnythingRuns) {
+  LaunchSpec spec;
+  spec.exe = "/bin/true";
+  spec.runAsUid = 3'999'999'999;
+  auto spawned = LaunchedProcess::spawnParked(spec);
+  ASSERT_FALSE(spawned.ok());
+  EXPECT_EQ(spawned.error().code, ErrorCode::NotFound);
 }
 
 TEST(LaunchHandshake, ExecFailureIsReportedWithItsReason) {

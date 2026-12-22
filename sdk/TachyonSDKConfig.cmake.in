@@ -1,0 +1,8 @@
+# find_package(TachyonSDK) gives:
+#   tachyon::sdk_shared  the shared library (recommended on Windows: independent of your runtime library flags)
+#   tachyon::sdk         the static library (Windows: built with /MD, for release configurations)
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+include("${CMAKE_CURRENT_LIST_DIR}/TachyonSDKTargets.cmake")
+check_required_components(TachyonSDK)

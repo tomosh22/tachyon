@@ -1,0 +1,10 @@
+The Linux programs link dynamically to libraries of the operating system. They are not part of this
+distribution; the package manager installs them, together with their licence texts
+(/usr/share/doc/<package>/copyright):
+
+  elfutils (libdw, libelf)   LGPL-3.0-or-later or GPL-2.0-or-later   https://sourceware.org/elfutils/
+  libcurl                    curl licence                            https://curl.se/
+  SDL 2                      zlib licence                            https://www.libsdl.org/
+  OpenGL loader (libglvnd)   MIT                                     https://gitlab.freedesktop.org/glvnd/libglvnd
+  GCC runtime (libstdc++)    GPL-3.0 with the GCC Runtime Library Exception
+  GNU C library              LGPL-2.1-or-later

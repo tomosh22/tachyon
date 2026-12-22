@@ -1,0 +1,7 @@
+# A vendor package belongs in /opt.
+dir-or-file-in-opt
+# tachyon-testbed is the demo to profile and keeps its symbols.
+unstripped-binary-or-object
+# The address comes from the repository variable TACHYON_SUPPORT_CONTACT, which only a release needs.
+malformed-contact
+bogus-mail-host-in-debian-changelog

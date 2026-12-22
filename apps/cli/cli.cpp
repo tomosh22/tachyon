@@ -4,12 +4,15 @@
 #include "cli/doctor.h"
 #include "cli/export_command.h"
 #include "cli/live_command.h"
+#include "cli/local_paths.h"
 #include "control/auth.h"
 #include "control/client.h"
 #include "control/fetch.h"
 #include "control/protocol.h"
+#include "control/session_env.h"
 #include "control/tcp.h"
 #include "control/transport.h"
+#include "core/version.h"
 #include "inst/merge.h"
 #include "inst/sidecar_paths.h"
 
@@ -291,6 +294,10 @@ void printUsage(std::ostream& err) {
          "start options: [--args \"A B\" | --args A B | --arg A]... [--cwd D] [--env K=V]... [--hz N]\n"
          "  [--follow-children] [--child-filter GLOB] [--circular-mb N] [--out PATH] [--no-profile]\n"
          "  [--no-cswitch] [--no-readythread] [--no-kernel-stacks]\n"
+         "  relative paths are resolved in the current directory (on the agent's machine for tcp://); "
+         "without "
+         "--out\n"
+         "  the trace is ./capture-<unix time>.tachyon\n"
          "exit codes: 0 ok, 1 agent/capture error, 2 connection failure or timeout, 3 usage,\n"
          "            4 capture written but events were lost\n";
 }
@@ -606,6 +613,15 @@ size_t commandIndex(const std::vector<std::string>& args) {
 }  // namespace
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
+  // Only as the first word, so that a value or a target's own argument is never mistaken for them.
+  if (!args.empty() && (args[0] == "--version" || args[0] == "version")) {
+    out << core::versionLine("tachyon-cli") << "\n";
+    return kExitOk;
+  }
+  if (!args.empty() && (args[0] == "--help" || args[0] == "-h" || args[0] == "help")) {
+    printUsage(out);
+    return kExitOk;
+  }
   if (const size_t at = commandIndex(args); at != std::string::npos && args[at] == "export") {
     const bool json = std::find(args.begin(), args.end(), "--json") != args.end();
     return runExport(std::vector<std::string>(args.begin() + static_cast<std::ptrdiff_t>(at) + 1, args.end()),
@@ -637,6 +653,11 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     return kExitUsage;
   }
   if (p.address.empty()) p.address = defaultAgentAddress();
+  if (isStartLike(p.command) && !isTcpAddress(p.address)) {
+    std::error_code ec;
+    resolveLocalPaths(std::get<StartRequest>(p.request), std::filesystem::current_path(ec));
+    control::addSessionEnvironment(std::get<StartRequest>(p.request));
+  }
 
   std::string token;
   if (isTcpAddress(p.address)) {

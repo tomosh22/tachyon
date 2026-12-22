@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Tachyon
+GenericName=CPU Profiler
+Comment=Capture and analyse CPU profiles of C++ programs
+Exec=/opt/tachyon-profiler/bin/tachyon-viewer %f
+Icon=tachyon-profiler
+Terminal=false
+Categories=Development;Profiling;
+MimeType=application/x-tachyon-trace;
+Keywords=profiler;performance;sampling;timeline;
+StartupWMClass=tachyon-viewer

@@ -189,6 +189,35 @@ TEST(StatusSymbols, RetryRunsTheResolutionAgain) {
   EXPECT_EQ(h.app.statusBar().summary().resolved, 2u);
 }
 
+TEST(StatusSymbols, ServersAndPathsAreAddedAndRemoved) {
+  Layout layout("symbols_server");
+  Harness h;
+  ASSERT_TRUE(h.open(layout.trace()));
+  ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
+  std::string error;
+  EXPECT_FALSE(h.app.addSymbolServer("msdl.microsoft.com", error));
+  EXPECT_NE(error.find("https://"), std::string::npos);
+  EXPECT_FALSE(h.app.addSymbolServer("https://", error));
+  EXPECT_TRUE(h.app.settings().symbolServers.empty());
+
+  // A local symbol store: no network in a test.
+  const std::string store = pathToUtf8(layout.symsDir());
+  const uint64_t before = h.app.symbolGeneration();
+  EXPECT_TRUE(h.app.addSymbolServer("  " + store + " ", error));
+  EXPECT_TRUE(h.app.addSymbolServer(store, error)) << "adding it twice is no error";
+  EXPECT_EQ(h.app.settings().symbolServers, std::vector<std::string>{store});
+  EXPECT_EQ(h.app.symbolGeneration(), before + 1) << "resolved again once";
+
+  ASSERT_TRUE(h.app.addSymbolPath(layout.symsDir(), error)) << error;
+  h.app.panels().find(SymbolsPanel::kName)->open = true;
+  h.frames(3);  // draws both lists
+  h.app.removeSymbolServer(store);
+  h.app.removeSymbolPath(h.app.settings().symbolSearchPaths.at(0));
+  EXPECT_TRUE(h.app.settings().symbolServers.empty());
+  EXPECT_TRUE(h.app.settings().symbolSearchPaths.empty());
+  ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
+}
+
 TEST(StatusSymbolPaths, ApplyClassifiesDirectoriesAndFiles) {
   Layout layout("symbols_apply");
   symbols::SymbolService service({}, layout.root.path() / "cache");

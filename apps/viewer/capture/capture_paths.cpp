@@ -17,6 +17,7 @@
 #endif
 #include <windows.h>
 #else
+#include <sys/xattr.h>
 #include <unistd.h>
 #endif
 
@@ -204,6 +205,31 @@ bool currentProcessHasCapturePrivileges() {
       return ((caps >> kCapPerfmon) & 1U) != 0;
     }
   }
+  return false;
+#endif
+}
+
+bool fileCapabilitiesAllowCapture(const unsigned char* data, size_t size) {
+  // struct vfs_cap_data (linux/capability.h), little endian: u32 magic_etc, then {u32 permitted, inheritable}
+  // twice. Bit 0 of magic_etc is the effective flag; revisions 2 and 3 have two words.
+  const auto u32 = [&](size_t at) {
+    return static_cast<uint32_t>(data[at]) | static_cast<uint32_t>(data[at + 1]) << 8 |
+           static_cast<uint32_t>(data[at + 2]) << 16 | static_cast<uint32_t>(data[at + 3]) << 24;
+  };
+  if (data == nullptr || size < 20 || (u32(0) & 1u) == 0) return false;
+  const uint64_t permitted = u32(4) | static_cast<uint64_t>(u32(12)) << 32;
+  constexpr int kCapSysAdmin = 21, kCapPerfmon = 38;
+  return ((permitted >> kCapPerfmon) & 1u) != 0 || ((permitted >> kCapSysAdmin) & 1u) != 0;
+}
+
+bool programHasCaptureCapabilities(const std::filesystem::path& program) {
+#if TACHYON_PLATFORM_LINUX
+  if (::access(program.c_str(), X_OK) != 0) return false;
+  unsigned char data[64];
+  const ssize_t n = ::getxattr(program.c_str(), "security.capability", data, sizeof data);
+  return n > 0 && fileCapabilitiesAllowCapture(data, static_cast<size_t>(n));
+#else
+  (void)program;
   return false;
 #endif
 }

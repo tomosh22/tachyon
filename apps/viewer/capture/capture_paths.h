@@ -55,4 +55,12 @@ std::filesystem::path currentExecutablePath();
 // the viewer links (apps/agent is off limits for WP-41).
 bool currentProcessHasCapturePrivileges();
 
+// Thread-safe: reads the OS. Linux: this user may run `program` and its file capabilities let it record
+// (CAP_PERFMON or CAP_SYS_ADMIN, effective; set by tachyon-enable-capture or setcap), so that it needs no
+// pkexec. Always false on Windows.
+bool programHasCaptureCapabilities(const std::filesystem::path& program);
+
+// Thread-safe: pure function. The same for the raw value of a "security.capability" extended attribute.
+bool fileCapabilitiesAllowCapture(const unsigned char* data, size_t size);
+
 }  // namespace tachyon::viewer

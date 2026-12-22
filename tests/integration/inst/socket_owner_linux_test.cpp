@@ -180,6 +180,7 @@ TEST(SocketOwnerLinux, ExplicitOwnerCanUseTheControlAndSdkSockets) {
   ASSERT_TRUE(done.ok());
   for (const std::string& w : std::get<control::CaptureDoneEvent>(*done).summary.warnings)
     EXPECT_EQ(w.find("refused"), std::string::npos) << w;
+  EXPECT_EQ(statOf(agent.dir.path() / "own.tachyon").st_uid, kNobody) << "the trace is the user's own";
 }
 
 TEST(SocketOwnerLinux, WithoutTheOptionAnotherUserIsRefused) {
@@ -226,6 +227,17 @@ TEST(SocketOwnerLinux, SudoAndPkexecEnvironmentIsHonouredButTheOptionWins) {
     EXPECT_EQ(statOf(agent.address).st_uid, kNobody) << "SUDO_UID alone";
   }
   ::unsetenv("SUDO_UID");
+}
+
+TEST(SocketOwnerLinux, TheDefaultAddressIsTheOneTheOwnerLooksFor) {
+  ::unsetenv("TACHYON_AGENT_PIPE");
+  // Pick a uid without a session: the address then falls back to /tmp, which every user shares.
+  EXPECT_EQ(control::defaultAgentAddress(3'999'999'999), "/tmp/tachyon-agent.sock");
+  const std::string runDir = "/run/user/3999999998";
+  std::error_code ec;
+  if (::geteuid() != 0 || !fs::create_directories(runDir, ec)) GTEST_SKIP() << "cannot create " << runDir;
+  EXPECT_EQ(control::defaultAgentAddress(3'999'999'998), runDir + "/tachyon-agent.sock");
+  fs::remove(runDir, ec);
 }
 
 TEST(SocketOwnerLinux, ResolvesTheOwnerFromTheEnvironment) {

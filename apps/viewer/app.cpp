@@ -11,6 +11,7 @@
 #include "viewer/builtin_panels.h"
 #include "viewer/callgraph/callgraph_panel.h"
 #include "viewer/capture/capture_controller.h"
+#include "viewer/capture/capture_paths.h"
 #include "viewer/capture/session_explorer_panel.h"
 #include "viewer/paths.h"
 #include "viewer/source/source_panel.h"
@@ -118,6 +119,11 @@ bool App::init(std::string& error) {
   {
     SymbolsPanelHost host;
     host.addSymbolPath = [this] { m_commands.run("symbols.addPath"); };
+    host.addServer = [this](const std::string& server, std::string& error) {
+      return addSymbolServer(server, error);
+    };
+    host.removePath = [this](const std::string& path) { removeSymbolPath(path); };
+    host.removeServer = [this](const std::string& server) { removeSymbolServer(server); };
     host.retry = [this] { rerunSymbolResolution(); };
     host.toast = [this](ToastLevel level, std::string text) { toast(level, std::move(text)); };
     host.pathProblems = [this]() -> const std::vector<std::string>& { return m_symbolPathProblems; };
@@ -250,6 +256,9 @@ PanelContext App::panelContext() const {
 }
 
 void App::registerCommands() {
+  const std::filesystem::path programDir = currentExecutablePath().parent_path();
+  m_sampleTrace = installedSampleTrace(programDir);
+  m_userGuide = installedUserGuide(programDir);
   m_commands.add({"file.open", "File: Open Trace...", "Ctrl+O", [this] {
                     std::filesystem::path start;
                     if (m_document) start = m_document->path().parent_path();
@@ -278,6 +287,11 @@ void App::registerCommands() {
                   [this] { m_selection.requestPanel(kFunctionStatsPanelName); }});
   m_commands.add({"help.palette", "Help: Command Palette", "Ctrl+P", [this] { m_paletteRequested = true; }});
   m_commands.add({"help.shortcuts", "Help: Keyboard Shortcuts", "?", [this] { m_shortcutSheet.open(); }});
+  if (!m_sampleTrace.empty())
+    m_commands.add({"file.openSample", "File: Open Sample Trace", "", [this] { openFile(m_sampleTrace); }});
+  if (!m_userGuide.empty())
+    m_commands.add({"help.guide", "Help: User Guide", "F1", [this] { openUserGuide(); }});
+  m_commands.add({"help.about", "Help: About Tachyon", "", [this] { m_aboutDialog.open(); }});
   m_commands.add({"capture.run", "Capture: Run Application...", "",
                   [this] { m_capture->openDialog(capture::CaptureMode::Launch); }});
   m_commands.add({"capture.attach", "Capture: Attach to Process...", "",
@@ -338,7 +352,9 @@ void App::applyPendingStyle() {
   m_styleDirty = false;
   m_scheme = resolveScheme();
   m_palette = &paletteFor(m_scheme);
-  applyTheme(m_scheme, effectiveUiScale(m_renderer->dpiScale(), m_settings.uiScale));
+  const float scale = effectiveUiScale(m_renderer->dpiScale(), m_settings.uiScale);
+  applyTheme(m_scheme, scale);
+  m_renderer->setFontScale(scale);
 }
 
 void App::saveSettings() {
@@ -569,6 +585,35 @@ bool App::addSymbolPath(const std::filesystem::path& path, std::string& error) {
         "Added symbol path " + pathToUtf8(path) + (m_document ? "; resolving symbols again" : ""));
   rerunSymbolResolution();
   return true;
+}
+
+bool App::addSymbolServer(const std::string& server, std::string& error) {
+  const size_t first = server.find_first_not_of(" \t"), last = server.find_last_not_of(" \t");
+  const std::string s = first == std::string::npos ? std::string() : server.substr(first, last - first + 1);
+  std::error_code ec;
+  const bool url =
+      (s.rfind("https://", 0) == 0 && s.size() > 8) || (s.rfind("http://", 0) == 0 && s.size() > 7);
+  if (!url && !std::filesystem::is_directory(pathFromUtf8(s), ec)) {
+    error = "enter a URL that starts with https:// or http://, or an existing symbol store directory";
+    return false;
+  }
+  if (!m_settings.addSymbolServer(s)) return true;  // already there
+  if (m_options.persist) saveSettings();
+  toast(ToastLevel::Info, "Added symbol server " + s + (m_document ? "; resolving symbols again" : ""));
+  rerunSymbolResolution();
+  return true;
+}
+
+void App::removeSymbolPath(const std::string& path) {
+  if (std::erase(m_settings.symbolSearchPaths, path) == 0) return;
+  if (m_options.persist) saveSettings();
+  rerunSymbolResolution();
+}
+
+void App::removeSymbolServer(const std::string& server) {
+  if (std::erase(m_settings.symbolServers, server) == 0) return;
+  if (m_options.persist) saveSettings();
+  rerunSymbolResolution();
 }
 
 // WP-67: the old model's ThreadIdx -> the new model's, by (pid, tid); null when every index maps to itself.
@@ -981,7 +1026,7 @@ bool App::frame(int waitMs) {
   const ImGuiIO& io = ImGui::GetIO();
   if (m_redrawFrames > 0) --m_redrawFrames;
   if (io.WantTextInput || m_paletteOpen || m_fileBrowser.isOpen() || m_pathPicker.isOpen() ||
-      m_shortcutSheet.isOpen() || !m_toasts.empty())
+      m_shortcutSheet.isOpen() || m_aboutDialog.isOpen() || !m_toasts.empty())
     m_redrawFrames = std::max(m_redrawFrames, 1);
   return !m_quit;
 }
@@ -1036,6 +1081,7 @@ int App::runSelfTest(const std::filesystem::path& path, int frames, std::ostream
 void App::drawUi() {
   const ImGuiIO& io = ImGui::GetIO();
   if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_P)) m_paletteRequested = true;
+  if (!m_userGuide.empty() && ImGui::IsKeyPressed(ImGuiKey_F1, false)) openUserGuide();
   if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_O)) m_commands.run("file.open");
   if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Q)) requestQuit();
   // Ctrl+F opens the Function Statistics search, but never steals the keys from a text field.
@@ -1088,6 +1134,7 @@ void App::drawUi() {
   drawCommandPalette();
   m_shortcutSheet.draw(m_commands, m_shortcuts,
                        io.WantTextInput || m_paletteOpen || m_fileBrowser.isOpen() || m_pathPicker.isOpen());
+  m_aboutDialog.draw();
   m_toasts.draw();
 }
 
@@ -1139,6 +1186,7 @@ void App::drawMenuBar() {
       }
       ImGui::EndMenu();
     }
+    if (!m_sampleTrace.empty() && ImGui::MenuItem("Open Sample Trace")) m_commands.run("file.openSample");
     if (ImGui::MenuItem("Close", nullptr, false, m_document != nullptr)) closeDocument();
     ImGui::Separator();
     if (ImGui::MenuItem("Quit", "Ctrl+Q")) requestQuit();
@@ -1197,8 +1245,11 @@ void App::drawMenuBar() {
     ImGui::EndMenu();
   }
   if (ImGui::BeginMenu("Help")) {
+    if (!m_userGuide.empty() && ImGui::MenuItem("User Guide", "F1")) openUserGuide();
     if (ImGui::MenuItem("Command Palette...", "Ctrl+P")) m_paletteRequested = true;
     if (ImGui::MenuItem("Keyboard Shortcuts...", "?")) m_shortcutSheet.open();
+    ImGui::Separator();
+    if (ImGui::MenuItem("About Tachyon...")) m_aboutDialog.open();
     ImGui::EndMenu();
   }
   ImGui::EndMainMenuBar();
@@ -1244,12 +1295,23 @@ void App::drawSessionTabs() {
       if (close) closeDocument();
     } else {
       ImGui::SetCursorPos(ImVec2(8.0f, (height - em) * 0.5f));
-      ImGui::TextDisabled("No trace open. File > Open (Ctrl+O), or drop a .tachyon file here.");
+      ImGui::TextDisabled("No trace open. File > Open (Ctrl+O), drop a .tachyon file here, or record one:");
+      ImGui::SameLine();
+      if (ImGui::SmallButton("Run a program...")) m_capture->openDialog(capture::CaptureMode::Launch);
+      if (!m_sampleTrace.empty()) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Open the sample trace")) m_commands.run("file.openSample");
+      }
     }
   }
   ImGui::End();
   ImGui::PopStyleColor();
   ImGui::PopStyleVar();
+}
+
+void App::openUserGuide() {
+  if (!m_renderer->openExternally(pathToUtf8(m_userGuide)))
+    toast(ToastLevel::Error, "Cannot open the user guide: " + pathToUtf8(m_userGuide));
 }
 
 void App::demoSelect() {

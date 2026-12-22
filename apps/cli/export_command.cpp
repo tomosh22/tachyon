@@ -210,6 +210,9 @@ int runExport(const std::vector<std::string>& args, bool json, std::ostream& out
     setup.servers = a.symbolServers;
     setup.cacheDir = defaultSymbolCacheDir();
     setup.directorySidecars = true;
+    setup.sidecarFile =
+        fs::path(a.tracePath);  // "<trace stem>.symbols.json", as in the viewer and the report
+    setup.sidecarFile.replace_extension(".symbols.json");
     for (const std::string& p : a.symbolPaths) setup.symbolPaths.emplace_back(p);
     for (const report::SymbolSetupProblem& p : report::setupSymbolService(service, setup))
       err << "tachyon-cli: warning: "

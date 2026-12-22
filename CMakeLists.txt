@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(tachyon VERSION 0.1.0 LANGUAGES C CXX)
+project(tachyon VERSION 0.9.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,8 +26,10 @@ if(TACHYON_ENABLE_LIBDW AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
+include(version)
 include(warnings)
 include(tachyon_helpers)
+include(product)
 
 if(TACHYON_BUILD_TESTS)
   enable_testing()
@@ -45,3 +47,4 @@ tachyon_add_subdirectories(${PROJECT_SOURCE_DIR}/tools)
 if(TACHYON_BUILD_TESTS)
   add_subdirectory(tests)
 endif()
+include(packaging)

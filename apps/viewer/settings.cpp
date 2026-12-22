@@ -286,6 +286,13 @@ bool Settings::addSymbolSearchPath(const std::string& path) {
   return true;
 }
 
+bool Settings::addSymbolServer(const std::string& server) {
+  if (server.empty() || std::find(symbolServers.begin(), symbolServers.end(), server) != symbolServers.end())
+    return false;
+  symbolServers.push_back(server);
+  return true;
+}
+
 bool Settings::addSourcePathMapping(const SourcePathMapping& mapping) {
   if (mapping.from.empty() || mapping.to.empty() ||
       std::find(sourcePathMappings.begin(), sourcePathMappings.end(), mapping) != sourcePathMappings.end())

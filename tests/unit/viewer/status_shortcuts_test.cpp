@@ -139,3 +139,15 @@ TEST(StatusShortcuts, HelpMenuCommandAndPaletteEntry) {
   h.frames(2);
   EXPECT_TRUE(h.app.shortcutSheet().isOpen());
 }
+
+TEST(StatusAbout, CommandOpensTheDialogAndEscapeClosesIt) {
+  Harness h;
+  EXPECT_FALSE(h.app.aboutDialog().isOpen());
+  h.app.commands().run("help.about");
+  h.frames(3);
+  EXPECT_TRUE(h.app.aboutDialog().isOpen());
+  h.key(ImGuiKey_Escape);
+  h.frames(2);
+  EXPECT_FALSE(h.app.aboutDialog().isOpen());
+  EXPECT_FALSE(thirdPartyComponents().empty());
+}

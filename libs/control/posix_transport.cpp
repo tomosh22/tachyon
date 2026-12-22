@@ -139,9 +139,9 @@ class PosixListener final : public IListener {
 
 }  // namespace
 
-std::string defaultAgentAddress() {
+std::string defaultAgentAddress(int64_t uid) {
   if (const char* env = std::getenv("TACHYON_AGENT_PIPE"); env != nullptr && *env != '\0') return env;
-  const std::string runDir = "/run/user/" + std::to_string(::getuid());
+  const std::string runDir = "/run/user/" + std::to_string(uid >= 0 ? uid : static_cast<int64_t>(::getuid()));
   std::error_code ec;
   if (std::filesystem::is_directory(runDir, ec)) return runDir + "/tachyon-agent.sock";
   return "/tmp/tachyon-agent.sock";

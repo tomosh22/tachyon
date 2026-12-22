@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-tachyon-trace">
+    <comment>Tachyon trace</comment>
+    <icon name="tachyon-profiler"/>
+    <glob pattern="*.tachyon"/>
+  </mime-type>
+</mime-info>

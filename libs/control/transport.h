@@ -58,8 +58,9 @@ class IListener {
 
 // Thread-safe: reads the environment. Agent address: $TACHYON_AGENT_PIPE if set, else
 // \\.\pipe\tachyon-agent (Windows) or /run/user/<uid>/tachyon-agent.sock, falling back to
-// /tmp/tachyon-agent.sock when /run/user/<uid> does not exist (Linux).
-std::string defaultAgentAddress();
+// /tmp/tachyon-agent.sock when /run/user/<uid> does not exist (Linux). `uid` >= 0: the address that this
+// user's programs look for, for an agent that runs as root on their behalf; -1: the user of this process.
+std::string defaultAgentAddress(int64_t uid = -1);
 
 // Thread-safe: pure function. Address of the per-process instrumentation pipe/socket for `pid`, in the same
 // namespace as agentAddress (Windows: \\.\pipe\tachyon-inst-<pid>; Linux: next to the agent socket).

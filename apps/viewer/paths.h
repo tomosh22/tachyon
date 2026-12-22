@@ -33,4 +33,11 @@ std::filesystem::path defaultSymbolCacheDir();
 // Thread-safe: reads the process environment. configDirFromEnv for the real environment and platform.
 std::filesystem::path defaultConfigDir();
 
+// Thread-safe: file system lookups only. Files of an installation (cmake/packaging.cmake), found relative to
+// the directory of the running program: "<prefix>/bin/tachyon-viewer" ->
+// "<prefix>/samples/frame-hitch.tachyon" and
+// "<prefix>/docs/index.html". Empty when the file is not there (a build tree).
+std::filesystem::path installedSampleTrace(const std::filesystem::path& programDir);
+std::filesystem::path installedUserGuide(const std::filesystem::path& programDir);
+
 }  // namespace tachyon::viewer

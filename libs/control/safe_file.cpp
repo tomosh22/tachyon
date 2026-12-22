@@ -96,6 +96,10 @@ Result<PathInfo> inspectPath(const std::filesystem::path& path) {
   return out;
 }
 
+Result<void> giveFileToUser(const std::filesystem::path&, const FileIdentity&, int64_t, int64_t) {
+  return ok();
+}
+
 SafeFile::~SafeFile() {
   if (m_handle != -1) CloseHandle(reinterpret_cast<HANDLE>(m_handle));
 }
@@ -189,6 +193,25 @@ Result<PathInfo> inspectPath(const std::filesystem::path& path) {
   info.regular = S_ISREG(st.st_mode);
   info.symlink = S_ISLNK(st.st_mode);
   return info;
+}
+
+Result<void> giveFileToUser(const std::filesystem::path& path, const FileIdentity& expected, int64_t uid,
+                            int64_t gid) {
+  const int fd = ::open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
+  if (fd < 0)
+    return makeError(ErrorCode::IoError, "cannot open " + path.string() + ": " + std::strerror(errno));
+  struct stat st {};
+  Result<void> result = ok();
+  if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || identityOf(st) != expected ||
+      st.st_uid != ::geteuid() || st.st_nlink != 1) {
+    result = makeError(ErrorCode::IoError, path.string() + " is not the file this process wrote");
+  } else if (::fchown(fd, static_cast<uid_t>(uid),
+                      gid >= 0 ? static_cast<gid_t>(gid) : static_cast<gid_t>(-1)) != 0) {
+    result = makeError(ErrorCode::IoError,
+                       "cannot change the owner of " + path.string() + ": " + std::strerror(errno));
+  }
+  ::close(fd);
+  return result;
 }
 
 SafeFile::~SafeFile() {

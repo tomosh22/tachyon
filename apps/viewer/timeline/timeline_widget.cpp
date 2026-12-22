@@ -32,6 +32,11 @@ ImU32 toIm(Color32 c) {
 
 using common::RectBatch;
 
+// False for a filter over the whole trace (one that only restricts threads or a subtree).
+bool restrictsTime(const ViewFilter& filter, const TimeLimits& limits) {
+  return filter.t0 > limits.traceStart || filter.t1 < limits.traceEnd;
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------------------------------------
@@ -244,6 +249,36 @@ void TimelineWidget::clearSelection(SelectionBus* bus) {
   whole.t0 = m_doc ? m_doc->limits.traceStart : 0;
   whole.t1 = m_doc ? m_doc->limits.traceEnd : 0;
   bus->setTimeFilter(whole);
+}
+
+void TimelineWidget::setThreadFilter(SelectionBus& bus, std::vector<ThreadIdx> threads) {
+  if (!m_doc || !m_doc->model) return;
+  const size_t count = m_doc->model->threads.size();
+  std::erase_if(threads, [count](ThreadIdx t) { return !t.valid() || t.get() >= count; });
+  std::sort(threads.begin(), threads.end());
+  threads.erase(std::unique(threads.begin(), threads.end()), threads.end());
+
+  const std::optional<ViewFilter>& current = bus.state().timeFilter;
+  if (threads.empty()) {
+    if (!current || !current->threads) return;
+    ViewFilter filter = *current;
+    filter.threads.reset();
+    if (!restrictsTime(filter, m_doc->limits) && !filter.subtreeRoot && !filter.subtreePath &&
+        !filter.function)
+      bus.setTimeFilter(std::nullopt);
+    else
+      bus.setTimeFilter(filter);
+    return;
+  }
+  ViewFilter filter;
+  if (current) {
+    filter = *current;
+  } else {
+    filter.t0 = m_doc->limits.traceStart;
+    filter.t1 = m_doc->limits.traceEnd + 1;  // half-open: keeps a sample at the very end
+  }
+  filter.threads = std::move(threads);
+  bus.setTimeFilter(filter);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -735,13 +770,6 @@ void TimelineWidget::drawToolbar(const PanelContext& context) {
     for (RowCache& r : d.rows) r.valid = false;
   }
   ImGui::SameLine();
-  ImGui::BeginDisabled(true);  // needs inline frame data from the symbol service (WP-20)
-  ImGui::Checkbox("Inline frames", &m_options.showInlineFrames);
-  ImGui::EndDisabled();
-  if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-    ImGui::SetTooltip("Inline frames need symbols (not available yet).");
-  }
-  ImGui::SameLine();
   if (ImGui::Button("Fit")) fit();
   ImGui::SameLine();
   if (ImGui::Button("Expand all")) {
@@ -785,7 +813,8 @@ void TimelineWidget::drawToolbar(const PanelContext& context) {
         "F: apply the selection as time filter   Esc: clear selection and filter\n"
         "Arrows / A D: pan   W S / + -: zoom   Home: fit   Z: zoom to selection\n"
         "Up/Down: previous/next thread   E: expand   P: pin   PgUp/PgDn: scroll\n"
-        "Double-click a thread name or right-click for pin / hide / expand");
+        "Double-click a thread name or right-click for pin / hide / expand\n"
+        "Right-click > Analyze only this thread: limit the analysis panels to it");
   }
   // WP-54: instrumentation controls, only for traces that have something to control.
   const bool anyFrames = d.hasFrameMarks;
@@ -858,10 +887,24 @@ void TimelineWidget::drawStatusLine(const PanelContext& context) {
     ImGui::Text("  Selection: %s  [F] apply  [Esc] clear",
                 formatDurationTicks(m_selection->t1 - m_selection->t0, d.clockHz).c_str());
   }
-  if (sel && sel->timeFilter) {
+  if (sel && sel->timeFilter && restrictsTime(*sel->timeFilter, d.limits)) {
     ImGui::SameLine();
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(m_palette->info), "  Filter: %s",
                        formatDurationTicks(sel->timeFilter->t1 - sel->timeFilter->t0, d.clockHz).c_str());
+  }
+  if (sel && sel->timeFilter && sel->timeFilter->threads) {
+    const std::vector<ThreadIdx>& only = *sel->timeFilter->threads;
+    std::string text = std::to_string(only.size()) + " threads";
+    if (only.size() == 1 && only.front().valid() && only.front().get() < d.model->threads.size()) {
+      const model::Thread& t = d.model->threads[only.front().get()];
+      text = t.name.empty() ? "thread " + std::to_string(t.tid) : t.name;
+    }
+    ImGui::SameLine();
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(m_palette->info), "  Only: %s", text.c_str());
+    if (ImGui::IsItemHovered())
+      ImGui::SetTooltip("The analysis panels show only these threads. Right-click a thread to change it.");
+    ImGui::SameLine();
+    if (ImGui::SmallButton("x##clearthreads")) setThreadFilter(*context.selection, {});
   }
   // Frame rate of the whole viewer (the acceptance criterion is 60 fps), right aligned.
   char fps[64];
@@ -962,7 +1005,8 @@ void TimelineWidget::drawRangeOverlays(ImDrawList* dl, const PanelContext& conte
   };
   if (context.selection && context.selection->state().timeFilter) {
     const ViewFilter& f = *context.selection->state().timeFilter;
-    rect({f.t0, f.t1}, rgbaWithAlpha(m_palette->accent, 36), rgbaWithAlpha(m_palette->accent, 200));
+    if (restrictsTime(f, d.limits))
+      rect({f.t0, f.t1}, rgbaWithAlpha(m_palette->accent, 36), rgbaWithAlpha(m_palette->accent, 200));
   }
   if (m_selection)
     rect(*m_selection, rgbaWithAlpha(m_palette->overlay, 44), rgbaWithAlpha(m_palette->overlay, 220));
@@ -1029,7 +1073,7 @@ void TimelineWidget::drawOverview(const PanelContext& context) {
   };
   if (context.selection && context.selection->state().timeFilter) {
     const ViewFilter& f = *context.selection->state().timeFilter;
-    rangeRect({f.t0, f.t1}, rgbaWithAlpha(m_palette->accent, 70));
+    if (restrictsTime(f, d.limits)) rangeRect({f.t0, f.t1}, rgbaWithAlpha(m_palette->accent, 70));
   }
   if (m_selection) rangeRect(*m_selection, rgbaWithAlpha(m_palette->overlay, 70));
   const OverviewRect vp = overviewViewport(d.view, d.limits, x0, w);
@@ -1191,6 +1235,29 @@ void TimelineWidget::drawRows(const PanelContext& context) {
       }
       if (ImGui::MenuItem("Select") && context.selection)
         context.selection->setSelectedThread(m_contextThread);
+      // The time range of a live window moves on while a filter's does not, so this is for finished traces.
+      if (context.selection && !d.live) {
+        ImGui::Separator();
+        const std::optional<ViewFilter>& filter = context.selection->state().timeFilter;
+        std::vector<ThreadIdx> only;
+        if (filter && filter->threads) only = *filter->threads;
+        const auto at = std::find(only.begin(), only.end(), m_contextThread);
+        const bool isOnlyOne = only.size() == 1 && at != only.end();
+        if (ImGui::MenuItem("Analyze only this thread", nullptr, isOnlyOne, !isOnlyOne)) {
+          setThreadFilter(*context.selection, {m_contextThread});
+        } else if (!only.empty()) {
+          if (at == only.end()) {
+            if (ImGui::MenuItem("Add to the analyzed threads")) {
+              only.push_back(m_contextThread);
+              setThreadFilter(*context.selection, only);
+            }
+          } else if (ImGui::MenuItem("Remove from the analyzed threads", nullptr, false, !isOnlyOne)) {
+            only.erase(at);
+            setThreadFilter(*context.selection, only);
+          }
+          if (ImGui::MenuItem("Analyze all threads")) setThreadFilter(*context.selection, {});
+        }
+      }
     }
     ImGui::EndPopup();
   }

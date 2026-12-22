@@ -3,6 +3,7 @@
 #include "viewer/common/imgui_util.h"
 #include "viewer/common/query_filter.h"
 #include "viewer/document.h"
+#include "viewer/fonts.h"
 #include "viewer/paths.h"
 
 #include <imgui.h>
@@ -876,6 +877,7 @@ void SourcePanel::drawRow(const RowContext& c, size_t rowIndex) {
 void SourcePanel::drawCode(const PanelContext& context) {
   const SourceView& v = *m_view;
   const bool stale = m_query.pending();
+  const CodeFontScope codeFont;  // columns are laid out in characters
   if (stale) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.55f);
 
   RowContext c;

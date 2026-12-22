@@ -11,7 +11,7 @@ target_compile_definitions(tachyon_sdk_shared PRIVATE TACHYON_SDK_BUILD_SHARED)
 set_target_properties(tachyon_sdk_shared PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 
 foreach(t tachyon_sdk tachyon_sdk_shared)
-  target_include_directories(${t} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_include_directories(${t} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
   target_include_directories(${t} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   target_compile_features(${t} PRIVATE cxx_std_17)
   target_link_libraries(${t} PUBLIC Threads::Threads)

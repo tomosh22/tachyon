@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- A timeline with stacked flame-chart bars, cut by a fast-moving streak. -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#161b26"/>
+  <rect x="40" y="56" width="176" height="28" rx="6" fill="#3d7eff"/>
+  <rect x="40" y="92" width="72" height="28" rx="6" fill="#22b8cf"/>
+  <rect x="120" y="92" width="96" height="28" rx="6" fill="#5c9dff"/>
+  <rect x="40" y="128" width="40" height="28" rx="6" fill="#40c98d"/>
+  <rect x="120" y="128" width="60" height="28" rx="6" fill="#ffb23e"/>
+  <rect x="120" y="164" width="32" height="28" rx="6" fill="#ff6b4a"/>
+  <path d="M30 214 L196 206 L196 198 L232 212 L196 226 L196 218 Z" fill="#ffffff"/>
+</svg>

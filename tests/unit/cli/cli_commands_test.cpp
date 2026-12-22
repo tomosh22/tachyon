@@ -5,12 +5,16 @@
 #include "../control/test_util.h"
 #include "agent/agent.h"
 #include "cli/cli.h"
+#include "cli/local_paths.h"
 #include "control/server.h"
+#include "core/platform.h"
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <thread>
 
@@ -108,6 +112,78 @@ TEST(CliUsage, ExitCodeForUnreachableAgentIsTwo) {
             kExitConnectionFailure);
 }
 
+TEST(CliUsage, VersionAndHelpGoToStdoutAndNeedNoAgent) {
+  const CliResult version = runCli({"--version"});
+  EXPECT_EQ(version.code, kExitOk);
+  EXPECT_EQ(version.out.rfind("tachyon-cli ", 0), 0u) << version.out;
+  EXPECT_TRUE(version.err.empty());
+  const CliResult help = runCli({"--help"});
+  EXPECT_EQ(help.code, kExitOk);
+  EXPECT_NE(help.out.find("usage: tachyon-cli"), std::string::npos);
+  // Not the first word: it belongs to the command, which does not know it.
+  EXPECT_EQ(runCli({"start", "--version"}).code, kExitUsage);
+}
+
+// ---- local paths -----------------------------------------------------------------------------------------
+
+control::StartRequest launchRequest(std::string exe, std::string cwd, std::string out) {
+  control::StartRequest r;
+  r.mode = capture::CaptureMode::Launch;
+  r.exe = std::move(exe);
+  r.cwd = std::move(cwd);
+  r.out_path = std::move(out);
+  return r;
+}
+
+TEST(CliLocalPaths, RelativePathsAreResolvedWhereTheCommandWasTyped) {
+  TempDir dir;
+  const fs::path here = dir.path();
+  fs::create_directories(here / "bin");
+  std::ofstream(here / "bin" / "game") << "x";
+
+  control::StartRequest r = launchRequest("./bin/game", "", "traces/run.tachyon");
+  resolveLocalPaths(r, here);
+  EXPECT_EQ(fs::path(r.exe), here / "bin" / "game");
+  EXPECT_EQ(fs::path(r.cwd), here) << "the program starts in the CLI's directory, not the agent's";
+  EXPECT_EQ(fs::path(r.out_path), here / "traces" / "run.tachyon");
+}
+
+TEST(CliLocalPaths, AbsolutePathsAndUnknownProgramsAreLeftAlone) {
+  TempDir dir;
+  const fs::path here = dir.path();
+  const std::string out = (here / "a.tachyon").string();
+  control::StartRequest r = launchRequest("sub/missing", (here / "elsewhere").string(), out);
+  resolveLocalPaths(r, here);
+  EXPECT_EQ(r.exe, "sub/missing") << "the agent reports what it cannot find";
+  EXPECT_EQ(fs::path(r.cwd), here / "elsewhere");
+  EXPECT_EQ(r.out_path, out);
+}
+
+TEST(CliLocalPaths, ABareNameIsAPathLookupOnPosixAndTheCurrentDirectoryOnWindows) {
+  TempDir dir;
+  std::ofstream(dir.path() / "tool") << "x";
+  control::StartRequest r = launchRequest("tool", "", "");
+  resolveLocalPaths(r, dir.path());
+#if TACHYON_PLATFORM_WINDOWS
+  EXPECT_EQ(fs::path(r.exe), dir.path() / "tool");
+#else
+  EXPECT_EQ(r.exe, "tool");
+#endif
+  const fs::path out = r.out_path;
+  EXPECT_EQ(out.parent_path(), dir.path());
+  EXPECT_EQ(out.filename().string().rfind("capture-", 0), 0u) << out;
+  EXPECT_EQ(out.extension(), ".tachyon");
+}
+
+TEST(CliLocalPaths, AttachAndSystemCapturesOnlyResolveTheOutput) {
+  TempDir dir;
+  control::StartRequest r = launchRequest("", "", "x.tachyon");
+  r.mode = capture::CaptureMode::System;
+  resolveLocalPaths(r, dir.path());
+  EXPECT_EQ(fs::path(r.out_path), dir.path() / "x.tachyon");
+  EXPECT_TRUE(r.cwd.empty());
+}
+
 // ---- argument plumbing -----------------------------------------------------------------------------------
 
 TEST(CliStart, LaunchFlagsReachTheBackend) {
@@ -145,7 +221,7 @@ TEST(CliStart, LaunchFlagsReachTheBackend) {
   EXPECT_EQ(o.exe, "C:\\games\\game.exe");
   EXPECT_EQ(o.args, (std::vector<std::string>{"--scenario", "spin", "--duration", "3", "two words",
                                               "--literal", "x y"}));
-  EXPECT_EQ(o.cwd, "work");
+  EXPECT_EQ(o.cwd, (fs::current_path() / "work").string()) << "relative to the CLI, not to the agent";
   EXPECT_EQ(o.env.at("A"), "1");
   EXPECT_EQ(o.env.at("B"), "");
   EXPECT_EQ(o.samplingHz, 4000u);

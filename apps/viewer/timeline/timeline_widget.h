@@ -43,8 +43,6 @@ struct TimelineOptions {
   SortKey sortKey = SortKey::RunningTime;
   bool reverseSort = false;
   FrameColorMode colorMode = FrameColorMode::ByModule;
-  // Inline frames in the flame chart; needs the symbol service (WP-20), so it only records the preference.
-  bool showInlineFrames = false;
   bool showFrameMarks = true;
   // Width of one query column in pixels (1 = a query column per pixel). Bigger is cheaper to draw.
   uint32_t columnPixels = 2;
@@ -153,6 +151,10 @@ class TimelineWidget {
   // filter (the Esc key). Thread / function / subtree restrictions in the filter are kept (the range goes
   // back to the whole trace); a filter that another panel set is left alone.
   void clearSelection(SelectionBus* bus);
+  // Restricts every analysis panel (Call Graph, Function List, Butterfly, Function Statistics, Source,
+  // longest waits) to `threads`; the time range and the other restrictions of the bus filter are kept. An
+  // empty list means all threads again. Invalid thread ids are ignored. Does nothing without a document.
+  void setThreadFilter(SelectionBus& bus, std::vector<ThreadIdx> threads);
   // Rows in display order (empty before the document is known).
   const std::vector<ThreadIdx>& rowOrder() const;
   // WP-67e: what a drag on the graph does (the navigation toolbar above the labels).

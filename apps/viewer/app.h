@@ -13,6 +13,7 @@
 #include "viewer/renderer.h"
 #include "viewer/selection_bus.h"
 #include "viewer/settings.h"
+#include "viewer/status/about_dialog.h"
 #include "viewer/status/path_picker.h"
 #include "viewer/status/shortcut_sheet.h"
 #include "viewer/status/status_bar.h"
@@ -224,6 +225,7 @@ class App {
   WarningsBanner& warningsBanner() { return m_banner; }
   ShortcutRegistry& shortcuts() { return m_shortcuts; }
   ShortcutSheet& shortcutSheet() { return m_shortcutSheet; }
+  AboutDialog& aboutDialog() { return m_aboutDialog; }
   PathPicker& symbolPathPicker() { return m_pathPicker; }
   // ---- WP-64: memory ceiling ----
   // Main-thread only. What the last check of the memory ceiling found and degraded (Normal when nothing).
@@ -244,6 +246,12 @@ class App {
   // unless persist is off), then re-runs the symbol resolution of the open document. Returns false and sets
   // `error` (also toasted) if the path is unusable. Cost: resolution runs again for ALL modules.
   bool addSymbolPath(const std::filesystem::path& path, std::string& error);
+  // Main-thread only. The same for a symbol server: an http(s) URL or an existing local symbol store
+  // directory.
+  bool addSymbolServer(const std::string& server, std::string& error);
+  // Main-thread only. Takes the entry out of the settings and runs the resolution again. No-op when absent.
+  void removeSymbolPath(const std::string& path);
+  void removeSymbolServer(const std::string& server);
   // Main-thread only. Starts the symbol resolution of the open document again with a fresh SymbolService
   // (current settings and search paths); no-op without a document. Same cost note as addSymbolPath().
   void rerunSymbolResolution();
@@ -278,6 +286,7 @@ class App {
   void drawUi();
   void drawSessionTabs();
   void demoSelect();
+  void openUserGuide();
   void drawMenuBar();
   void updateDockLayout();
   void drawStatusBar();
@@ -343,6 +352,8 @@ class App {
   WarningsBanner m_banner;
   ShortcutRegistry m_shortcuts;
   ShortcutSheet m_shortcutSheet;
+  AboutDialog m_aboutDialog;
+  std::filesystem::path m_sampleTrace, m_userGuide;  // files of the installation; empty in a build tree
   PathPicker m_pathPicker;
 
   bool m_paletteRequested = false;

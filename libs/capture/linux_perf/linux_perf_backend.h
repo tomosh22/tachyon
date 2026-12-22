@@ -92,6 +92,8 @@ struct LinuxPerfBackendConfig {
   // Never use the sched tracepoints; record context switches from PERF_RECORD_SWITCH (tests, kernels where
   // the tracepoints are known to misbehave).
   bool forceContextSwitchFallback = false;
+  // The user launched programs run as (LaunchSpec::runAsUid); -1: the user of this process.
+  int64_t launchAsUid = -1;
 };
 
 // What the last start / stop observed; for tests, logs and reports.

@@ -1,4 +1,5 @@
 #include "viewer/status/symbols_panel.h"
+#include "viewer/capture/capture_ui.h"
 #include "viewer/theme.h"
 
 #include "viewer/document.h"
@@ -82,6 +83,9 @@ void SymbolsPanel::draw(const PanelContext& context, bool* open) {
         "Choose a directory (searched for symbol files and *.symbols.json) or a symbols file.\n"
         "Resolution then runs again for all modules.");
   ImGui::SameLine();
+  if (ImGui::Button("Add symbol server...")) ImGui::OpenPopup("##server");
+  drawServerPopup();
+  ImGui::SameLine();
   if (ImGui::Button("Retry all") && m_host.retry) m_host.retry();
   ImGui::SameLine();
   ImGui::Text("%u of %u modules resolved, %u failed", m_summary.resolved, m_summary.total, m_summary.failed);
@@ -93,7 +97,7 @@ void SymbolsPanel::draw(const PanelContext& context, bool* open) {
                                        ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY |
                                        ImGuiTableFlags_SizingFixedFit;
     const float em = ImGui::GetFontSize();
-    const float tableH = std::max(em * 4.0f, ImGui::GetContentRegionAvail().y - em * 4.0f);
+    const float tableH = std::max(em * 4.0f, ImGui::GetContentRegionAvail().y - em * 6.0f);
     if (ImGui::BeginTable("##unresolved", 4, kFlags, ImVec2(0.0f, tableH))) {
       ImGui::TableSetupScrollFreeze(0, 1);
       ImGui::TableSetupColumn("Module", ImGuiTableColumnFlags_WidthFixed, em * 14.0f);
@@ -126,16 +130,69 @@ void SymbolsPanel::draw(const PanelContext& context, bool* open) {
     }
   }
 
-  if (context.settings && !context.settings->symbolSearchPaths.empty()) {
-    ImGui::SeparatorText("Symbol search paths");
-    for (const std::string& p : context.settings->symbolSearchPaths) ImGui::BulletText("%s", p.c_str());
+  if (context.settings) drawSources(context);
+  ImGui::End();
+}
+
+void SymbolsPanel::drawServerPopup() {
+  if (!ImGui::BeginPopup("##server")) return;
+  const float em = ImGui::GetFontSize();
+  if (ImGui::IsWindowAppearing()) {
+    m_serverInput.clear();
+    m_serverError.clear();
+    ImGui::SetKeyboardFocusHere();
+  }
+  const auto add = [&](const std::string& server) {
+    if (m_host.addServer && m_host.addServer(server, m_serverError)) ImGui::CloseCurrentPopup();
+  };
+  ImGui::TextUnformatted("URL or symbol store directory");
+  ImGui::SetNextItemWidth(em * 26.0f);
+  const bool enter =
+      capture_ui::inputString("##url", m_serverInput, nullptr, ImGuiInputTextFlags_EnterReturnsTrue);
+  ImGui::SameLine();
+  if (ImGui::Button("Add") || enter) add(m_serverInput);
+  if (!m_serverError.empty())
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(currentPalette().warn), "%s", m_serverError.c_str());
+  ImGui::Separator();
+  if (ImGui::Selectable("Microsoft (names of Windows functions)"))
+    add("https://msdl.microsoft.com/download/symbols");
+  if (ImGui::Selectable("debuginfod.elfutils.org (names of Linux system libraries)"))
+    add("https://debuginfod.elfutils.org");
+  ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + em * 30.0f);
+  ImGui::TextDisabled(
+      "A server is asked for every module that is not found on this machine and sees its name and id.");
+  ImGui::PopTextWrapPos();
+  ImGui::EndPopup();
+}
+
+void SymbolsPanel::drawSources(const PanelContext& context) {
+  // Removing changes the list that is being drawn: act after the loop.
+  std::optional<std::string> remove;
+  const auto list = [&](const char* title, const std::vector<std::string>& entries) {
+    if (entries.empty()) return;
+    ImGui::SeparatorText(title);
+    ImGui::PushID(title);
+    for (size_t i = 0; i < entries.size(); ++i) {
+      ImGui::PushID(static_cast<int>(i));
+      if (ImGui::SmallButton("Remove")) remove = entries[i];
+      ImGui::SameLine();
+      ImGui::TextUnformatted(entries[i].c_str());
+      ImGui::PopID();
+    }
+    ImGui::PopID();
+  };
+  list("Symbol servers", context.settings->symbolServers);
+  if (remove && m_host.removeServer) m_host.removeServer(*remove);
+  remove.reset();
+  list("Symbol search paths", context.settings->symbolSearchPaths);
+  if (remove && m_host.removePath) m_host.removePath(*remove);
+  if (!context.settings->symbolSearchPaths.empty()) {
     if (m_host.scanRunning && m_host.scanRunning()) ImGui::TextDisabled("Scanning the search paths...");
     if (m_host.pathProblems) {
       for (const std::string& p : m_host.pathProblems())
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(currentPalette().warn), "%s", p.c_str());
     }
   }
-  ImGui::End();
 }
 
 }  // namespace tachyon::viewer

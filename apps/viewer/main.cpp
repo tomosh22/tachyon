@@ -1,19 +1,67 @@
 // tachyon-viewer entry point. SDL_main.h renames main() so SDL2main can provide the Windows entry point
-// (console subsystem, UTF-8 argv).
+// (UTF-8 argv).
+#include "core/version.h"
 #include "viewer/app.h"
 #include "viewer/bench.h"
 #include "viewer/cli_args.h"
 #include "viewer/os_theme.h"
 #include "viewer/paths.h"
 
+#include <SDL.h>
 #include <SDL_main.h>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
+#include <cstdio>
 #include <iostream>
 #include <string>
 #include <vector>
 
+namespace {
+
+// Windows: this is a GUI program, so a shell gives it no standard streams unless they are redirected. Borrow
+// the console of the shell, if there is one, so that --help and --selftest print there.
+void attachToParentConsole() {
+#ifdef _WIN32
+  const HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+  if (out != nullptr && out != INVALID_HANDLE_VALUE) return;  // redirected to a file or pipe
+  if (!AttachConsole(ATTACH_PARENT_PROCESS)) return;          // started from the desktop
+  FILE* ignored = nullptr;
+  (void)freopen_s(&ignored, "CONOUT$", "w", stdout);
+  (void)freopen_s(&ignored, "CONOUT$", "w", stderr);
+  std::cout.clear();
+  std::cerr.clear();
+#endif
+}
+
+// The window could not be created. Whoever started the viewer from the desktop does not see stderr.
+void reportStartupFailure(const std::string& error) {
+  std::cerr << "tachyon-viewer: " << error << '\n';
+#ifndef _WIN32
+  if (isatty(STDERR_FILENO)) return;
+#endif
+  const std::string text =
+      error +
+      "\n\nTachyon needs a graphics driver with OpenGL 3.3. Updating the graphics driver "
+      "usually helps; over Remote Desktop, start the viewer on the machine itself.";
+  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tachyon cannot start", text.c_str(), nullptr);
+}
+
+}  // namespace
+
 int main(int argc, char** argv) {
   using namespace tachyon::viewer;
+  attachToParentConsole();
   std::vector<std::string> args;
   for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
   const CliArgs cli = parseCliArgs(args);
@@ -23,6 +71,10 @@ int main(int argc, char** argv) {
   }
   if (cli.help) {
     std::cout << cliUsage();
+    return 0;
+  }
+  if (cli.version) {
+    std::cout << tachyon::core::versionLine("tachyon-viewer") << '\n';
     return 0;
   }
 
@@ -66,7 +118,7 @@ int main(int argc, char** argv) {
   App app(makeSdlGlRenderer(), options);
   std::string error;
   if (!app.init(error)) {
-    std::cerr << "tachyon-viewer: " << error << '\n';
+    reportStartupFailure(error);
     return 1;
   }
   if (cli.openPath) app.openFile(*cli.openPath);

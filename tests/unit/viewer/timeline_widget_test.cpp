@@ -456,6 +456,40 @@ TEST(TimelineWidget, ContextMenuAndGutterInteraction) {
   h.frames(2);
 }
 
+TEST(TimelineWidget, ThreadFilterRestrictsTheAnalysisAndKeepsTheRest) {
+  Harness h;
+  h.open("tiny.tachyon");
+  const TimeLimits l = h.widget().limits();
+  const ThreadIdx a = h.widget().rowOrder()[0], b = h.widget().rowOrder()[1];
+
+  // Without a time filter: the whole trace, including a sample at its very end.
+  h.widget().setThreadFilter(h.bus(), {b, a, b, ThreadIdx(), ThreadIdx(100000)});
+  ASSERT_TRUE(h.bus().state().timeFilter.has_value());
+  EXPECT_EQ(h.bus().state().timeFilter->threads, (std::vector<ThreadIdx>{std::min(a, b), std::max(a, b)}));
+  EXPECT_EQ(h.bus().state().timeFilter->t0, l.traceStart);
+  EXPECT_GT(h.bus().state().timeFilter->t1, l.traceEnd);
+  h.frames(2);  // draws the chip
+
+  // Back to all threads: no filter is left behind.
+  h.widget().setThreadFilter(h.bus(), {});
+  EXPECT_FALSE(h.bus().state().timeFilter.has_value());
+  h.widget().setThreadFilter(h.bus(), {});
+  EXPECT_FALSE(h.bus().state().timeFilter.has_value());
+
+  // An existing time range survives both ways.
+  ViewFilter range;
+  range.t0 = l.traceStart + 10;
+  range.t1 = l.traceStart + 500;
+  h.bus().setTimeFilter(range);
+  h.widget().setThreadFilter(h.bus(), {a});
+  EXPECT_EQ(h.bus().state().timeFilter->t0, range.t0);
+  EXPECT_EQ(h.bus().state().timeFilter->threads, std::vector<ThreadIdx>{a});
+  h.frames(2);
+  h.widget().setThreadFilter(h.bus(), {});
+  ASSERT_TRUE(h.bus().state().timeFilter.has_value());
+  EXPECT_EQ(*h.bus().state().timeFilter, range);
+}
+
 // WP-67e: the thread label column: eye (hide), thread id, name, chevron (expand) at the right edge.
 TEST(TimelineWidget, GutterChevronExpandsAndEyeHidesTheThread) {
   Harness h;

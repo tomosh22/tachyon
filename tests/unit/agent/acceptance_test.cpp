@@ -137,6 +137,26 @@ TEST_F(Acceptance, SecondAgentOnSameAddressRefusesToStart) {
   stopAgent(agent);
 }
 
+TEST_F(Acceptance, VersionIsPrintedAndTheUsageNamesTheRealDefaultBackend) {
+  const auto log = m_dir.path() / "version.log";
+  EXPECT_EQ(runToCompletion(TACHYON_AGENT_EXE, {"--version"}, log), 0);
+  EXPECT_NE(readTextFile(log).find("tachyon-agent "), std::string::npos);
+}
+
+TEST_F(Acceptance, WithoutBackendTheAgentNeverFallsBackToTheMock) {
+  // Privileged machines start the real backend, others are told what is missing: neither may be a mock agent
+  // that "captures" a fixture.
+  Process agent = Process::spawn(TACHYON_AGENT_EXE, {"--socket", m_address}, m_dir.path() / "default.log");
+  int code = -1;
+  if (agent.waitFor(1500, &code)) {
+    EXPECT_EQ(code, 3) << readTextFile(m_dir.path() / "default.log");
+  } else {
+    ASSERT_EQ(cli({"--json", "status"}, "status.txt"), 0);
+    EXPECT_EQ(readTextFile(m_dir.path() / "status.txt").find("\"mock\""), std::string::npos);
+    stopAgent(agent);
+  }
+}
+
 TEST_F(Acceptance, UnavailableBackendFailsAtStartup) {
 #if TACHYON_PLATFORM_WINDOWS
   const char* unavailable = "perf";

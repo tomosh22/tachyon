@@ -1,7 +1,9 @@
 #include "capture/linux_perf/launch.h"
 
 #include <fcntl.h>
+#include <grp.h>
 #include <pthread.h>
+#include <pwd.h>
 #include <signal.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -32,6 +34,45 @@ std::vector<std::string> mergeEnvironment(const std::vector<std::string>& parent
   }
   return out;
 }
+
+namespace {
+
+struct TargetUser {
+  uid_t uid = 0;
+  gid_t gid = 0;
+  std::vector<gid_t> groups;
+  std::map<std::string, std::string> env;
+};
+
+Result<TargetUser> lookUpUser(uid_t uid) {
+  std::vector<char> buffer(16384);
+  passwd entry{};
+  passwd* found = nullptr;
+  if (::getpwuid_r(uid, &entry, buffer.data(), buffer.size(), &found) != 0 || found == nullptr)
+    return makeError(ErrorCode::NotFound, "no user with the id " + std::to_string(uid));
+  TargetUser user;
+  user.uid = uid;
+  user.gid = found->pw_gid;
+  int count = 64;
+  user.groups.resize(static_cast<size_t>(count));
+  if (::getgrouplist(found->pw_name, found->pw_gid, user.groups.data(), &count) < 0) {
+    user.groups.resize(static_cast<size_t>(count));  // count is now the number there are
+    if (::getgrouplist(found->pw_name, found->pw_gid, user.groups.data(), &count) < 0) count = 0;
+  }
+  user.groups.resize(static_cast<size_t>(count));
+  user.env = {{"HOME", found->pw_dir}, {"USER", found->pw_name}, {"LOGNAME", found->pw_name}};
+  if (found->pw_shell != nullptr && *found->pw_shell != 0) user.env["SHELL"] = found->pw_shell;
+  return user;
+}
+
+// Async-signal-safe: runs between fork and execve. Not one of the steps may fail, or the target would run
+// with rights it should not have.
+bool becomeUser(const TargetUser& user) {
+  return ::setgroups(user.groups.size(), user.groups.data()) == 0 && ::setgid(user.gid) == 0 &&
+         ::setuid(user.uid) == 0;
+}
+
+}  // namespace
 
 Result<std::string> resolveExecutable(const std::string& exe, const std::string& pathVar,
                                       const std::string& cwd) {
@@ -108,6 +149,12 @@ Result<LaunchedProcess> LaunchedProcess::spawnParked(const LaunchSpec& spec) {
   // Everything that allocates happens before fork.
   std::vector<std::string> parentEnv;
   for (char** e = environ; e != nullptr && *e != nullptr; ++e) parentEnv.emplace_back(*e);
+  const bool switchUser = spec.runAsUid >= 0 && static_cast<uid_t>(spec.runAsUid) != ::geteuid();
+  TargetUser user;
+  if (switchUser) {
+    TACHYON_TRY_ASSIGN(user, lookUpUser(static_cast<uid_t>(spec.runAsUid)));
+    parentEnv = mergeEnvironment(parentEnv, user.env);
+  }
   std::vector<std::string> env = mergeEnvironment(parentEnv, spec.env);
   std::string pathVar = "/usr/local/bin:/usr/bin:/bin";
   for (const std::string& entry : env)
@@ -167,7 +214,9 @@ Result<LaunchedProcess> LaunchedProcess::spawnParked(const LaunchSpec& spec) {
     } while (n < 0 && errno == EINTR);
     if (n != 1 || go != 1) ::_exit(127);  // never released: do not run the target
     int err = 0;
-    if (!spec.cwd.empty() && ::chdir(spec.cwd.c_str()) != 0) {
+    if (switchUser && !becomeUser(user)) {
+      err = errno;
+    } else if (!spec.cwd.empty() && ::chdir(spec.cwd.c_str()) != 0) {
       err = errno;
     } else {
       ::execve(path.c_str(), argv.data(), envp.data());

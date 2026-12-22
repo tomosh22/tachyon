@@ -1,0 +1,6 @@
+# Read by cpack once per generator: what differs between the .deb and the relocatable archives.
+if(CPACK_GENERATOR STREQUAL "DEB")
+  set(CPACK_PACKAGING_INSTALL_PREFIX "/opt/tachyon-profiler")
+  set(CPACK_INSTALL_CMAKE_PROJECTS
+    "${CPACK_INSTALL_CMAKE_PROJECTS};@PROJECT_BINARY_DIR@;tachyon;linux_desktop;/")
+endif()

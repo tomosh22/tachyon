@@ -26,6 +26,9 @@ struct LaunchSpec {
   std::vector<std::string> args;           // argv[1..]
   std::string cwd;                         // empty: inherit
   std::map<std::string, std::string> env;  // merged over the parent's environment
+  // >= 0: run the target as this user, with the user's groups and HOME, USER, LOGNAME and SHELL (`env` wins).
+  // For an agent that records as root on behalf of a user; needs root when it is another user.
+  int64_t runAsUid = -1;
 };
 
 // Thread-safe: pure function. `parent` is a list of "NAME=value" strings; an override replaces the variable
@@ -48,7 +51,8 @@ class LaunchedProcess {
   LaunchedProcess(const LaunchedProcess&) = delete;
   LaunchedProcess& operator=(const LaunchedProcess&) = delete;
 
-  // Thread-safe. Forks a child that waits for release(). NotFound when the executable cannot be found.
+  // Thread-safe. Forks a child that waits for release(). NotFound when the executable cannot be found or
+  // runAsUid is not a user of this machine.
   static Result<LaunchedProcess> spawnParked(const LaunchSpec& spec);
 
   // Thread-safe. The child's pid (valid from spawnParked on).

@@ -15,7 +15,7 @@ void textRight(const char* text) {
 }
 
 ImU32 scopeTextColor() {
-  return IM_COL32(120, 200, 255, 255);
+  return ImGui::GetColorU32(ImGuiCol_TextLink);  // the theme's accent, readable on both backgrounds
 }
 
 void drawScopeIcon(float size) {

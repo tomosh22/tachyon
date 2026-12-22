@@ -1,0 +1,38 @@
+[[DRAFT. This text is a starting point and not legal advice. Have a lawyer review it, replace everything in double
+square brackets and delete this paragraph. Packages contain the text only when no double square brackets are left.]]
+
+TACHYON PROFILER - LICENCE AGREEMENT
+
+This agreement is between [[LEGAL NAME AND ADDRESS OF THE VENDOR]] ("we") and the person or organisation that installs
+or uses the Tachyon profiler ("you"). By installing or using the software you accept it. If you accept it for an
+organisation, you confirm that you may do so.
+
+1. The software. "Software" means the Tachyon programs, the instrumentation SDK, the samples and the documentation.
+
+2. Licence. We grant you a non-exclusive, non-transferable right to install and use the Software for your own business
+for [[TERM, e.g. as long as your subscription is paid / permanently for the version you bought]] and for
+[[NUMBER OF USERS OR MACHINES]].
+
+3. SDK. You may link the SDK libraries and headers into your own programs and distribute them in object form as part of
+those programs, without further payment. You may not distribute the SDK on its own.
+
+4. Restrictions. You may not sell, rent or sublicense the Software, remove notices from it, or decompile it, except
+where the law gives you that right and it cannot be excluded by contract.
+
+5. Your data. The Software does not send traces, source code or usage data to us. If you configure a symbol server, the
+Software asks that server for the modules in your traces by name and identifier.
+
+6. Third-party software. THIRD_PARTY_NOTICES.txt lists the components of others and their licences, which apply to
+those components.
+
+7. Support and updates. [[WHAT YOU PROMISE, FOR HOW LONG, AND THE CONTACT ADDRESS]]
+
+8. Warranty. [[WARRANTY TERMS OR DISCLAIMER THAT ARE VALID IN YOUR COUNTRY]]
+
+9. Liability. [[LIMIT OF LIABILITY THAT IS VALID IN YOUR COUNTRY]]
+
+10. End. The licence ends when its term ends or when you break this agreement and do not put it right within 30 days
+after we asked you to. You then stop using the Software and delete it. Your traces remain yours.
+
+11. General. The law of [[COUNTRY OR STATE]] applies and the courts of [[PLACE]] are competent. If a part of this
+agreement is invalid, the rest remains in force.

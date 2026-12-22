@@ -1,5 +1,6 @@
 #include "report/report_cli.h"
 
+#include "core/version.h"
 #include "report/analyze.h"
 #include "report/baseline.h"
 #include "report/markdown.h"
@@ -33,6 +34,7 @@ constexpr const char* kUsage =
     "  --symbol-cache DIR     local symbol cache\n"
     "  --no-blend             do not blend instrumentation scopes into the function table\n"
     "  --fail-on-lost         exit 4 when the trace is partial or lost events\n"
+    "  --version              print the version\n"
     "exit codes: 0 ok, 1 regression, 2 usage, 3 trace/IO error, 4 partial or lost events\n";
 
 enum class Format { Json, Markdown };
@@ -193,6 +195,10 @@ int errorExit(const Error& e) {
 }  // namespace
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
+  if (args.size() == 1 && args[0] == "--version") {
+    out << core::versionLine("tachyon-report") << "\n";
+    return kExitOk;
+  }
   Parsed p;
   if (const std::string msg = parseArgs(args, p); !msg.empty()) {
     err << "tachyon-report: " << msg << "\n" << kUsage;

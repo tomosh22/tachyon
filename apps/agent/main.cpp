@@ -13,6 +13,7 @@
 #include "control/transport.h"
 #include "core/log.h"
 #include "core/platform.h"
+#include "core/version.h"
 
 #include <atomic>
 #include <chrono>
@@ -85,8 +86,12 @@ void printUsage() {
       "                     [--log-level trace|debug|info|warn|error]\n"
       "                     [--listen HOST:PORT --token-file FILE [--allow-remote-launch] "
       "[--remote-out-dir DIR]]\n"
+      "       tachyon-agent --version | --help\n"
+      "The backend defaults to this platform's real one: etw on Windows, perf on Linux. mock captures "
+      "nothing;\n"
+      "it replays a fixture and is for tests.\n"
       "                     [--mock-fixture FILE] [--mock-duration-ms N] [--mock-steps N] "
-      "[--mock-live-speed X] [--etw-delete-raw] [--perf-delete-raw] [--perf-ring-pages N]\n"
+      "[--mock-live-speed X] [--keep-raw] [--perf-ring-pages N]\n"
       "                     [--inst-spool-mb N] [--inst-spool-dir DIR] [--keep-inst-spool]\n"
       "                     [--flush-seconds N] [--flush-coalesce-ms N] [--ring-min-mb N]\n"
       "                     [--live-window-seconds N]\n"
@@ -106,11 +111,10 @@ void printUsage() {
       "$TACHYON_MOCK_FIXTURE (or --mock-fixture) to the requested output path; in a live capture it replays "
       "the\n"
       "fixture to the subscribers at X times real time (--mock-live-speed, default 0: nothing is emitted).\n"
-      "The etw backend keeps the\n"
-      "raw <out>.etl next to the trace unless --etw-delete-raw is given. The perf backend (Linux) keeps its "
-      "raw\n"
-      "spool directory <out>.perfspool unless --perf-delete-raw is given; --perf-ring-pages sets the ring "
-      "size per\n"
+      "The raw recording (<out>.etl\n"
+      "for etw, the directory <out>.perfspool for perf) is deleted once it has been converted; --keep-raw "
+      "keeps it.\n"
+      "It always stays when the conversion fails. --perf-ring-pages sets the perf ring size per\n"
       "cpu (a power of two, default 256 = 1 MiB). Instrumentation from SDK clients "
       "is\n"
       "spooled per process (default cap 1024 MiB, --inst-spool-mb) in <out>.inst/ (or under "
@@ -128,15 +132,14 @@ void printUsage() {
 }
 
 struct Options {
-  std::string backend = "mock";
+  std::string backend = TACHYON_PLATFORM_WINDOWS ? "etw" : "perf";
   std::string address;
   std::string logLevel;
   std::string mockFixture;
   long mockDurationMs = 0;
   long mockSteps = 4;
   double mockLiveSpeed = 0.0;
-  bool etwDeleteRaw = false;
-  bool perfDeleteRaw = false;
+  bool keepRaw = false;
   long perfRingPages = 256;
   long instSpoolMb = 1024;
   std::string instSpoolDir;
@@ -151,6 +154,7 @@ struct Options {
   std::string remoteOutDir;
   bool allowRemoteLaunch = false;
   bool help = false;
+  bool version = false;
 };
 
 // Returns false on a usage error.
@@ -165,6 +169,8 @@ bool parseArgs(int argc, char** argv, Options& o) {
     std::string tmp;
     if (a == "--help" || a == "-h") {
       o.help = true;
+    } else if (a == "--version") {
+      o.version = true;
     } else if (a == "--backend") {
       if (!value(o.backend)) return false;
     } else if (a == "--socket" || a == "--pipe") {
@@ -181,10 +187,10 @@ bool parseArgs(int argc, char** argv, Options& o) {
       o.allowRemoteLaunch = true;
     } else if (a == "--log-level") {
       if (!value(o.logLevel)) return false;
-    } else if (a == "--etw-delete-raw") {
-      o.etwDeleteRaw = true;
-    } else if (a == "--perf-delete-raw") {
-      o.perfDeleteRaw = true;
+    } else if (a == "--keep-raw") {
+      o.keepRaw = true;
+    } else if (a == "--etw-delete-raw" || a == "--perf-delete-raw") {
+      // The default since 0.9; accepted so that existing scripts keep working.
     } else if (a == "--perf-ring-pages") {
       if (!value(tmp)) return false;
       o.perfRingPages = std::strtol(tmp.c_str(), nullptr, 10);
@@ -260,6 +266,10 @@ int main(int argc, char** argv) {
     printUsage();
     return kExitOk;
   }
+  if (opt.version) {
+    std::printf("%s\n", core::versionLine("tachyon-agent").c_str());
+    return kExitOk;
+  }
   if (!opt.logLevel.empty()) {
     core::LogLevel level;
     if (!parseLogLevel(opt.logLevel, level)) {
@@ -307,6 +317,30 @@ int main(int argc, char** argv) {
   }
 
   const bool elevated = agent::hasCapturePrivileges();
+  // WP-41b: an agent started with elevated rights for another user (pkexec, sudo, or --socket-owner) hands
+  // its sockets and traces to that user (the modes stay owner-only) and launches programs as that user.
+  control::SocketOwner socketOwner;
+  {
+    uint32_t ownerUid = 0;
+    bool have = false;
+    if (!opt.socketOwner.empty()) {
+      if (!agent::parseSocketOwnerUid(opt.socketOwner, ownerUid)) {
+        std::fprintf(stderr, "tachyon-agent: bad --socket-owner '%s' (expected a non-zero numeric uid)\n",
+                     opt.socketOwner.c_str());
+        return kExitUsage;
+      }
+      have = true;
+    } else {
+#if !TACHYON_PLATFORM_WINDOWS
+      have = agent::socketOwnerFromEnvironment(geteuid() == 0, std::getenv("PKEXEC_UID"),
+                                               std::getenv("SUDO_UID"), ownerUid);
+#endif
+    }
+    if (have) {
+      socketOwner = agent::socketOwnerForUid(ownerUid);
+      TACHYON_LOG_INFO("agent: sockets will belong to uid {}", ownerUid);
+    }
+  }
   std::unique_ptr<capture::ICaptureBackend> backend;
   if (opt.backend == "mock") {
     capture::MockBackendConfig cfg;
@@ -342,13 +376,14 @@ int main(int argc, char** argv) {
           TACHYON_LOG_WARN("agent: stopped orphaned ETW session '{}'", n);
       }
       capture::WindowsEtwBackendConfig etwCfg;
-      etwCfg.keepRawEtl = !opt.etwDeleteRaw;
+      etwCfg.keepRawEtl = opt.keepRaw;
       backend = std::make_unique<capture::WindowsEtwBackend>(etwCfg);
     } else {
 #if TACHYON_HAVE_PERF_BACKEND
       capture::LinuxPerfBackendConfig perfCfg;
-      perfCfg.keepRawSpool = !opt.perfDeleteRaw;
+      perfCfg.keepRawSpool = opt.keepRaw;
       perfCfg.ringPages = static_cast<uint32_t>(opt.perfRingPages);
+      perfCfg.launchAsUid = socketOwner.uid;
       backend = std::make_unique<capture::LinuxPerfBackend>(perfCfg);
 #else
       backend = std::make_unique<agent::StubBackend>(opt.backend);
@@ -360,32 +395,9 @@ int main(int argc, char** argv) {
     return kExitUsage;
   }
 
-  const std::string address = !opt.address.empty() ? opt.address : control::defaultAgentAddress();
+  const std::string address =
+      !opt.address.empty() ? opt.address : control::defaultAgentAddress(socketOwner.uid);
 
-  // WP-41b: an agent started with elevated rights for another user (pkexec, sudo, or --socket-owner) hands
-  // its sockets to that user; the modes stay owner-only.
-  control::SocketOwner socketOwner;
-  {
-    uint32_t ownerUid = 0;
-    bool have = false;
-    if (!opt.socketOwner.empty()) {
-      if (!agent::parseSocketOwnerUid(opt.socketOwner, ownerUid)) {
-        std::fprintf(stderr, "tachyon-agent: bad --socket-owner '%s' (expected a non-zero numeric uid)\n",
-                     opt.socketOwner.c_str());
-        return kExitUsage;
-      }
-      have = true;
-    } else {
-#if !TACHYON_PLATFORM_WINDOWS
-      have = agent::socketOwnerFromEnvironment(geteuid() == 0, std::getenv("PKEXEC_UID"),
-                                               std::getenv("SUDO_UID"), ownerUid);
-#endif
-    }
-    if (have) {
-      socketOwner = agent::socketOwnerForUid(ownerUid);
-      TACHYON_LOG_INFO("agent: sockets will belong to uid {}", ownerUid);
-    }
-  }
   auto listener = control::listenOn(address, socketOwner);
   if (!listener.ok()) {
     TACHYON_LOG_ERROR("agent: cannot listen on {}: {}", address, listener.error().toString());
