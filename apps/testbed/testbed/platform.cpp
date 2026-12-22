@@ -2,20 +2,20 @@
 
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#elif TACHYON_PLATFORM_LINUX
+#elif HOTVANE_PLATFORM_LINUX
 #include <pthread.h>
 #include <sys/syscall.h>
 #include <ucontext.h>
 #include <unistd.h>
 #endif
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 uint64_t currentProcessId() {
   return GetCurrentProcessId();
@@ -90,7 +90,7 @@ void FiberGroup::yield() {
   SwitchToFiber(m_impl->mainFiber);
 }
 
-#elif TACHYON_PLATFORM_LINUX
+#elif HOTVANE_PLATFORM_LINUX
 
 uint64_t currentProcessId() {
   return static_cast<uint64_t>(getpid());
@@ -168,7 +168,7 @@ void FiberGroup::yield() {
 }
 
 #else
-#error "tachyon-testbed supports Windows and Linux only"
+#error "hotvane-testbed supports Windows and Linux only"
 #endif
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

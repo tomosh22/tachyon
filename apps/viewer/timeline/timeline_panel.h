@@ -4,7 +4,7 @@
 #include "viewer/panel.h"
 #include "viewer/timeline/timeline_widget.h"
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class ThreadsTimelinePanel final : public IPanel {
  public:
@@ -25,4 +25,4 @@ class ThreadsTimelinePanel final : public IPanel {
   timeline::TimelineWidget m_widget;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

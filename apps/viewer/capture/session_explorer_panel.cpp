@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace fs = std::filesystem;
 using capture_ui::inputString;
@@ -368,4 +368,4 @@ std::unique_ptr<IPanel> makeSessionExplorerPanel(SessionExplorerHost host) {
   return std::make_unique<SessionExplorerPanel>(std::move(host));
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

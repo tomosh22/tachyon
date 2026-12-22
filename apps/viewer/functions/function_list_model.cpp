@@ -7,7 +7,7 @@
 #include <numeric>
 #include <unordered_map>
 
-namespace tachyon::viewer::functions {
+namespace hotvane::viewer::functions {
 
 using analysis::FunctionRow;
 using symbols::FunctionKey;
@@ -234,4 +234,4 @@ size_t entryOfKey(const Table& table, const FunctionKey& key) {
   return SIZE_MAX;
 }
 
-}  // namespace tachyon::viewer::functions
+}  // namespace hotvane::viewer::functions

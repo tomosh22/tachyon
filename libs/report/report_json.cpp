@@ -4,7 +4,7 @@
 #include <limits>
 #include <type_traits>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
@@ -206,7 +206,7 @@ struct Reader {
 ordered_json reportToJson(const Report& r, const Diff* diff) {
   ordered_json j;
   j["schema_version"] = kSchemaVersion;
-  j["tool"] = "tachyon-report";
+  j["tool"] = "hotvane-report";
   j["trace"] = traceToJson(r.trace);
   j["settings"] = settingsToJson(r.settings);
   {
@@ -471,4 +471,4 @@ std::string dumpJson(const json& doc) {
   return s;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

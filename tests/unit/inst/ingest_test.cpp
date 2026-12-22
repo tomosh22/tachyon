@@ -18,7 +18,7 @@
 #include <mutex>
 #include <thread>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <fcntl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
@@ -26,7 +26,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -224,7 +224,7 @@ TEST(RawStreamServer, FinishedReaderThreadsAreReapedSoManyShortConnectionsStayCh
   }
   ASSERT_TRUE(waitUntil([&] { return c.size() == static_cast<size_t>(kConnections); }));
   EXPECT_EQ((*server)->rejectedCount(), 0u);
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   // Without reaping this would be ~400 finished-but-unjoined threads.
   std::ifstream status("/proc/self/status");
   std::string line;
@@ -254,10 +254,10 @@ TEST(RawStreamServer, OnlyTheExpectedPeerProcessIsServed) {
   EXPECT_EQ((*ok)->rejectedCount(), 0u);
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 TEST(RawStreamServer, TheSocketIsOwnerOnlyAndLeavesNoTemporaryDirectoryBehind) {
   TempDir dir;
-  const std::string address = (dir.path() / "tachyon-inst-1.sock").string();
+  const std::string address = (dir.path() / "hotvane-inst-1.sock").string();
   Collector c;
   auto server = RawStreamServer::listen(address, c.factory());
   ASSERT_TRUE(server.ok()) << server.error().toString();
@@ -704,4 +704,4 @@ TEST(Ingest, TheListenerIsGoneAfterFinish) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

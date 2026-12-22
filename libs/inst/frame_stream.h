@@ -10,7 +10,7 @@
 #include <cstring>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 // Largest frame payload the agent keeps. Real frames are at most kMaxFrameBytes. A frame announcing a larger
 // payload that is still below kMaxSkippablePayloadBytes is skipped by its length (it is probably a frame of a
@@ -168,4 +168,4 @@ inline FramePeek peekFrame(const uint8_t* frame, size_t bytes) {
   return peek;
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

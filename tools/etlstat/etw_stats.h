@@ -11,7 +11,7 @@
 
 #include "etw_types.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 struct EventKey {
   Guid provider;
@@ -142,4 +142,4 @@ class StatsAccumulator {
   bool m_finished = false;
 };
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

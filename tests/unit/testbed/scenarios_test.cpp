@@ -25,7 +25,7 @@ bool machineOversubscribed() {
 }
 }  // namespace
 
-using namespace tachyon::testbed;
+using namespace hotvane::testbed;
 
 TEST(TestbedScenarios, FrameExpectationSumsToOneAndHitchShareMatchesModel) {
   const FrameModel model;  // 60 Hz, 3 ms update, 4 ms render, 50 ms hitch every 2 s
@@ -75,7 +75,7 @@ TEST(TestbedScenarios, UnknownScenarioIsAnError) {
   const Calibration cal = calibrate(0.01, 0.005);
   auto result = runScenario("nope", RunConfig{}, cal);
   ASSERT_FALSE(result.ok());
-  EXPECT_EQ(result.error().code, tachyon::ErrorCode::InvalidArgument);
+  EXPECT_EQ(result.error().code, hotvane::ErrorCode::InvalidArgument);
 }
 
 TEST(TestbedScenarios, EveryScenarioRunsAndProducesValidReport) {

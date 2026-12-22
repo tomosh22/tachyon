@@ -9,9 +9,9 @@
 #include <future>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::callgraph;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::callgraph;
 using analysis::NodeAgg;
 using symbols::FunctionKey;
 

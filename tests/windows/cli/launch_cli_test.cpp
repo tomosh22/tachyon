@@ -1,5 +1,5 @@
 // Windows-only tests of launch / attach / child following (WP-13). They run the REAL executables: a
-// `tachyon-agent --backend etw` spawned by the test, driven by the real `tachyon-cli`, capturing real
+// `hotvane-agent --backend etw` spawned by the test, driven by the real `hotvane-cli`, capturing real
 // processes through an ETW kernel session. They need an elevated process (the CI runner is) and skip with a
 // message otherwise.
 //
@@ -7,7 +7,7 @@
 // gtest XML via RecordProperty and <build>/launch_cli_summary.txt).
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "../../unit/agent/process_util.h"
 #include "capture/windows_etw/etw_session.h"
@@ -36,7 +36,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -53,7 +53,7 @@ std::mutex g_summaryMutex;
 void note(const std::string& line) {
   std::lock_guard lock(g_summaryMutex);
   std::fprintf(stderr, "[launch-cli] %s\n", line.c_str());
-  std::ofstream f(fs::path(TACHYON_BINARY_DIR) / "launch_cli_summary.txt", std::ios::app);
+  std::ofstream f(fs::path(HOTVANE_BINARY_DIR) / "launch_cli_summary.txt", std::ios::app);
   f << line << '\n';
 }
 
@@ -94,17 +94,17 @@ struct TraceView {
   bool partial = false;
 
   static Result<TraceView> load(const fs::path& path) {
-    TACHYON_TRY_ASSIGN(trace::TraceReader reader, trace::TraceReader::open(path));
+    HOTVANE_TRY_ASSIGN(trace::TraceReader reader, trace::TraceReader::open(path));
     TraceView v;
     v.header = reader.header();
     v.partial = reader.isPartial();
-    TACHYON_TRY_ASSIGN(v.strings, reader.readStrings());
-    TACHYON_TRY_ASSIGN(v.processes, reader.readProcesses());
-    TACHYON_TRY_ASSIGN(v.threads, reader.readThreads());
-    TACHYON_TRY_ASSIGN(v.modules, reader.readModuleInfos());
-    TACHYON_TRY_ASSIGN(v.frames, reader.readFrames());
-    TACHYON_TRY_ASSIGN(v.nodes, reader.readCallstackNodes());
-    TACHYON_TRY_ASSIGN(v.samples, reader.readSamples());
+    HOTVANE_TRY_ASSIGN(v.strings, reader.readStrings());
+    HOTVANE_TRY_ASSIGN(v.processes, reader.readProcesses());
+    HOTVANE_TRY_ASSIGN(v.threads, reader.readThreads());
+    HOTVANE_TRY_ASSIGN(v.modules, reader.readModuleInfos());
+    HOTVANE_TRY_ASSIGN(v.frames, reader.readFrames());
+    HOTVANE_TRY_ASSIGN(v.nodes, reader.readCallstackNodes());
+    HOTVANE_TRY_ASSIGN(v.samples, reader.readSamples());
     auto info = reader.readCaptureInfo();
     if (info.ok()) v.captureInfo = *info;
     return v;
@@ -253,14 +253,14 @@ class LaunchCliTest : public ::testing::Test {
   void SetUp() override {
     auto priv = etw::EtwSession::enableProfilePrivilege();
     if (!priv.ok()) GTEST_SKIP() << "no SeSystemProfilePrivilege (not elevated): " << priv.error().message;
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "launch_cli_tmp" / currentTestName();
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "launch_cli_tmp" / currentTestName();
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir);
-    m_address = "\\\\.\\pipe\\tachyon-launchtest-" + std::to_string(GetCurrentProcessId()) + "-" +
+    m_address = "\\\\.\\pipe\\hotvane-launchtest-" + std::to_string(GetCurrentProcessId()) + "-" +
                 std::to_string(static_cast<unsigned>(Clock::now().time_since_epoch().count() & 0xFFFFFF));
     m_agent =
-        Process::spawn(TACHYON_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
+        Process::spawn(HOTVANE_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
     ASSERT_TRUE(m_agent.valid());
     auto c = control::Client::connectWithRetry(m_address, 20000);
     ASSERT_TRUE(c.ok()) << "agent did not start:\n" << readTextFile(m_dir / "agent.log");
@@ -287,11 +287,11 @@ class LaunchCliTest : public ::testing::Test {
     RecordProperty("summary", m_summary);
   }
 
-  // Runs tachyon-cli against the agent; returns the exit code, stdout+stderr in `out`.
+  // Runs hotvane-cli against the agent; returns the exit code, stdout+stderr in `out`.
   int cli(std::vector<std::string> args, std::string* out = nullptr, int timeoutMs = 180000) {
     args.insert(args.begin(), {"--socket", m_address});
     const fs::path file = m_dir / ("cli-" + std::to_string(m_runs++) + ".txt");
-    const int code = runToCompletion(TACHYON_CLI_EXE, args, file, timeoutMs);
+    const int code = runToCompletion(HOTVANE_CLI_EXE, args, file, timeoutMs);
     if (out != nullptr) *out = readTextFile(file);
     return code;
   }
@@ -323,15 +323,15 @@ class LaunchCliTest : public ::testing::Test {
   // Copies the spawner under three different image names (the child filter matches on them).
   struct Tree {
     std::string match, grand, skip;
-    std::vector<std::string> args;  // for tachyon-cli: --arg pairs describing the whole tree
+    std::vector<std::string> args;  // for hotvane-cli: --arg pairs describing the whole tree
   };
   Tree makeTree(double busySeconds) {
     Tree t;
-    t.match = (m_dir / "tachyon-child-match.exe").string();
-    t.grand = (m_dir / "tachyon-child-grand.exe").string();
+    t.match = (m_dir / "hotvane-child-match.exe").string();
+    t.grand = (m_dir / "hotvane-child-grand.exe").string();
     t.skip = (m_dir / "other-child-skip.exe").string();
     for (const std::string& p : {t.match, t.grand, t.skip})
-      fs::copy_file(TACHYON_SPAWNER_EXE, p, fs::copy_options::overwrite_existing);
+      fs::copy_file(HOTVANE_SPAWNER_EXE, p, fs::copy_options::overwrite_existing);
     std::ostringstream busy;
     busy << busySeconds;
     t.args = {"--arg", "--busy",  "--arg", busy.str(), "--arg", "--spawn", "--arg", t.match + ";" + t.grand,
@@ -349,7 +349,7 @@ class LaunchCliTest : public ::testing::Test {
     std::map<std::string, NodeFacts> out;
     const std::set<uint32_t> targets = v.targetPids();
     for (const std::string& name :
-         {"tachyon-test-spawner", "tachyon-child-match", "tachyon-child-grand", "other-child-skip"}) {
+         {"hotvane-test-spawner", "hotvane-child-match", "hotvane-child-grand", "other-child-skip"}) {
       NodeFacts n;
       n.pid = v.pidOfImage(name);
       n.target = targets.count(n.pid) != 0;
@@ -378,15 +378,15 @@ class LaunchCliTest : public ::testing::Test {
 
 // ---- the acceptance test ----------------------------------------------------------------------------------
 
-// WP-13 acceptance (3 s on CI instead of 20 s): `tachyon-cli capture --launch tachyon-testbed.exe --args
-// "--scenario spin --duration N" --out spin.tachyon`; the trace must contain samples inside ntdll (the
+// WP-13 acceptance (3 s on CI instead of 20 s): `hotvane-cli capture --launch hotvane-testbed.exe --args
+// "--scenario spin --duration N" --out spin.hotvane`; the trace must contain samples inside ntdll (the
 // loader) of the target pid before the first sample in the testbed's own code.
 TEST_F(LaunchCliTest, CaptureLaunchTestbedSpinHasLoaderSamplesBeforeTestbedCode) {
   constexpr int kSeconds = 3;
-  const fs::path out = dir() / "spin.tachyon";
+  const fs::path out = dir() / "spin.hotvane";
   std::string text;
   const auto begin = Clock::now();
-  const int code = cli({"--json", "capture", "--launch", TACHYON_TESTBED_EXE, "--args",
+  const int code = cli({"--json", "capture", "--launch", HOTVANE_TESTBED_EXE, "--args",
                         "--scenario spin --duration " + std::to_string(kSeconds), "--out", out.string()},
                        &text);
   const double elapsed = seconds(begin);
@@ -408,7 +408,7 @@ TEST_F(LaunchCliTest, CaptureLaunchTestbedSpinHasLoaderSamplesBeforeTestbedCode)
   const std::set<uint32_t> targets = view->targetPids();
   ASSERT_EQ(targets.size(), 1u) << "no --follow-children: only the launched process is a target";
   const uint32_t pid = *targets.begin();
-  EXPECT_EQ(pid, view->pidOfImage("tachyon-testbed"));
+  EXPECT_EQ(pid, view->pidOfImage("hotvane-testbed"));
   const std::set<uint32_t> tids = view->tidsOf(pid);
   std::set<uint32_t> sampledTids;
   for (uint32_t tid : view->samples.tid)
@@ -416,7 +416,7 @@ TEST_F(LaunchCliTest, CaptureLaunchTestbedSpinHasLoaderSamplesBeforeTestbedCode)
   EXPECT_GE(tids.size(), 1u);
   EXPECT_GE(sampledTids.size(), 1u);
 
-  const EarlyFacts f = earlyFacts(*view, pid, "tachyon-testbed.exe");
+  const EarlyFacts f = earlyFacts(*view, pid, "hotvane-testbed.exe");
   const std::string numbers =
       "pid " + std::to_string(pid) + ": " + std::to_string(tids.size()) + " threads (" +
       std::to_string(sampledTids.size()) + " sampled), " + std::to_string(f.pidSamples) + " samples of " +
@@ -444,9 +444,9 @@ TEST_F(LaunchCliTest, CaptureLaunchTestbedSpinHasLoaderSamplesBeforeTestbedCode)
 // ---- start_immediately=false: park, resume, stop ----------------------------------------------------------
 
 TEST_F(LaunchCliTest, NoStartParksTheProcessAndResumeRecordsIt) {
-  const fs::path out = dir() / "parked.tachyon";
+  const fs::path out = dir() / "parked.hotvane";
   std::string text;
-  ASSERT_EQ(cli({"start", "--launch", TACHYON_SPAWNER_EXE, "--args", "--busy 12", "--no-start", "--out",
+  ASSERT_EQ(cli({"start", "--launch", HOTVANE_SPAWNER_EXE, "--args", "--busy 12", "--no-start", "--out",
                  out.string()},
                 &text),
             0)
@@ -467,9 +467,9 @@ TEST_F(LaunchCliTest, NoStartParksTheProcessAndResumeRecordsIt) {
   ASSERT_EQ(targets.size(), 1u);
   const uint32_t pid = *targets.begin();
   m_leftovers.push_back(pid);  // it still runs its 12 s of work: stopping a capture never kills the target
-  EXPECT_EQ(pid, view->pidOfImage("tachyon-test-spawner"));
+  EXPECT_EQ(pid, view->pidOfImage("hotvane-test-spawner"));
 
-  const EarlyFacts f = earlyFacts(*view, pid, "tachyon-test-spawner.exe");
+  const EarlyFacts f = earlyFacts(*view, pid, "hotvane-test-spawner.exe");
   const std::string numbers =
       "parked pid " + std::to_string(pid) + ": " + std::to_string(f.pidSamples) + " samples, ntdll samples " +
       std::to_string(f.ntdllSamples) + ", exe samples " + std::to_string(f.exeSamples) + ", events_lost " +
@@ -486,19 +486,19 @@ TEST_F(LaunchCliTest, NoStartParksTheProcessAndResumeRecordsIt) {
 
 TEST_F(LaunchCliTest, CancelTerminatesAParkedProcess) {
   std::string text;
-  ASSERT_EQ(cli({"start", "--launch", TACHYON_SPAWNER_EXE, "--args", "--busy 30", "--no-start", "--out",
-                 (dir() / "cancelled.tachyon").string()},
+  ASSERT_EQ(cli({"start", "--launch", HOTVANE_SPAWNER_EXE, "--args", "--busy 30", "--no-start", "--out",
+                 (dir() / "cancelled.hotvane").string()},
                 &text),
             0)
       << text;
   EXPECT_EQ(agentState(), "starting");
   ASSERT_EQ(cli({"cancel"}, &text), 0) << text;
   EXPECT_EQ(agentState(), "idle");
-  EXPECT_FALSE(fs::exists(dir() / "cancelled.tachyon"));
-  EXPECT_FALSE(fs::exists(dir() / "cancelled.tachyon.etl")) << "no session ever ran";
+  EXPECT_FALSE(fs::exists(dir() / "cancelled.hotvane"));
+  EXPECT_FALSE(fs::exists(dir() / "cancelled.hotvane.etl")) << "no session ever ran";
   // The agent is usable again.
-  EXPECT_EQ(cli({"capture", "--launch", TACHYON_SPAWNER_EXE, "--args", "--busy 0.3", "--out",
-                 (dir() / "after.tachyon").string()},
+  EXPECT_EQ(cli({"capture", "--launch", HOTVANE_SPAWNER_EXE, "--args", "--busy 0.3", "--out",
+                 (dir() / "after.hotvane").string()},
                 &text),
             0)
       << text << agentLog();
@@ -512,20 +512,20 @@ TEST_F(LaunchCliTest, LaunchedProcessGetsTheAgentPipeUserEnvironmentAndCwd) {
   const fs::path dump = dir() / "env.txt";
   std::string text;
   ASSERT_EQ(
-      cli({"capture", "--launch", TACHYON_SPAWNER_EXE, "--arg", "--dump", "--arg", dump.string(), "--arg",
-           "--busy", "--arg", "0.5", "--cwd", work.string(), "--env", "TACHYON_USER_VAR=hello world", "--env",
-           "TACHYON_AGENT_PIPE=user-value-must-lose", "--out", (dir() / "env.tachyon").string()},
+      cli({"capture", "--launch", HOTVANE_SPAWNER_EXE, "--arg", "--dump", "--arg", dump.string(), "--arg",
+           "--busy", "--arg", "0.5", "--cwd", work.string(), "--env", "HOTVANE_USER_VAR=hello world", "--env",
+           "HOTVANE_AGENT_PIPE=user-value-must-lose", "--out", (dir() / "env.hotvane").string()},
           &text),
       0)
       << text << agentLog();
   const std::string content = readTextFile(dump);
   report("env dump:\n" + content.substr(0, std::min<size_t>(content.size(), 600)));
   ASSERT_FALSE(content.empty()) << "the spawner wrote nothing";
-  EXPECT_NE(content.find("ENV:TACHYON_AGENT_PIPE=" + m_address + "\n"), std::string::npos)
+  EXPECT_NE(content.find("ENV:HOTVANE_AGENT_PIPE=" + m_address + "\n"), std::string::npos)
       << "expected the agent's own pipe name " << m_address << "\n"
       << content;
   EXPECT_EQ(content.find("user-value-must-lose"), std::string::npos);
-  EXPECT_NE(content.find("ENV:TACHYON_USER_VAR=hello world\n"), std::string::npos) << content;
+  EXPECT_NE(content.find("ENV:HOTVANE_USER_VAR=hello world\n"), std::string::npos) << content;
   EXPECT_NE(lower(content).find("env:path="), std::string::npos)
       << "the agent's own environment is inherited";
   EXPECT_NE(content.find("work dir\n"), std::string::npos) << "CWD line:\n" << content;
@@ -535,12 +535,12 @@ TEST_F(LaunchCliTest, LaunchedProcessGetsTheAgentPipeUserEnvironmentAndCwd) {
 
 TEST_F(LaunchCliTest, FollowChildrenWithFilterKeepsMatchingDescendantsOnly) {
   const Tree tree = makeTree(2.0);
-  const fs::path out = dir() / "filter.tachyon";
+  const fs::path out = dir() / "filter.hotvane";
   std::string text;
-  std::vector<std::string> args = {"--json", "capture", "--launch", TACHYON_SPAWNER_EXE};
+  std::vector<std::string> args = {"--json", "capture", "--launch", HOTVANE_SPAWNER_EXE};
   args.insert(args.end(), tree.args.begin(), tree.args.end());
   args.insert(args.end(),
-              {"--follow-children", "--child-filter", "tachyon-child-*.exe", "--out", out.string()});
+              {"--follow-children", "--child-filter", "hotvane-child-*.exe", "--out", out.string()});
   ASSERT_EQ(cli(args, &text), 0) << text << agentLog();
   const DoneEvent done = parseDone(text);
   ASSERT_TRUE(done.found) << text;
@@ -551,22 +551,22 @@ TEST_F(LaunchCliTest, FollowChildrenWithFilterKeepsMatchingDescendantsOnly) {
   const std::string numbers = describe(facts) + "events_lost " + std::to_string(done.eventsLost);
   report(numbers);
   EXPECT_EQ(done.eventsLost, 0u);
-  EXPECT_TRUE(facts.at("tachyon-test-spawner").target) << numbers;
-  EXPECT_TRUE(facts.at("tachyon-child-match").target) << numbers;
-  EXPECT_TRUE(facts.at("tachyon-child-grand").target) << "a matching grandchild of a followed child\n"
+  EXPECT_TRUE(facts.at("hotvane-test-spawner").target) << numbers;
+  EXPECT_TRUE(facts.at("hotvane-child-match").target) << numbers;
+  EXPECT_TRUE(facts.at("hotvane-child-grand").target) << "a matching grandchild of a followed child\n"
                                                       << numbers;
   EXPECT_FALSE(facts.at("other-child-skip").target) << "rejected by the filter\n" << numbers;
-  EXPECT_GT(facts.at("tachyon-test-spawner").samples, 500u) << numbers;
-  EXPECT_GT(facts.at("tachyon-child-match").samples, 500u) << numbers;
-  EXPECT_GT(facts.at("tachyon-child-grand").samples, 500u) << numbers;
+  EXPECT_GT(facts.at("hotvane-test-spawner").samples, 500u) << numbers;
+  EXPECT_GT(facts.at("hotvane-child-match").samples, 500u) << numbers;
+  EXPECT_GT(facts.at("hotvane-child-grand").samples, 500u) << numbers;
   EXPECT_EQ(facts.at("other-child-skip").samples, 0u) << numbers;
 }
 
 TEST_F(LaunchCliTest, FollowChildrenWithoutFilterKeepsEveryDescendant) {
   const Tree tree = makeTree(2.0);
-  const fs::path out = dir() / "all.tachyon";
+  const fs::path out = dir() / "all.hotvane";
   std::string text;
-  std::vector<std::string> args = {"--json", "capture", "--launch", TACHYON_SPAWNER_EXE};
+  std::vector<std::string> args = {"--json", "capture", "--launch", HOTVANE_SPAWNER_EXE};
   args.insert(args.end(), tree.args.begin(), tree.args.end());
   args.insert(args.end(), {"--follow-children", "--out", out.string()});
   ASSERT_EQ(cli(args, &text), 0) << text << agentLog();
@@ -584,9 +584,9 @@ TEST_F(LaunchCliTest, FollowChildrenWithoutFilterKeepsEveryDescendant) {
 
 TEST_F(LaunchCliTest, WithoutFollowChildrenOnlyTheRootIsCaptured) {
   const Tree tree = makeTree(1.5);
-  const fs::path out = dir() / "root.tachyon";
+  const fs::path out = dir() / "root.hotvane";
   std::string text;
-  std::vector<std::string> args = {"--json", "capture", "--launch", TACHYON_SPAWNER_EXE};
+  std::vector<std::string> args = {"--json", "capture", "--launch", HOTVANE_SPAWNER_EXE};
   args.insert(args.end(), tree.args.begin(), tree.args.end());
   args.insert(args.end(), {"--out", out.string(), "--duration", "4"});
   ASSERT_EQ(cli(args, &text), 0) << text << agentLog();
@@ -596,8 +596,8 @@ TEST_F(LaunchCliTest, WithoutFollowChildrenOnlyTheRootIsCaptured) {
   const auto facts = nodeFacts(*view);
   const std::string numbers = describe(facts);
   report(numbers);
-  EXPECT_TRUE(facts.at("tachyon-test-spawner").target) << numbers;
-  for (const char* child : {"tachyon-child-match", "tachyon-child-grand", "other-child-skip"}) {
+  EXPECT_TRUE(facts.at("hotvane-test-spawner").target) << numbers;
+  for (const char* child : {"hotvane-child-match", "hotvane-child-grand", "other-child-skip"}) {
     EXPECT_FALSE(facts.at(child).target) << child << "\n" << numbers;
     EXPECT_EQ(facts.at(child).samples, 0u) << child << "\n" << numbers;
   }
@@ -606,7 +606,7 @@ TEST_F(LaunchCliTest, WithoutFollowChildrenOnlyTheRootIsCaptured) {
 TEST_F(LaunchCliTest, AttachComposesWithChildFollowing) {
   const Tree tree = makeTree(1.5);
   // The root starts its children 3 s after it started, i.e. after the attach below is recording.
-  std::wstring cmd = L"\"" + fs::path(TACHYON_SPAWNER_EXE).wstring() + L"\" --delay 3 --busy 1.5 --spawn \"" +
+  std::wstring cmd = L"\"" + fs::path(HOTVANE_SPAWNER_EXE).wstring() + L"\" --delay 3 --busy 1.5 --spawn \"" +
                      fs::path(tree.match + ";" + tree.grand).wstring() + L"\" --spawn \"" +
                      fs::path(tree.skip).wstring() + L"\"";
   STARTUPINFOW si{};
@@ -618,10 +618,10 @@ TEST_F(LaunchCliTest, AttachComposesWithChildFollowing) {
   CloseHandle(pi.hProcess);
   m_leftovers.push_back(pi.dwProcessId);
 
-  const fs::path out = dir() / "attach.tachyon";
+  const fs::path out = dir() / "attach.hotvane";
   std::string text;
   ASSERT_EQ(cli({"--json", "capture", "--attach", std::to_string(pi.dwProcessId), "--follow-children",
-                 "--child-filter", "tachyon-child-*.exe", "--out", out.string()},
+                 "--child-filter", "hotvane-child-*.exe", "--out", out.string()},
                 &text),
             0)
       << text << agentLog();
@@ -634,12 +634,12 @@ TEST_F(LaunchCliTest, AttachComposesWithChildFollowing) {
   const std::string numbers = describe(facts) + "attached pid " + std::to_string(pi.dwProcessId) +
                               ", events_lost " + std::to_string(done.eventsLost);
   report(numbers);
-  EXPECT_EQ(facts.at("tachyon-test-spawner").pid, pi.dwProcessId) << numbers;
-  EXPECT_TRUE(facts.at("tachyon-test-spawner").target) << numbers;
-  EXPECT_TRUE(facts.at("tachyon-child-match").target) << numbers;
-  EXPECT_TRUE(facts.at("tachyon-child-grand").target) << numbers;
+  EXPECT_EQ(facts.at("hotvane-test-spawner").pid, pi.dwProcessId) << numbers;
+  EXPECT_TRUE(facts.at("hotvane-test-spawner").target) << numbers;
+  EXPECT_TRUE(facts.at("hotvane-child-match").target) << numbers;
+  EXPECT_TRUE(facts.at("hotvane-child-grand").target) << numbers;
   EXPECT_FALSE(facts.at("other-child-skip").target) << numbers;
-  EXPECT_GT(facts.at("tachyon-child-match").samples, 200u) << numbers;
+  EXPECT_GT(facts.at("hotvane-child-match").samples, 200u) << numbers;
   EXPECT_EQ(facts.at("other-child-skip").samples, 0u) << numbers;
 }
 
@@ -650,7 +650,7 @@ class LaunchBackendTest : public ::testing::Test {
   void SetUp() override {
     auto priv = etw::EtwSession::enableProfilePrivilege();
     if (!priv.ok()) GTEST_SKIP() << "no SeSystemProfilePrivilege (not elevated): " << priv.error().message;
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "launch_backend_tmp" / currentTestName();
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "launch_backend_tmp" / currentTestName();
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir);
@@ -674,10 +674,10 @@ TEST_F(LaunchBackendTest, ParkedLaunchIsTerminatedByStopAndNeverRecords) {
   WindowsEtwBackend backend;
   CaptureOptions o;
   o.mode = CaptureMode::Launch;
-  o.exe = TACHYON_SPAWNER_EXE;
+  o.exe = HOTVANE_SPAWNER_EXE;
   o.args = {"--busy", "30"};
   o.startImmediately = false;
-  o.outPath = m_dir / "parked.tachyon";
+  o.outPath = m_dir / "parked.hotvane";
   ASSERT_TRUE(backend.start(o).ok());
   EXPECT_EQ(backend.state(), CaptureState::Starting);
   EXPECT_TRUE(backend.launchPending());
@@ -708,10 +708,10 @@ TEST_F(LaunchBackendTest, TriggerStartsTheSessionAndExitIsDetected) {
   WindowsEtwBackend backend;
   CaptureOptions o;
   o.mode = CaptureMode::Launch;
-  o.exe = TACHYON_SPAWNER_EXE;
+  o.exe = HOTVANE_SPAWNER_EXE;
   o.args = {"--busy", "1"};
   o.startImmediately = false;
-  o.outPath = m_dir / "trigger.tachyon";
+  o.outPath = m_dir / "trigger.hotvane";
   ASSERT_TRUE(backend.start(o).ok());
   const uint32_t pid = backend.rootPid();
   ASSERT_NE(pid, 0u);
@@ -744,7 +744,7 @@ TEST_F(LaunchBackendTest, MissingExecutableFailsCleanly) {
   CaptureOptions o;
   o.mode = CaptureMode::Launch;
   o.exe = (m_dir / "no-such-program.exe").string();
-  o.outPath = m_dir / "missing.tachyon";
+  o.outPath = m_dir / "missing.hotvane";
   auto r = backend.start(o);
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::NotFound) << r.error().toString();
@@ -753,7 +753,7 @@ TEST_F(LaunchBackendTest, MissingExecutableFailsCleanly) {
   EXPECT_FALSE(fs::exists(etw::etlSegmentPath(o.outPath, 0)))
       << "the session started for the launch is removed";
   // And the backend still works.
-  o.exe = TACHYON_SPAWNER_EXE;
+  o.exe = HOTVANE_SPAWNER_EXE;
   o.args = {"--busy", "0.2"};
   ASSERT_TRUE(backend.start(o).ok());
   const auto begin = Clock::now();
@@ -763,6 +763,6 @@ TEST_F(LaunchBackendTest, MissingExecutableFailsCleanly) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

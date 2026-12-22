@@ -7,7 +7,7 @@
 #include <cstring>
 #include <utility>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -15,7 +15,7 @@
 #include <time.h>
 #endif
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 
@@ -63,7 +63,7 @@ struct Ref {
 }  // namespace
 
 double currentThreadCpuSeconds() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   FILETIME creation, exitTime, kernel, user;
   if (!GetThreadTimes(GetCurrentThread(), &creation, &exitTime, &kernel, &user)) return 0.0;
   auto toTicks = [](const FILETIME& f) {
@@ -310,4 +310,4 @@ void LiveEtwSource::run() {
   }
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

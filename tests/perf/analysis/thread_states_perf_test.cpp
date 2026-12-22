@@ -10,14 +10,14 @@
 #include <filesystem>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 constexpr double kBudgetSeconds = 0.5;  // target; assert at 2x
 
 TEST(ThreadStatesPerf, MediumBuildTime) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel& m = *loaded;
   double best = 1e30;
@@ -43,4 +43,4 @@ TEST(ThreadStatesPerf, MediumBuildTime) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

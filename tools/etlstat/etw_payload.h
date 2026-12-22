@@ -10,7 +10,7 @@
 #include <span>
 #include <string>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 using Bytes = std::span<const std::byte>;
 
@@ -105,4 +105,4 @@ uint64_t stackFrame(const StackWalkPayload& stack, uint32_t index);
 // Thread-safe: pure function. Converts UTF-16LE bytes (optionally NUL terminated) to UTF-8.
 std::string utf16LeToUtf8(Bytes bytes);
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

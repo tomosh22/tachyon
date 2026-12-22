@@ -1,6 +1,6 @@
 // Trace exporters (WP-63): speedscope JSON and Chrome trace event JSON (Perfetto, chrome://tracing).
 //
-// The library lives in libs/export; its namespace is tachyon::exporters because `export` is a C++20 keyword.
+// The library lives in libs/export; its namespace is hotvane::exporters because `export` is a C++20 keyword.
 // Both exporters stream their JSON (no document tree), are deterministic (the same model, symbols and filter
 // give byte-identical output) and need TraceModel::statesByThread built (analysis::buildThreadStates).
 //
@@ -17,7 +17,7 @@
 #include <cstdint>
 #include <iosfwd>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 
 struct ExportStats {
   uint64_t threads = 0;  // speedscope: profiles written; chrome: threads with metadata
@@ -63,4 +63,4 @@ Result<ExportStats> exportSpeedscope(const analysis::QueryContext& ctx, const an
 Result<ExportStats> exportChromeTrace(const model::TraceModel& model, const symbols::SymbolService& symbols,
                                       const analysis::Filter& filter, std::ostream& out);
 
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

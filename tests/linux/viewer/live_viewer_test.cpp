@@ -1,9 +1,9 @@
 // WP-65b: the viewer's Live mode against the real thing on Linux (docs/specs/live.md section 5): the real
-// `tachyon-agent --backend perf`, the testbed's `spin` scenario launched through the Live dialog, a headless
+// `hotvane-agent --backend perf`, the testbed's `spin` scenario launched through the Live dialog, a headless
 // App (Null renderer, real ImGui frames). Label linux_privileged: skips itself, with the reason, when the
 // kernel refuses system-wide perf_event_open (the CI privileged step fails when anything skips).
 //
-// A live run of $TACHYON_LIVE_VIEWER_SECONDS (default 60) seconds at 8 kHz is checked for:
+// A live run of $HOTVANE_LIVE_VIEWER_SECONDS (default 60) seconds at 8 kHz is checked for:
 //   * the Live document shows samples within 1 s of their timestamp (p95 of the age of the newest sample on
 //     screen, sampled every ~50 ms, asserted at 2 s; the local clock is the trace clock);
 //   * the window of the shown document never exceeds the viewer's window (the default 30 s; 5 s in a run
@@ -41,8 +41,8 @@
 #include <map>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 using agent::testing_util::Process;
 using agent::testing_util::readTextFile;
 using status_test::Harness;
@@ -117,13 +117,13 @@ TEST(LiveViewerLinux, SpinLiveDocumentLatencyWindowMemorySymbolsAndShares) {
       GTEST_SKIP() << "kernel.perf_event_max_sample_rate is " << maxRate << ", below 8000 Hz";
   }
   int seconds = 60;
-  if (const char* env = std::getenv("TACHYON_LIVE_VIEWER_SECONDS")) seconds = std::max(14, std::atoi(env));
+  if (const char* env = std::getenv("HOTVANE_LIVE_VIEWER_SECONDS")) seconds = std::max(14, std::atoi(env));
   // The default run exercises the default 30 s window; a run shortened below 50 s uses a 5 s one so it fills.
   const uint32_t windowSeconds = seconds >= 50 ? 30 : 5;
 
   TempDir dir("live_viewer_linux");
   const std::string address = control::testing_util::testAddress("liveviewer");  // private, short
-  Process agentProc = Process::spawn(TACHYON_AGENT_EXE,
+  Process agentProc = Process::spawn(HOTVANE_AGENT_EXE,
                                      {"--backend", "perf", "--socket", address, "--perf-ring-pages", "2048"},
                                      dir.path() / "agent.log");
   ASSERT_TRUE(agentProc.valid());
@@ -186,7 +186,7 @@ TEST(LiveViewerLinux, SpinLiveDocumentLatencyWindowMemorySymbolsAndShares) {
   h.frames(2);
   ASSERT_TRUE(cap.form().live);
   cap.form().mode = capture::CaptureMode::Launch;
-  cap.form().exe = TACHYON_TESTBED_EXE;
+  cap.form().exe = HOTVANE_TESTBED_EXE;
   cap.form().args = "--scenario spin --duration " + std::to_string(seconds);
   cap.form().samplingHz = 8000;
   ASSERT_TRUE(cap.submitDialog()) << (cap.formErrors().empty() ? "" : cap.formErrors().front().message);
@@ -199,7 +199,7 @@ TEST(LiveViewerLinux, SpinLiveDocumentLatencyWindowMemorySymbolsAndShares) {
   double maxWindow = 0, firstDocSeconds = -1;
   uint64_t maxSamplesShown = 0;
   uint32_t maxGaps = 0, maxEpochsAlive = 0, maxModelThreads = 0;
-  const bool trace = std::getenv("TACHYON_LIVE_VIEWER_TRACE") != nullptr;
+  const bool trace = std::getenv("HOTVANE_LIVE_VIEWER_TRACE") != nullptr;
   double nextTrace = 0;
   auto nextSample = began;
   bool ended = false;

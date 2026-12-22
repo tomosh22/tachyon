@@ -5,7 +5,7 @@
 
 #include <memory>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Thread-safe: factory. Lists the open trace's summary and its threads; clicking a thread selects it.
 std::unique_ptr<IPanel> makeTraceInfoPanel();
@@ -38,4 +38,4 @@ std::unique_ptr<IPanel> makeFunctionStatsPanel();
 // Name of the Function Statistics panel (what PanelRequest and the Ctrl+F shortcut ask for).
 inline constexpr const char* kFunctionStatsPanelName = "Function Statistics";
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

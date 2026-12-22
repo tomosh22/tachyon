@@ -4,7 +4,7 @@
 #include <system_error>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct SymbolService::Job {
   model::TraceModel* mutableModel =
@@ -124,7 +124,7 @@ void SymbolService::setProviderFactory(ProviderFactory factory) {
 }
 
 Result<void> SymbolService::addSymbolFileOverride(const std::filesystem::path& symbolsJson) {
-  TACHYON_TRY_ASSIGN(std::vector<JsonModuleIdentity> identities,
+  HOTVANE_TRY_ASSIGN(std::vector<JsonModuleIdentity> identities,
                      JsonSymbolProvider::readIdentities(symbolsJson));
   for (JsonModuleIdentity& id : identities) m_overrides.push_back(Override{symbolsJson, std::move(id)});
   return ok();
@@ -438,4 +438,4 @@ ISymbolProvider* SymbolService::provider(ModuleIdx module) const {
   return m_job->providers[module.get()].get();
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

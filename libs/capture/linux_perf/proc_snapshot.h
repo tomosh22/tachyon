@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 // One line of /proc/<pid>/maps.
 struct MapsLine {
@@ -65,4 +65,4 @@ std::vector<uint32_t> listThreads(const std::filesystem::path& procRoot, uint32_
 // other threads still run counts as alive).
 bool processAlive(const std::filesystem::path& procRoot, uint32_t pid);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

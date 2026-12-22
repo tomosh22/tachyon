@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // What the panel asks of the application (all main-thread only).
 struct SymbolsPanelHost {
@@ -81,4 +81,4 @@ class SymbolsPanel final : public IPanel {
 // Thread-safe: factory.
 std::unique_ptr<IPanel> makeSymbolsPanel(SymbolsPanelHost host);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

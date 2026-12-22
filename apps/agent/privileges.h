@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <string>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 
 // Thread-safe. Windows: process token is elevated. Linux: effective uid 0, CAP_PERFMON (CapEff bit 38) or
 // CAP_SYS_ADMIN (bit 21, kernels before 5.8), or kernel.perf_event_paranoid <= 0.
@@ -25,4 +25,4 @@ bool socketOwnerFromEnvironment(bool isRoot, const char* pkexecUid, const char* 
 // `uid` with its primary group; the gid stays -1 (unchanged) when the account is unknown.
 control::SocketOwner socketOwnerForUid(uint32_t uid);
 
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

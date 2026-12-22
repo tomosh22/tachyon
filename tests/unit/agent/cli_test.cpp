@@ -1,4 +1,4 @@
-// tachyon-cli tests: argument handling and exit codes, driven in-process against an in-process agent.
+// hotvane-cli tests: argument handling and exit codes, driven in-process against an in-process agent.
 #include "cli/cli.h"
 #include "../control/test_util.h"
 #include "agent/agent.h"
@@ -10,7 +10,7 @@
 
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -30,7 +30,7 @@ CliResult runCli(std::vector<std::string> args) {
 
 struct AgentHarness {
   TempDir dir;
-  fs::path fixture = agent::testing_util::writeFixtureTrace(dir.path() / "fixture.tachyon");
+  fs::path fixture = agent::testing_util::writeFixtureTrace(dir.path() / "fixture.hotvane");
   std::string address = testAddress("cli");
   std::unique_ptr<agent::Agent> core;
   std::unique_ptr<control::Server> server;
@@ -86,7 +86,7 @@ TEST(Cli, StatusTextAndJson) {
 
 TEST(Cli, StartStopWaitProducesCaptureDone) {
   AgentHarness h;
-  const std::string out = (h.dir.path() / "x.tachyon").string();
+  const std::string out = (h.dir.path() / "x.hotvane").string();
   auto start = runCli({"--socket", h.address, "start", "--mode", "system", "--out", out, "--hz", "4000"});
   EXPECT_EQ(start.code, kExitOk) << start.err;
   auto stop = runCli({"--socket", h.address, "stop", "--wait"});
@@ -98,7 +98,7 @@ TEST(Cli, StartStopWaitProducesCaptureDone) {
 
 TEST(Cli, JsonWaitPrintsEventLine) {
   AgentHarness h;
-  const std::string out = (h.dir.path() / "j.tachyon").string();
+  const std::string out = (h.dir.path() / "j.hotvane").string();
   ASSERT_EQ(runCli({"--socket", h.address, "start", "--mode", "system", "--out", out}).code, kExitOk);
   auto stop = runCli({"--socket", h.address, "--json", "stop", "--wait"});
   EXPECT_EQ(stop.code, kExitOk);
@@ -111,7 +111,7 @@ TEST(Cli, ProtocolErrorExitsOne) {
   EXPECT_EQ(stop.code, kExitProtocolError);
   EXPECT_NE(stop.err.find("ENOTFOUND"), std::string::npos) << stop.err;
 
-  const std::string out = (h.dir.path() / "e.tachyon").string();
+  const std::string out = (h.dir.path() / "e.hotvane").string();
   ASSERT_EQ(runCli({"--socket", h.address, "start", "--mode", "system", "--out", out}).code, kExitOk);
   auto again = runCli({"--socket", h.address, "start", "--mode", "system", "--out", out});
   EXPECT_EQ(again.code, kExitProtocolError);
@@ -120,20 +120,20 @@ TEST(Cli, ProtocolErrorExitsOne) {
 
 TEST(Cli, FlushAndCancel) {
   AgentHarness h;
-  const std::string out = (h.dir.path() / "c.tachyon").string();
+  const std::string out = (h.dir.path() / "c.hotvane").string();
   ASSERT_EQ(
       runCli({"--socket", h.address, "start", "--mode", "system", "--out", out, "--circular-mb", "64"}).code,
       kExitOk);
   auto flush = runCli({"--socket", h.address, "flush", "--name", "hitch-1", "--seconds", "10"});
   EXPECT_EQ(flush.code, kExitOk) << flush.err;
-  EXPECT_TRUE(fs::exists(h.dir.path() / "hitch-1.tachyon"));
+  EXPECT_TRUE(fs::exists(h.dir.path() / "hitch-1.hotvane"));
   EXPECT_EQ(runCli({"--socket", h.address, "cancel"}).code, kExitOk);
-  EXPECT_FALSE(fs::exists(h.dir.path() / "c.tachyon"));
+  EXPECT_FALSE(fs::exists(h.dir.path() / "c.hotvane"));
 }
 
 TEST(Cli, StartOptionsReachTheAgent) {
   AgentHarness h;
-  const std::string out = (h.dir.path() / "o.tachyon").string();
+  const std::string out = (h.dir.path() / "o.hotvane").string();
   auto r = runCli({"--socket",
                    h.address,
                    "start",
@@ -162,4 +162,4 @@ TEST(Cli, StartOptionsReachTheAgent) {
 }
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

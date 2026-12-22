@@ -12,7 +12,7 @@
 #include <link.h>
 #endif
 
-namespace tachyon::disasm {
+namespace hotvane::disasm {
 namespace {
 
 namespace fs = std::filesystem;
@@ -24,7 +24,7 @@ void put(std::vector<uint8_t>& b, size_t off, T v) {
 }
 
 fs::path writeTemp(const std::string& name, const std::vector<uint8_t>& bytes) {
-  const fs::path p = fs::temp_directory_path() / ("tachyon_wp34_" + name);
+  const fs::path p = fs::temp_directory_path() / ("hotvane_wp34_" + name);
   std::ofstream f(p, std::ios::binary | std::ios::trunc);
   f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
   return p;
@@ -221,7 +221,7 @@ TEST(ModuleBytesTest, HugeSizesAreRejectedWithoutAllocating) {
 }
 
 #if defined(__linux__)
-extern "C" __attribute__((noinline, used)) int tachyonWp34Probe(int x) {
+extern "C" __attribute__((noinline, used)) int hotvaneWp34Probe(int x) {
   volatile int y = x * 31 + 7;
   return y ^ 0x5A5A;
 }
@@ -246,7 +246,7 @@ TEST(ModuleBytesTest, ReadsTheRunningTestBinary) {
       &c);
   ASSERT_NE(c.lowest, UINT64_MAX);
   const uint64_t loadBase = c.bias + (c.lowest & ~uint64_t{4095});
-  const uint64_t addr = reinterpret_cast<uint64_t>(&tachyonWp34Probe);
+  const uint64_t addr = reinterpret_cast<uint64_t>(&hotvaneWp34Probe);
   ASSERT_GE(addr, loadBase);
   const uint64_t rva = addr - loadBase;
 
@@ -266,4 +266,4 @@ TEST(ModuleBytesTest, ReadsTheRunningTestBinary) {
 #endif
 
 }  // namespace
-}  // namespace tachyon::disasm
+}  // namespace hotvane::disasm

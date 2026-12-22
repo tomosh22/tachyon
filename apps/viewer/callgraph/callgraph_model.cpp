@@ -6,7 +6,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace tachyon::viewer::callgraph {
+namespace hotvane::viewer::callgraph {
 
 using analysis::NodeAgg;
 using symbols::FunctionKey;
@@ -217,4 +217,4 @@ std::vector<PieSlice> pieSlices(const NodeAgg& node, size_t maxChildren) {
   return slices;
 }
 
-}  // namespace tachyon::viewer::callgraph
+}  // namespace hotvane::viewer::callgraph

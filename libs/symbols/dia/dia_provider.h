@@ -24,11 +24,11 @@
 #include <unordered_map>
 #include <vector>
 
-#ifndef TACHYON_HAVE_DIA
-#define TACHYON_HAVE_DIA 0
+#ifndef HOTVANE_HAVE_DIA
+#define HOTVANE_HAVE_DIA 0
 #endif
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 class DiaSymbolProvider final : public ISymbolProvider {
  public:
@@ -83,4 +83,4 @@ class DiaSymbolProvider final : public ISymbolProvider {
 // thread-safe.
 void registerDiaProvider(SymbolService& service, std::shared_ptr<IDiaSessionOpener> opener = nullptr);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -4,7 +4,7 @@
 
 #include <unordered_set>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 TEST(StrongId, DefaultIsInvalid) {
@@ -24,4 +24,4 @@ TEST(StrongId, CompareAndHash) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

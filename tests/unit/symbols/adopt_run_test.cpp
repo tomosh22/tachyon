@@ -12,7 +12,7 @@
 #include <string>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 struct Fn {
@@ -271,4 +271,4 @@ TEST(AdoptRun, QueriesOnThePreviewServiceStayValidWhileTheNewRunWorks) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

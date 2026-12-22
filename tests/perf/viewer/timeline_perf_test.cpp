@@ -4,7 +4,7 @@
 // backend and the other panels); the assert is at 2x.
 //
 //   medium (CI): the 16 threads of `medium` replicated to 64 rows (same samples per row).
-//   large (local, skipped when tachyon_fixtures_large was not built): the real 64-thread, 10 minute capture.
+//   large (local, skipped when hotvane_fixtures_large was not built): the real 64-thread, 10 minute capture.
 //
 // Asserted metric: for each zoom the MEDIAN of the 7 counted frames, then the worst zoom ("median frame at
 // the worst zoom"). It is stable (a single scheduler hiccup cannot move a median of 7, so CI does not flake)
@@ -38,9 +38,9 @@
 #include <time.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 
 namespace {
 
@@ -202,7 +202,7 @@ void replicateThreads(model::TraceModel& m, size_t rows) {
 // wake-up arrow (WP-46) on top of the normal timeline cost; the same budgets apply.
 void runScenario(const char* name, std::shared_ptr<const model::TraceModel> model, bool withArrow = false) {
   ImGuiHeadless imgui;
-  Document doc("perf.tachyon", model);
+  Document doc("perf.hotvane", model);
   SelectionBus bus;
   PanelContext context;
   context.document = &doc;
@@ -290,7 +290,7 @@ void runScenario(const char* name, std::shared_ptr<const model::TraceModel> mode
 
 TEST(TimelinePerf, MediumReplicatedTo64Rows) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);
   ASSERT_TRUE(analysis::buildThreadStates(m).ok());
@@ -301,7 +301,7 @@ TEST(TimelinePerf, MediumReplicatedTo64Rows) {
 
 TEST(TimelinePerf, MediumReplicatedTo64RowsWithAWakeUpArrow) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);
   ASSERT_TRUE(analysis::buildThreadStates(m).ok());
@@ -310,9 +310,9 @@ TEST(TimelinePerf, MediumReplicatedTo64RowsWithAWakeUpArrow) {
 }
 
 TEST(TimelinePerf, Large64Threads10Minutes) {
-  const auto path = std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "large.tachyon";
+  const auto path = std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "large.hotvane";
   if (!std::filesystem::exists(path))
-    GTEST_SKIP() << "large fixture not built (target tachyon_fixtures_large)";
+    GTEST_SKIP() << "large fixture not built (target hotvane_fixtures_large)";
   auto loaded = model::TraceModel::load(path);
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);

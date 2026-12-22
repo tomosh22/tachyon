@@ -6,10 +6,10 @@
 
 #include <nlohmann/json_fwd.hpp>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
-// Thread-safe: pure function. {"<name>.tachyon": sha256, "<name>.expected.json": sha256, ...} for one
+// Thread-safe: pure function. {"<name>.hotvane": sha256, "<name>.expected.json": sha256, ...} for one
 // scenario.
 Result<nlohmann::json> manifestEntry(const GenerateReport& report);
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

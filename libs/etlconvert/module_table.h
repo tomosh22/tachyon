@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 // Sentinel used internally for "still loaded" intervals; replaced by the trace end when written.
 inline constexpr uint64_t kOpenEnded = ~uint64_t{0};
@@ -102,4 +102,4 @@ class ModuleTable {
   std::unordered_map<std::string, CachedPe> m_peCache;
 };
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

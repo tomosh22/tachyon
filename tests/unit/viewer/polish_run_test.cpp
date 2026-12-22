@@ -6,9 +6,9 @@
 
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 

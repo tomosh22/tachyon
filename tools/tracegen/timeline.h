@@ -7,7 +7,7 @@
 
 #include <cstdint>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 struct Segment {
   SegState state = SegState::Run;
@@ -43,4 +43,4 @@ class Timeline {
   bool m_done = false;
 };
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

@@ -4,7 +4,7 @@
 
 #include <memory>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 Result<int> parsePositive(int v) {
@@ -13,12 +13,12 @@ Result<int> parsePositive(int v) {
 }
 
 Result<int> doubled(int v) {
-  TACHYON_TRY_ASSIGN(int x, parsePositive(v));
+  HOTVANE_TRY_ASSIGN(int x, parsePositive(v));
   return x * 2;
 }
 
 Result<void> check(int v) {
-  TACHYON_TRY(parsePositive(v));
+  HOTVANE_TRY(parsePositive(v));
   return ok();
 }
 
@@ -48,4 +48,4 @@ TEST(Result, MoveOnlyValue) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

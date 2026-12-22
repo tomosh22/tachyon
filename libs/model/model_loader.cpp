@@ -27,7 +27,7 @@
 #include <thread>
 #include <unordered_set>
 
-namespace tachyon::model {
+namespace hotvane::model {
 
 namespace {
 
@@ -321,7 +321,7 @@ CaptureInfo parseCaptureInfo(std::string json) {
   info.raw_json = std::move(json);
   nlohmann::json doc = nlohmann::json::parse(info.raw_json, nullptr, false);
   if (doc.is_discarded() || !doc.is_object()) {
-    TACHYON_LOG_WARN("model: CaptureInfo is not a valid JSON object");
+    HOTVANE_LOG_WARN("model: CaptureInfo is not a valid JSON object");
     return info;
   }
   auto num = [&](const char* key) -> uint64_t {
@@ -352,7 +352,7 @@ uint64_t medianSampleDelta(const std::vector<SampleColumns>& samples) {
 
 Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const LoadOptions& options,
                                     std::function<void(float)> progress) {
-  TACHYON_TRY_ASSIGN(TraceReader opened, TraceReader::open(path));
+  HOTVANE_TRY_ASSIGN(TraceReader opened, TraceReader::open(path));
 
   TraceModel m;
   m.header = opened.header();
@@ -368,7 +368,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
   readers[0] = std::make_unique<TraceReader>(std::move(opened));
   auto readerFor = [&](unsigned worker) -> Result<TraceReader*> {
     if (!readers[worker]) {
-      TACHYON_TRY_ASSIGN(TraceReader r, TraceReader::open(path));
+      HOTVANE_TRY_ASSIGN(TraceReader r, TraceReader::open(path));
       readers[worker] = std::make_unique<TraceReader>(std::move(r));
     }
     return readers[worker].get();
@@ -398,12 +398,12 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
 
   // ---- Phase A: non-sample chunks ----
   std::vector<Decoded> decoded(otherIdx.size());
-  TACHYON_TRY(runner.run(otherIdx.size(), 0.15f, [&](size_t item, unsigned worker) -> Result<void> {
+  HOTVANE_TRY(runner.run(otherIdx.size(), 0.15f, [&](size_t item, unsigned worker) -> Result<void> {
     const FooterRec& c = chunks[otherIdx[item]];
     Decoded& d = decoded[item];
-    TACHYON_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
+    HOTVANE_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
     std::vector<std::byte> payload;
-    TACHYON_TRY(reader->readChunk(c, payload));
+    HOTVANE_TRY(reader->readChunk(c, payload));
     switch (static_cast<ChunkType>(c.type)) {
       case ChunkType::Strings:
       case ChunkType::CaptureInfo: d.bytes = std::move(payload); return ok();
@@ -411,7 +411,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
       case ChunkType::Threads: return TraceReader::decodeRecords(c, payload, d.threads);
       case ChunkType::Modules: {
         std::vector<trace::ModuleRec> recs;
-        TACHYON_TRY(TraceReader::decodeRecords(c, payload, recs));
+        HOTVANE_TRY(TraceReader::decodeRecords(c, payload, recs));
         d.modules.reserve(recs.size());
         for (const trace::ModuleRec& r : recs) d.modules.push_back(trace::toModuleInfo(r));
         return ok();
@@ -451,7 +451,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
         --count;
         firstStrings = false;
       }
-      TACHYON_TRY(m.strings.deserializeAppend(bytes, count));
+      HOTVANE_TRY(m.strings.deserializeAppend(bytes, count));
       std::vector<std::byte>().swap(d.bytes);
     } else if (c.type == static_cast<uint32_t>(ChunkType::CaptureInfo) && !haveCaptureInfo) {
       m.captureInfo =
@@ -557,7 +557,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
   std::vector<std::vector<TidCount>> chunkCounts(sampleIdx.size());
   std::vector<std::vector<std::byte>> buffers(runner.workers());
   std::vector<std::unique_ptr<SamplePrefixReader>> prefixReaders(runner.workers());
-  TACHYON_TRY(runner.run(sampleIdx.size(), 0.25f, [&](size_t item, unsigned worker) -> Result<void> {
+  HOTVANE_TRY(runner.run(sampleIdx.size(), 0.25f, [&](size_t item, unsigned worker) -> Result<void> {
     const FooterRec& c = chunks[sampleIdx[item]];
     std::vector<std::byte>& payload = buffers[worker];
     // WP-68: only the ts and tid columns are decoded here (60% of the payload); the scatter pass decodes the
@@ -566,9 +566,9 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
     const size_t n = static_cast<size_t>(c.record_count);
     if (c.record_count > trace::kMaxRecordsPerChunk ||
         !prefixReaders[worker]->read(c, n * 12, payload)) {  // unexpected: the validating full read
-      TACHYON_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
-      TACHYON_TRY(reader->readChunk(c, payload));
-      TACHYON_TRY(checkSamplePayload(c, payload));
+      HOTVANE_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
+      HOTVANE_TRY(reader->readChunk(c, payload));
+      HOTVANE_TRY(checkSamplePayload(c, payload));
     }
     const std::byte* tids = payload.data() + n * 8;
     U32Map index;
@@ -656,7 +656,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
       m.threads.push_back(std::move(t));
       ++synthesised;
     }
-    if (synthesised) TACHYON_LOG_DEBUG("model: synthesised {} threads missing from ThreadRecs", synthesised);
+    if (synthesised) HOTVANE_LOG_DEBUG("model: synthesised {} threads missing from ThreadRecs", synthesised);
   }
   for (Thread& t : m.threads) t.role = classifyThreadRole(t.name);
   const size_t threadCount = m.threads.size();
@@ -679,7 +679,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
   std::vector<std::vector<TidCount>>().swap(chunkCounts);
 
   // ---- Phase C0: size the columns ----
-  TACHYON_TRY(runner.run(threadCount, 0.03f, [&](size_t t, unsigned) -> Result<void> {
+  HOTVANE_TRY(runner.run(threadCount, 0.03f, [&](size_t t, unsigned) -> Result<void> {
     SampleColumns& s = m.samplesByThread[t];
     const size_t n = static_cast<size_t>(totals[t]);
     s.ts.resize(n);
@@ -692,12 +692,12 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
   // ---- Phase C: scatter ----
   std::vector<uint32_t> chunkMaxStack(sampleIdx.size(), 0);
   std::vector<uint64_t> chunkMaxTs(sampleIdx.size(), 0);
-  TACHYON_TRY(runner.run(sampleIdx.size(), 0.40f, [&](size_t item, unsigned worker) -> Result<void> {
+  HOTVANE_TRY(runner.run(sampleIdx.size(), 0.40f, [&](size_t item, unsigned worker) -> Result<void> {
     const FooterRec& c = chunks[sampleIdx[item]];
-    TACHYON_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
+    HOTVANE_TRY_ASSIGN(TraceReader * reader, readerFor(worker));
     std::vector<std::byte>& payload = buffers[worker];
-    TACHYON_TRY(reader->readChunk(c, payload));
-    TACHYON_TRY(checkSamplePayload(c, payload));
+    HOTVANE_TRY(reader->readChunk(c, payload));
+    HOTVANE_TRY(checkSamplePayload(c, payload));
     const size_t n = static_cast<size_t>(c.record_count);
     const std::byte* tsCol = payload.data();
     const std::byte* tidCol = tsCol + n * 8;
@@ -760,10 +760,10 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
 
   // ---- Phase D: per-thread order check / stable sort, stack sanitising ----
   std::atomic<size_t> resorted{0};
-  TACHYON_TRY(runner.run(threadCount, 0.15f, [&](size_t t, unsigned) -> Result<void> {
+  HOTVANE_TRY(runner.run(threadCount, 0.15f, [&](size_t t, unsigned) -> Result<void> {
     SampleColumns& s = m.samplesByThread[t];
     if (stacksOutOfRange) {
-      TACHYON_LOG_WARN("model: partial trace has samples with unrecovered callstacks; stacks dropped");
+      HOTVANE_LOG_WARN("model: partial trace has samples with unrecovered callstacks; stacks dropped");
       for (CallstackIdx& cs : s.callstack)
         if (cs.valid() && cs.get() >= m.nodes.size()) cs = CallstackIdx::invalid();
     }
@@ -783,7 +783,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
     return ok();
   }));
   if (resorted.load())
-    TACHYON_LOG_WARN("model: {} threads had unsorted samples and were re-sorted", resorted.load());
+    HOTVANE_LOG_WARN("model: {} threads had unsorted samples and were re-sorted", resorted.load());
 
   // ---- Streaming preview: the capture so far ends where the loaded samples end ----
   m.loadStatus.complete = !prefix;
@@ -903,7 +903,7 @@ Result<TraceModel> TraceModel::load(const std::filesystem::path& path, const Loa
     m.sampleIntervalTicks = static_cast<uint64_t>(std::llround(ticks));
   } else {
     m.sampleIntervalTicks = medianSampleDelta(m.samplesByThread);
-    TACHYON_LOG_WARN("model: no CaptureInfo sampling_hz; sample interval estimated from deltas: {} ticks",
+    HOTVANE_LOG_WARN("model: no CaptureInfo sampling_hz; sample interval estimated from deltas: {} ticks",
                      m.sampleIntervalTicks);
   }
 
@@ -975,4 +975,4 @@ Result<TraceModel> TraceModel::loadProgressive(const std::filesystem::path& path
   return full;
 }
 
-}  // namespace tachyon::model
+}  // namespace hotvane::model

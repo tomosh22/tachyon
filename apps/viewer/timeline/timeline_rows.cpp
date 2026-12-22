@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -212,4 +212,4 @@ uint32_t columnForTick(uint64_t t0, uint64_t t1, uint32_t columns, uint64_t ts) 
   return c;
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

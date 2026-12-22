@@ -17,7 +17,7 @@
 #include <system_error>
 #include <unordered_map>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace fs = std::filesystem;
 using namespace trace;
@@ -55,9 +55,9 @@ Result<void> copyChunks(TraceReader& reader, TraceWriter& writer, ChunkType type
   std::vector<std::byte> payload;
   for (const FooterRec& chunk : reader.chunks()) {
     if (chunk.type != static_cast<uint32_t>(type)) continue;
-    TACHYON_TRY(reader.readChunk(chunk, payload));
+    HOTVANE_TRY(reader.readChunk(chunk, payload));
     std::vector<T> records;
-    TACHYON_TRY(TraceReader::decodeRecords<T>(chunk, payload, records));
+    HOTVANE_TRY(TraceReader::decodeRecords<T>(chunk, payload, records));
     writer.append(std::span<const T>(records));
   }
   return ok();
@@ -69,7 +69,7 @@ Result<void> copyModuleChunks(TraceReader& reader, TraceWriter& writer) {
   std::vector<std::byte> payload;
   for (const FooterRec& chunk : reader.chunks()) {
     if (chunk.type != static_cast<uint32_t>(ChunkType::Modules)) continue;
-    TACHYON_TRY(reader.readChunk(chunk, payload));
+    HOTVANE_TRY(reader.readChunk(chunk, payload));
     if (chunk.record_count > kMaxRecordsPerChunk || payload.size() != chunk.record_count * sizeof(ModuleRec))
       return makeError(ErrorCode::CorruptData, "Modules chunk size does not match its record count");
     writer.append(std::span<const ModuleRec>(reinterpret_cast<const ModuleRec*>(payload.data()),
@@ -82,9 +82,9 @@ Result<void> copySamples(TraceReader& reader, TraceWriter& writer) {
   std::vector<std::byte> payload;
   for (const FooterRec& chunk : reader.chunks()) {
     if (chunk.type != static_cast<uint32_t>(ChunkType::Samples)) continue;
-    TACHYON_TRY(reader.readChunk(chunk, payload));
+    HOTVANE_TRY(reader.readChunk(chunk, payload));
     SampleBatch batch;
-    TACHYON_TRY(TraceReader::decodeSamples(chunk, payload, batch));
+    HOTVANE_TRY(TraceReader::decodeSamples(chunk, payload, batch));
     writer.append(batch);
   }
   return ok();
@@ -300,7 +300,7 @@ Result<void> remapId(StringIdx& id, const std::vector<StringIdx>& map) {
 }  // namespace
 
 Result<DecoderConfig> decoderConfigFor(const fs::path& tracePath) {
-  TACHYON_TRY_ASSIGN(TraceReader reader, TraceReader::open(tracePath));
+  HOTVANE_TRY_ASSIGN(TraceReader reader, TraceReader::open(tracePath));
   DecoderConfig config;
   config.traceClockHz = reader.header().clock_frequency_hz;
   auto calibrations = reader.readClockCalibrations();
@@ -310,10 +310,10 @@ Result<DecoderConfig> decoderConfigFor(const fs::path& tracePath) {
 
 Result<MergeReport> mergeInstrumentation(const fs::path& tracePath, std::span<const MergeInput> inputs,
                                          const MergeOptions& options) {
-  TACHYON_TRY_ASSIGN(DecoderConfig config, decoderConfigFor(tracePath));
+  HOTVANE_TRY_ASSIGN(DecoderConfig config, decoderConfigFor(tracePath));
   config.clockMapperFactory = options.clockMapperFactory;
   InstDecoder decoder(std::move(config));
-  for (const MergeInput& in : inputs) TACHYON_TRY(decoder.addFile(in.file, in.maxBytes));
+  for (const MergeInput& in : inputs) HOTVANE_TRY(decoder.addFile(in.file, in.maxBytes));
   return mergeDecoded(tracePath, decoder.finish(), options);
 }
 
@@ -332,7 +332,7 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
   // Held in an optional so the input can be closed before the output replaces it (Windows).
   std::optional<TraceReader> readerHolder;
   {
-    TACHYON_TRY_ASSIGN(TraceReader opened, TraceReader::open(tracePath));
+    HOTVANE_TRY_ASSIGN(TraceReader opened, TraceReader::open(tracePath));
     readerHolder.emplace(std::move(opened));
   }
   TraceReader& reader = *readerHolder;
@@ -416,7 +416,7 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
         "partial flag");
 
   // ---- write the new file ----
-  TACHYON_TRY_ASSIGN(auto reservedTmp, reserveTempPath(outPath));
+  HOTVANE_TRY_ASSIGN(auto reservedTmp, reserveTempPath(outPath));
   const fs::path tmp = reservedTmp.first;
   struct TempGuard {
     fs::path path;
@@ -431,18 +431,18 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
   FileHeader outHeader = inHeader;
   outHeader.start_ts = startTs;
   outHeader.end_ts = endTs;
-  TACHYON_TRY_ASSIGN(TraceWriter writer, TraceWriter::open(tmp, outHeader, reservedTmp.second));
+  HOTVANE_TRY_ASSIGN(TraceWriter writer, TraceWriter::open(tmp, outHeader, reservedTmp.second));
 
   // Tables keep their indices: the records refer to them.
   {
-    TACHYON_TRY_ASSIGN(StringTable strings, reader.readStrings());
+    HOTVANE_TRY_ASSIGN(StringTable strings, reader.readStrings());
     for (uint32_t i = 1; i < strings.size(); ++i) {
       if (writer.internString(strings.get(StringIdx(i))).get() != i)
         return makeError(
             ErrorCode::Unsupported,
             "the trace's string table contains duplicate strings; cannot merge without renumbering");
     }
-    TACHYON_TRY_ASSIGN(std::vector<FrameRec> frames, reader.readFrames());
+    HOTVANE_TRY_ASSIGN(std::vector<FrameRec> frames, reader.readFrames());
     for (uint32_t i = 0; i < frames.size(); ++i) {
       const FrameRec f = frames[i];
       if (writer.internFrame(f.module, f.addr_or_rva).get() != i)
@@ -450,7 +450,7 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
             ErrorCode::Unsupported,
             "the trace's frame table contains duplicate frames; cannot merge without renumbering");
     }
-    TACHYON_TRY_ASSIGN(std::vector<CallstackNodeRec> nodes, reader.readCallstackNodes());
+    HOTVANE_TRY_ASSIGN(std::vector<CallstackNodeRec> nodes, reader.readCallstackNodes());
     for (uint32_t i = 1; i < nodes.size(); ++i) {
       const CallstackNodeRec n = nodes[i];
       if (n.parent.get() >= i)
@@ -462,13 +462,13 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
     }
   }
 
-  TACHYON_TRY(copyChunks<ProcessRec>(reader, writer, ChunkType::Processes));
-  TACHYON_TRY(copyChunks<ThreadRec>(reader, writer, ChunkType::Threads));
-  TACHYON_TRY(copyModuleChunks(reader, writer));
-  TACHYON_TRY(copySamples(reader, writer));
-  TACHYON_TRY(copyChunks<ContextSwitchRec>(reader, writer, ChunkType::ContextSwitches));
-  TACHYON_TRY(copyChunks<ReadyRec>(reader, writer, ChunkType::ReadyEvents));
-  TACHYON_TRY(copyChunks<ClockCalibrationRec>(reader, writer, ChunkType::ClockCalibration));
+  HOTVANE_TRY(copyChunks<ProcessRec>(reader, writer, ChunkType::Processes));
+  HOTVANE_TRY(copyChunks<ThreadRec>(reader, writer, ChunkType::Threads));
+  HOTVANE_TRY(copyModuleChunks(reader, writer));
+  HOTVANE_TRY(copySamples(reader, writer));
+  HOTVANE_TRY(copyChunks<ContextSwitchRec>(reader, writer, ChunkType::ContextSwitches));
+  HOTVANE_TRY(copyChunks<ReadyRec>(reader, writer, ChunkType::ReadyEvents));
+  HOTVANE_TRY(copyChunks<ClockCalibrationRec>(reader, writer, ChunkType::ClockCalibration));
   for (const FooterRec& chunk : reader.chunks()) {
     if (!isKnownChunkType(chunk.type))
       report.warnings.push_back("a chunk of unknown type " + std::to_string(chunk.type) +
@@ -482,40 +482,40 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
     map[i] = writer.internString(data.strings.get(StringIdx(i)));
   for (ScopeEventRec& r : data.scopes) {
     StringIdx id = r.id, text = r.data;
-    TACHYON_TRY(remapId(id, map));
-    TACHYON_TRY(remapId(text, map));
+    HOTVANE_TRY(remapId(id, map));
+    HOTVANE_TRY(remapId(text, map));
     r.id = id;
     r.data = text;
   }
   for (FrameMarkRec& r : data.frameMarks) {
     StringIdx name = r.name;
-    TACHYON_TRY(remapId(name, map));
+    HOTVANE_TRY(remapId(name, map));
     r.name = name;
   }
   for (MarkerRec& r : data.markers) {
     StringIdx name = r.name, text = r.data;
-    TACHYON_TRY(remapId(name, map));
-    TACHYON_TRY(remapId(text, map));
+    HOTVANE_TRY(remapId(name, map));
+    HOTVANE_TRY(remapId(text, map));
     r.name = name;
     r.data = text;
   }
   for (PlotSampleRec& r : data.plots) {
     StringIdx name = r.name;
-    TACHYON_TRY(remapId(name, map));
+    HOTVANE_TRY(remapId(name, map));
     r.name = name;
   }
   for (ThreadNameRec& r : data.threadNames) {
     StringIdx name = r.name;
-    TACHYON_TRY(remapId(name, map));
+    HOTVANE_TRY(remapId(name, map));
     r.name = name;
   }
 
-  TACHYON_TRY_ASSIGN(std::vector<ScopeEventRec> oldScopes, reader.readScopeEvents());
-  TACHYON_TRY_ASSIGN(std::vector<FiberEventRec> oldFibers, reader.readFiberEvents());
-  TACHYON_TRY_ASSIGN(std::vector<FrameMarkRec> oldMarks, reader.readFrameMarks());
-  TACHYON_TRY_ASSIGN(std::vector<MarkerRec> oldMarkers, reader.readMarkers());
-  TACHYON_TRY_ASSIGN(std::vector<PlotSampleRec> oldPlots, reader.readPlotSamples());
-  TACHYON_TRY_ASSIGN(std::vector<ThreadNameRec> oldNames, reader.readThreadNames());
+  HOTVANE_TRY_ASSIGN(std::vector<ScopeEventRec> oldScopes, reader.readScopeEvents());
+  HOTVANE_TRY_ASSIGN(std::vector<FiberEventRec> oldFibers, reader.readFiberEvents());
+  HOTVANE_TRY_ASSIGN(std::vector<FrameMarkRec> oldMarks, reader.readFrameMarks());
+  HOTVANE_TRY_ASSIGN(std::vector<MarkerRec> oldMarkers, reader.readMarkers());
+  HOTVANE_TRY_ASSIGN(std::vector<PlotSampleRec> oldPlots, reader.readPlotSamples());
+  HOTVANE_TRY_ASSIGN(std::vector<ThreadNameRec> oldNames, reader.readThreadNames());
   report.existingInstrumentationRecords = oldScopes.size() + oldFibers.size() + oldMarks.size() +
                                           oldMarkers.size() + oldPlots.size() + oldNames.size();
 
@@ -552,7 +552,7 @@ Result<MergeReport> mergeDecoded(const fs::path& tracePath, DecodedInstrumentati
   // The capture behind a partial input is still cut short: the output keeps the partial flag (it has a valid
   // footer, which readers use regardless of the flag).
   if ((inHeader.flags & kFlagPartial) != 0) writer.keepPartialFlag();
-  TACHYON_TRY(writer.finish());
+  HOTVANE_TRY(writer.finish());
 
   readerHolder.reset();
   fs::rename(tmp, outPath, ec);
@@ -594,4 +594,4 @@ ScopeBalance checkScopeBalance(std::span<const ScopeEventRec> events) {
   return result;
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

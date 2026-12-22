@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::etlconvert::testing {
+namespace hotvane::etlconvert::testing {
 
 using ByteVec = std::vector<std::byte>;
 
@@ -199,7 +199,7 @@ class EventScript {
     EtlFileInfo info;
     info.clockFrequencyHz = freq;
     info.numberOfProcessors = 8;
-    TACHYON_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
+    HOTVANE_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
                        ConversionPipeline::create(out, options, info));
     if (options.twoPass) {
       pipeline->beginPass(PipelinePass::Metadata);
@@ -349,9 +349,9 @@ inline std::unique_ptr<ReadBack> readBack(const std::filesystem::path& path) {
 }
 
 inline std::filesystem::path tempPath(const std::string& name) {
-  const auto dir = std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_tmp";
+  const auto dir = std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_tmp";
   std::filesystem::create_directories(dir);
   return dir / name;
 }
 
-}  // namespace tachyon::etlconvert::testing
+}  // namespace hotvane::etlconvert::testing

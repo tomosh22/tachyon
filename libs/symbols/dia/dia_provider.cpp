@@ -8,7 +8,7 @@
 #include <cctype>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 DiaSymbolProvider::DiaSymbolProvider(SymbolStringTable& strings, std::shared_ptr<IDiaSessionOpener> opener,
                                      NameFn nameFn)
@@ -172,7 +172,7 @@ bool hasExtension(const std::filesystem::path& p, const char* ext) {
 
 }  // namespace
 
-#if !TACHYON_HAVE_DIA
+#if !HOTVANE_HAVE_DIA
 std::shared_ptr<IDiaSessionOpener> makeComDiaOpener(std::string* error) {
   if (error != nullptr) *error = "DIA support is not compiled into this build";
   return nullptr;
@@ -191,4 +191,4 @@ void registerDiaProvider(SymbolService& service, std::shared_ptr<IDiaSessionOpen
       });
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

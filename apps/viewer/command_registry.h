@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct Command {
   std::string id;        // stable, e.g. "file.open"
@@ -29,4 +29,4 @@ class CommandRegistry {
   std::vector<Command> m_commands;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

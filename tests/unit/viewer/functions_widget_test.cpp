@@ -19,23 +19,23 @@
 #include <functional>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace fl = tachyon::viewer::functions;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace fl = hotvane::viewer::functions;
 namespace fs = std::filesystem;
 using symbols::FunctionKey;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_functions_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_functions_test_no_such_settings.json";
   return o;
 }
 
@@ -227,7 +227,7 @@ void expectLinesEqual(const std::vector<fl::Line>& lines, const std::vector<anal
 }  // namespace
 
 TEST(FunctionListWidget, RowsEqualBottomUpFunctionsOnTinyAndMedium) {
-  for (const char* name : {"tiny.tachyon", "medium.tachyon"}) {
+  for (const char* name : {"tiny.hotvane", "medium.hotvane"}) {
     Harness h;
     h.open(name);
     const auto ctx = h.refContext();
@@ -258,7 +258,7 @@ TEST(FunctionListWidget, RowsEqualBottomUpFunctionsOnTinyAndMedium) {
 
 TEST(FunctionListWidget, SortSpecsFromImGuiTableAreAdoptedAndEveryColumnSorts) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const fl::Table& t = *h.list->table();
   ASSERT_GE(t.entries.size(), 4u);
   const uint64_t queries = h.list->issuedQueries();
@@ -298,7 +298,7 @@ TEST(FunctionListWidget, SortSpecsFromImGuiTableAreAdoptedAndEveryColumnSorts) {
 
 TEST(FunctionListWidget, TextFilterIsClientSideAndDoesNotRequery) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t queries = h.list->issuedQueries();
   const size_t all = h.list->view().size();
   h.list->setFilterText("ENGINE");
@@ -321,7 +321,7 @@ TEST(FunctionListWidget, TextFilterIsClientSideAndDoesNotRequery) {
 
 TEST(FunctionListWidget, ClickingARowSelectsItsFunctionAndTheOtherPanelsFollow) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.layout();
   const uint32_t entry = h.list->view()[1];
   const FunctionKey key = h.list->table()->entries[entry].key;
@@ -343,7 +343,7 @@ TEST(FunctionListWidget, ClickingARowSelectsItsFunctionAndTheOtherPanelsFollow) 
 
 TEST(FunctionListWidget, ExternalSelectionScrollsHighlightsAndClearsAHidingFilter) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint32_t main = h.entryNamed("main");
   const uint32_t update = h.entryNamed("Engine::update");
   const FunctionKey updateKey = h.list->table()->entries[update].key;
@@ -380,7 +380,7 @@ TEST(FunctionListWidget, ExternalSelectionScrollsHighlightsAndClearsAHidingFilte
 
 TEST(FunctionListWidget, ModuleGroupingSumsAndCollapse) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const fl::Table& t = *h.list->table();
   const uint64_t queries = h.list->issuedQueries();
   h.list->setGroupByModule(true);
@@ -428,7 +428,7 @@ TEST(FunctionListWidget, ModuleGroupingSumsAndCollapse) {
 
 TEST(FunctionListWidget, SubtreeToggleFollowsTheCallGraphFilter) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   size_t row = SIZE_MAX;
   for (size_t i = 0; i < h.graph->rows().size(); ++i)
@@ -476,7 +476,7 @@ TEST(FunctionListWidget, SubtreeToggleFollowsTheCallGraphFilter) {
 // while it is restricted to the subtree, whatever its own toggles say; its total is the Call Graph's root.
 TEST(FunctionListWidget, SubtreePathFollowsTheFrameOptionsOfTheCallGraph) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   ASSERT_FALSE(h.list->inlineExpansion());
   h.graph->setInlineExpansion(true);
@@ -504,7 +504,7 @@ TEST(FunctionListWidget, SubtreePathFollowsTheFrameOptionsOfTheCallGraph) {
 
 TEST(FunctionListWidget, OnlyTheNewestOfQuicklySucceedingFiltersIsShown) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const model::TraceModel& m = h.model();
   const PanelContext ctx = h.context();
   const uint64_t span = m.header.end_ts - m.header.start_ts;
@@ -537,7 +537,7 @@ TEST(FunctionListWidget, OnlyTheNewestOfQuicklySucceedingFiltersIsShown) {
 
 TEST(FunctionListWidget, ThePreviousTableStaysWhileANewQueryRuns) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const auto before = h.list->table();
   ViewFilter f;
   f.t0 = h.model().header.start_ts;
@@ -551,7 +551,7 @@ TEST(FunctionListWidget, ThePreviousTableStaysWhileANewQueryRuns) {
 
 TEST(FunctionListWidget, SymbolGenerationChangeRekeysAndRefindsTheSelection) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const AnalysisContext& analysis = h.app.document()->analysis();
   const uint32_t update = h.entryNamed("Engine::update");
   const FunctionKey key = h.list->table()->entries[update].key;
@@ -594,7 +594,7 @@ TEST(FunctionListWidget, SymbolGenerationChangeRekeysAndRefindsTheSelection) {
 
 TEST(FunctionListWidget, ContextMenuActionsPublishOnTheBus) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.layout();
   const PanelContext ctx = h.context();
   const uint32_t entry = h.entryNamed("Engine::update");
@@ -632,7 +632,7 @@ TEST(FunctionListWidget, ContextMenuActionsPublishOnTheBus) {
 
 TEST(FunctionListWidget, ThePanelRequestForTheFunctionListIsCounted) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   EXPECT_EQ(h.list->focusRequests(), 0u);
   h.bus().requestPanel("Function List");
   h.frames(2);
@@ -645,7 +645,7 @@ TEST(FunctionListWidget, ThePanelRequestForTheFunctionListIsCounted) {
 
 TEST(ButterflyWidget, NothingSelectedShowsNothing) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   EXPECT_FALSE(h.bus().state().selectedFunction);
   EXPECT_FALSE(h.butterfly->data());
   EXPECT_EQ(h.butterfly->issuedQueries(), 0u);
@@ -653,7 +653,7 @@ TEST(ButterflyWidget, NothingSelectedShowsNothing) {
 }
 
 TEST(ButterflyWidget, ViewEqualsTheAnalysisButterfly) {
-  for (const char* name : {"tiny.tachyon", "medium.tachyon"}) {
+  for (const char* name : {"tiny.hotvane", "medium.hotvane"}) {
     Harness h;
     h.open(name);
     const auto rc = h.refContext();
@@ -688,7 +688,7 @@ TEST(ButterflyWidget, ViewEqualsTheAnalysisButterfly) {
 
 TEST(ButterflyWidget, TheStackBaseHasTheRootCallerAndItIsNotNavigable) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.layout();
   const uint32_t start = h.entryNamed("RtlUserThreadStart");
   h.bus().setSelectedFunction(h.list->table()->entries[start].key);
@@ -715,7 +715,7 @@ TEST(ButterflyWidget, TheStackBaseHasTheRootCallerAndItIsNotNavigable) {
 
 TEST(ButterflyWidget, ClickingACalleeNavigatesAndEveryPanelFollows) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.layout();
   const uint32_t main = h.entryNamed("main");
   h.bus().setSelectedFunction(h.list->table()->entries[main].key);
@@ -744,7 +744,7 @@ TEST(ButterflyWidget, ClickingACalleeNavigatesAndEveryPanelFollows) {
 
 TEST(ButterflyWidget, CallGraphSelectionDrivesBothPanels) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   size_t row = SIZE_MAX;
   for (size_t i = 0; i < h.graph->rows().size(); ++i)
@@ -778,7 +778,7 @@ TEST(ButterflyWidget, CallGraphSelectionDrivesBothPanels) {
 
 TEST(ButterflyWidget, UnknownFunctionGivesAnEmptyView) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.bus().setSelectedFunction(FunctionKey{ModuleIdx(0), 0x7777});
   h.settle();
   ASSERT_TRUE(h.butterfly->data());
@@ -798,7 +798,7 @@ TEST(ButterflyWidget, UnknownFunctionGivesAnEmptyView) {
 
 TEST(ButterflyWidget, FollowsTheTimeFilterAndTheSubtreeToggle) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   const uint32_t main = h.entryNamed("main");
   const FunctionKey key = h.list->table()->entries[main].key;
@@ -838,7 +838,7 @@ TEST(ButterflyWidget, FollowsTheTimeFilterAndTheSubtreeToggle) {
 
 TEST(ButterflyWidget, ClosingTheDocumentDropsEverythingAndANewOneStartsClean) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.bus().setSelectedFunction(h.list->table()->entries[h.list->view()[0]].key);
   h.settle();
   ViewFilter f;
@@ -854,7 +854,7 @@ TEST(ButterflyWidget, ClosingTheDocumentDropsEverythingAndANewOneStartsClean) {
   EXPECT_FALSE(h.list->pending());
   EXPECT_FALSE(h.butterfly->data());
   EXPECT_FALSE(h.butterfly->pending());
-  h.app.openFile(fixture("tiny.tachyon"));
+  h.app.openFile(fixture("tiny.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && !h.app.loading(); }));
   ASSERT_TRUE(h.until([&] { return h.settled(); }));
   EXPECT_TRUE(h.list->table());

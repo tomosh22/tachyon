@@ -15,10 +15,10 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::analysis::testutil {
+namespace hotvane::analysis::testutil {
 
 inline std::filesystem::path generated(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 // Loaded once per process and fixture; states are built.
@@ -26,7 +26,7 @@ inline const model::TraceModel& fixture(const std::string& name) {
   static std::map<std::string, std::unique_ptr<model::TraceModel>> cache;
   auto& slot = cache[name];
   if (!slot) {
-    auto loaded = model::TraceModel::load(generated(name + ".tachyon"));
+    auto loaded = model::TraceModel::load(generated(name + ".hotvane"));
     EXPECT_TRUE(loaded.ok()) << (loaded.ok() ? "" : loaded.error().toString());
     slot = std::make_unique<model::TraceModel>(std::move(*loaded));
     EXPECT_TRUE(buildThreadStates(*slot).ok());
@@ -76,4 +76,4 @@ inline uint8_t round255(uint64_t num, uint64_t den) {
   return static_cast<uint8_t>(std::min<uint64_t>(255, (num * 255 + den / 2) / den));
 }
 
-}  // namespace tachyon::analysis::testutil
+}  // namespace hotvane::analysis::testutil

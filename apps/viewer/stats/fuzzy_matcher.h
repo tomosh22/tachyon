@@ -21,7 +21,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 enum class MatchTier : uint8_t { None = 0, Subsequence, Substring, WordStart, Prefix, Exact };
 
@@ -86,4 +86,4 @@ class FuzzyIndex {
   std::vector<uint32_t> m_offsets;  // size()+1 entries once non-empty
 };
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

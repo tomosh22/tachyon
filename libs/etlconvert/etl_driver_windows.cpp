@@ -2,7 +2,7 @@
 // ConversionPipeline.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "etlconvert/etl_driver.h"
 
@@ -17,7 +17,7 @@
 #include <cstring>
 #include <string>
 
-namespace tachyon::etlconvert::detail {
+namespace hotvane::etlconvert::detail {
 
 static_assert(sizeof(Guid) == sizeof(GUID));
 
@@ -93,22 +93,22 @@ Result<ConvertStats> convertEtlFile(const std::filesystem::path& etl, const std:
   const std::wstring wpath = etl.wstring();
   EtlFileInfo info;
   std::vector<std::string> notes;
-  TACHYON_TRY(runPass(wpath, nullptr, info, notes));
+  HOTVANE_TRY(runPass(wpath, nullptr, info, notes));
 
-  TACHYON_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
+  HOTVANE_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
                      ConversionPipeline::create(out, options, info));
   if (options.twoPass) {
     pipeline->beginPass(PipelinePass::Metadata);
-    TACHYON_TRY(runPass(wpath, pipeline.get(), info, notes));
+    HOTVANE_TRY(runPass(wpath, pipeline.get(), info, notes));
   }
   pipeline->beginPass(PipelinePass::Main);
-  TACHYON_TRY(runPass(wpath, pipeline.get(), info, notes));
+  HOTVANE_TRY(runPass(wpath, pipeline.get(), info, notes));
   pipeline->setFileInfo(info);
-  TACHYON_TRY_ASSIGN(ConvertStats stats, pipeline->finish());
+  HOTVANE_TRY_ASSIGN(ConvertStats stats, pipeline->finish());
   for (std::string& n : notes) stats.warnings.push_back(std::move(n));
   return stats;
 }
 
-}  // namespace tachyon::etlconvert::detail
+}  // namespace hotvane::etlconvert::detail
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

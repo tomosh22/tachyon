@@ -5,7 +5,7 @@
 #include <fstream>
 #include <system_error>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -184,4 +184,4 @@ Result<std::vector<ProcessEntry>> fetchProcessList(Client& client, int callTimeo
   return all;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

@@ -21,7 +21,7 @@
 #include <sys/stat.h>
 #endif
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -102,11 +102,11 @@ void expectSamplingDataEqual(const fs::path& before, const fs::path& after) {
 
 TEST(Merge, ToANewFileKeepsTheInputAndAddsInstrumentation) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto original = readBytes(base.path);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "merged.tachyon";
+  opts.outPath = dir.path() / "merged.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -180,10 +180,10 @@ TEST(Merge, ToANewFileKeepsTheInputAndAddsInstrumentation) {
 
 TEST(Merge, InPlaceGoesThroughATemporaryFileAndLeavesNothingBehind) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path copy = dir.path() / "copy.tachyon";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path copy = dir.path() / "copy.hotvane";
   fs::copy_file(base.path, copy);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(copy, std::span<const MergeInput>(&in, 1));
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -200,10 +200,10 @@ TEST(Merge, InPlaceGoesThroughATemporaryFileAndLeavesNothingBehind) {
 #if !defined(_WIN32)
 TEST(Merge, TheReportCarriesTheIdentityOfTheFileRenamedIntoPlace) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path copy = dir.path() / "copy.tachyon";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path copy = dir.path() / "copy.hotvane";
   fs::copy_file(base.path, copy);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(copy, std::span<const MergeInput>(&in, 1));
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -218,12 +218,12 @@ TEST(Merge, TheReportCarriesTheIdentityOfTheFileRenamedIntoPlace) {
 // replaces a link at the destination instead of writing through it.
 TEST(Merge, ALinkAtTheDestinationIsReplacedNotWrittenThrough) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   const fs::path victim = dir.path() / "victim.txt";
   std::ofstream(victim) << "PRECIOUS";
-  const fs::path link = dir.path() / "out.tachyon";
+  const fs::path link = dir.path() / "out.hotvane";
   fs::create_symlink(victim, link);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   MergeOptions opts;
   opts.outPath = link;
   const MergeInput in{inst};
@@ -251,9 +251,9 @@ TEST(Merge, TheTemporaryFileIsNeverAnExistingOrLinkedName) {
 
 TEST(Merge, AMergeOfAPartialTraceKeepsThePartialFlagAndLeavesNoTemporaryFile) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   // Cut the footer off: the trace is read by scanning and counts as partial.
-  const fs::path partial = dir.path() / "partial.tachyon";
+  const fs::path partial = dir.path() / "partial.hotvane";
   {
     auto bytes = readBytes(base.path);
     auto reader = TraceReader::open(base.path);
@@ -262,7 +262,7 @@ TEST(Merge, AMergeOfAPartialTraceKeepsThePartialFlagAndLeavesNoTemporaryFile) {
     std::ofstream out(partial, std::ios::binary);
     out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
   }
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(partial, std::span<const MergeInput>(&in, 1));
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -276,10 +276,10 @@ TEST(Merge, AMergeOfAPartialTraceKeepsThePartialFlagAndLeavesNoTemporaryFile) {
 
 TEST(Merge, OutPathEqualToTheInputCountsAsInPlace) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.tachyon-inst");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "app.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "." / "base.tachyon";
+  opts.outPath = dir.path() / "." / "base.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -289,11 +289,11 @@ TEST(Merge, OutPathEqualToTheInputCountsAsInPlace) {
 
 TEST(Merge, NothingToMergeInPlaceLeavesTheFileByteIdentical) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto original = readBytes(base.path);
   StreamBuilder empty;
   empty.header();
-  const fs::path inst = empty.write(dir.path() / "empty.tachyon-inst");
+  const fs::path inst = empty.write(dir.path() / "empty.hotvane-inst");
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1));
   ASSERT_TRUE(merged.ok());
@@ -304,12 +304,12 @@ TEST(Merge, NothingToMergeInPlaceLeavesTheFileByteIdentical) {
 
 TEST(Merge, NothingToMergeWithOutStillProducesAValidCopyWithoutTheFlag) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   StreamBuilder empty;
   empty.header();
-  const fs::path inst = empty.write(dir.path() / "empty.tachyon-inst");
+  const fs::path inst = empty.write(dir.path() / "empty.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -322,7 +322,7 @@ TEST(Merge, NothingToMergeWithOutStillProducesAValidCopyWithoutTheFlag) {
 
 TEST(Merge, RecordsOutsideTheWindowAreKeptAndTheRangeIsExtended) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 2000);
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 2000);
   StreamBuilder b;
   b.header();
   const uint64_t k = b.string("early");
@@ -332,9 +332,9 @@ TEST(Merge, RecordsOutsideTheWindowAreKeptAndTheRangeIsExtended) {
   b.scopeEnd(1600, 1);
   b.scopeBegin(2500, 1, k);  // after
   b.scopeEnd(2600, 1);
-  const fs::path inst = b.write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -349,7 +349,7 @@ TEST(Merge, RecordsOutsideTheWindowAreKeptAndTheRangeIsExtended) {
 
 TEST(Merge, ClippingDropsRecordsOutsideTheWindowAndKeepsTheRange) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 2000);
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 2000);
   StreamBuilder b;
   b.header();
   const uint64_t k = b.string("s");
@@ -359,9 +359,9 @@ TEST(Merge, ClippingDropsRecordsOutsideTheWindowAndKeepsTheRange) {
   b.scopeEnd(1600, 1);
   b.scopeBegin(2500, 1, k);
   b.plot(3000, k, 1.0);
-  const fs::path inst = b.write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   opts.clipToTraceRange = true;
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
@@ -385,10 +385,10 @@ TEST(Merge, ClippingDropsRecordsOutsideTheWindowAndKeepsTheRange) {
 
 TEST(Merge, ClippingNeedsAKnownWindowOtherwiseTheRangeIsFilledFromTheRecords) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 0, 0);  // a header without a time range
-  const fs::path inst = sampleInstrumentation(1500).write(dir.path() / "a.tachyon-inst");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 0, 0);  // a header without a time range
+  const fs::path inst = sampleInstrumentation(1500).write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   opts.clipToTraceRange = true;
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
@@ -401,12 +401,12 @@ TEST(Merge, ClippingNeedsAKnownWindowOtherwiseTheRangeIsFilledFromTheRecords) {
 
 TEST(Merge, MergingTwiceUnitesTheRecordsInTimestampOrder) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path copy = dir.path() / "work.tachyon";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path copy = dir.path() / "work.hotvane";
   fs::copy_file(base.path, copy);
-  const fs::path first = sampleInstrumentation(1500).write(dir.path() / "first.tachyon-inst");
+  const fs::path first = sampleInstrumentation(1500).write(dir.path() / "first.hotvane-inst");
   const fs::path second =
-      sampleInstrumentation(1525).write(dir.path() / "second.tachyon-inst");  // overlaps in time
+      sampleInstrumentation(1525).write(dir.path() / "second.hotvane-inst");  // overlaps in time
   const MergeInput in1{first}, in2{second};
   ASSERT_TRUE(mergeInstrumentation(copy, std::span<const MergeInput>(&in1, 1)).ok());
   auto merged = mergeInstrumentation(copy, std::span<const MergeInput>(&in2, 1));
@@ -464,10 +464,10 @@ StreamBuilder namesAndOneScope() {
 
 TEST(Merge, ThreadNamesAreNotClippedTheLastNameBeforeTheWindowIsKeptAtItsStart) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 3000);
-  const fs::path inst = namesAndOneScope().write(dir.path() / "a.tachyon-inst");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 3000);
+  const fs::path inst = namesAndOneScope().write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   opts.clipToTraceRange = true;  // a flush / circular capture
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
@@ -487,10 +487,10 @@ TEST(Merge, ThreadNamesAreNotClippedTheLastNameBeforeTheWindowIsKeptAtItsStart) 
 
 TEST(Merge, ThreadNamesNeverWidenTheRangeAndAreClampedIntoIt) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 3000);
-  const fs::path inst = namesAndOneScope().write(dir.path() / "a.tachyon-inst");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 3000);
+  const fs::path inst = namesAndOneScope().write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";  // default: extend instead of clip
+  opts.outPath = dir.path() / "out.hotvane";  // default: extend instead of clip
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -507,10 +507,10 @@ TEST(Merge, ThreadNamesNeverWidenTheRangeAndAreClampedIntoIt) {
 
 TEST(Merge, MergingTheSameSidecarTwiceIsRefusedUnlessForced) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path copy = dir.path() / "work.tachyon";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path copy = dir.path() / "work.hotvane";
   fs::copy_file(base.path, copy);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.hotvane-inst");
   const MergeInput in{inst};
   ASSERT_TRUE(mergeInstrumentation(copy, std::span<const MergeInput>(&in, 1)).ok());
   const auto afterFirst = readBytes(copy);
@@ -534,11 +534,11 @@ TEST(Merge, MergingTheSameSidecarTwiceIsRefusedUnlessForced) {
 
 TEST(Merge, CaptureInfoListsEveryMergeAndKeepsEarlierOnes) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path copy = dir.path() / "work.tachyon";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path copy = dir.path() / "work.hotvane";
   fs::copy_file(base.path, copy);
-  const fs::path first = sampleInstrumentation(1500).write(dir.path() / "first.tachyon-inst");
-  const fs::path second = sampleInstrumentation(1700).write(dir.path() / "second.tachyon-inst");
+  const fs::path first = sampleInstrumentation(1500).write(dir.path() / "first.hotvane-inst");
+  const fs::path second = sampleInstrumentation(1700).write(dir.path() / "second.hotvane-inst");
   const MergeInput in1{first}, in2{second};
   ASSERT_TRUE(mergeInstrumentation(copy, std::span<const MergeInput>(&in1, 1)).ok());
   ASSERT_TRUE(mergeInstrumentation(copy, std::span<const MergeInput>(&in2, 1)).ok());
@@ -555,8 +555,8 @@ TEST(Merge, CaptureInfoListsEveryMergeAndKeepsEarlierOnes) {
 
 TEST(Merge, NumberedSiblingsAreMergedInNumericOrder) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path stem = dir.path() / "app-1234.tachyon-inst";
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path stem = dir.path() / "app-1234.hotvane-inst";
   // The SDK lost the agent twice: three sidecar phases, the later ones in numbered files.
   auto phase = [&](const fs::path& path, uint64_t t0, const char* name) {
     StreamBuilder b;
@@ -574,13 +574,13 @@ TEST(Merge, NumberedSiblingsAreMergedInNumericOrder) {
   for (const fs::path& p : expandSidecarSiblings(stem)) inputs.push_back({p});
   ASSERT_EQ(inputs.size(), 4u);
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   auto merged = mergeInstrumentation(base.path, inputs, opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
   ASSERT_EQ(merged->streams.size(), 4u);
   // The files were read in numeric order of their suffix (2 before 10), not lexicographic order.
-  const char* expectedFiles[4] = {"app-1234.tachyon-inst", "app-1234.1.tachyon-inst",
-                                  "app-1234.2.tachyon-inst", "app-1234.10.tachyon-inst"};
+  const char* expectedFiles[4] = {"app-1234.hotvane-inst", "app-1234.1.hotvane-inst",
+                                  "app-1234.2.hotvane-inst", "app-1234.10.hotvane-inst"};
   for (size_t i = 0; i < 4; ++i)
     EXPECT_EQ(fs::path(merged->streams[i].source).filename().string(), expectedFiles[i]);
   auto reader = TraceReader::open(opts.outPath);
@@ -596,15 +596,15 @@ TEST(Merge, NumberedSiblingsAreMergedInNumericOrder) {
 
 TEST(Merge, TruncatedSidecarMergesTheCompleteFramesAndWarns) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   StreamBuilder b = sampleInstrumentation();
   std::vector<uint8_t> bytes = b.bytes();
   bytes.resize(bytes.size() - 7);  // the process died in the middle of the last frame
-  const fs::path inst = dir.path() / "torn.tachyon-inst";
+  const fs::path inst = dir.path() / "torn.hotvane-inst";
   std::ofstream(inst, std::ios::binary)
       .write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -616,12 +616,12 @@ TEST(Merge, TruncatedSidecarMergesTheCompleteFramesAndWarns) {
 
 TEST(Merge, DroppedRecordsBecomeMarkersAndWarnings) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   StreamBuilder b = sampleInstrumentation();
   b.dropped(1590, 1234, 17);
-  const fs::path inst = b.write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -644,7 +644,7 @@ TEST(Merge, DroppedRecordsBecomeMarkersAndWarnings) {
 
 TEST(Merge, UnbalancedScopesAreWarnings) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   StreamBuilder b;
   b.header();
   const uint64_t k = b.string("s");
@@ -652,9 +652,9 @@ TEST(Merge, UnbalancedScopesAreWarnings) {
   b.scopeEnd(1510, 1);
   b.scopeEnd(1520, 1);       // one End too many
   b.scopeBegin(1530, 2, k);  // never closed
-  const fs::path inst = b.write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -667,18 +667,18 @@ TEST(Merge, UnbalancedScopesAreWarnings) {
 TEST(Merge, MissingCaptureInfoIsCreatedAndNonJsonIsPreserved) {
   TempDir dir;
   const BaseTrace noInfo =
-      writeBaseTrace(dir.path() / "noinfo.tachyon", 1000, 2'000'000, 1'000'000'000, false);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.tachyon-inst");
+      writeBaseTrace(dir.path() / "noinfo.hotvane", 1000, 2'000'000, 1'000'000'000, false);
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.hotvane-inst");
   const MergeInput in{inst};
   MergeOptions opts;
-  opts.outPath = dir.path() / "out1.tachyon";
+  opts.outPath = dir.path() / "out1.hotvane";
   ASSERT_TRUE(mergeInstrumentation(noInfo.path, std::span<const MergeInput>(&in, 1), opts).ok());
   auto reader = TraceReader::open(opts.outPath);
   const auto info = nlohmann::json::parse(reader->readCaptureInfo().value());
   EXPECT_TRUE(info.contains("instrumentation"));
 
   // A CaptureInfo that is not a JSON object stays readable.
-  const fs::path weird = dir.path() / "weird.tachyon";
+  const fs::path weird = dir.path() / "weird.hotvane";
   TraceWriter w = TraceWriter::open(weird,
                                     [] {
                                       FileHeader h;
@@ -690,7 +690,7 @@ TEST(Merge, MissingCaptureInfoIsCreatedAndNonJsonIsPreserved) {
                       .value();
   w.appendCaptureInfo("not json at all");
   ASSERT_TRUE(w.finish().ok());
-  opts.outPath = dir.path() / "out2.tachyon";
+  opts.outPath = dir.path() / "out2.hotvane";
   ASSERT_TRUE(mergeInstrumentation(weird, std::span<const MergeInput>(&in, 1), opts).ok());
   auto reader2 = TraceReader::open(opts.outPath);
   const auto info2 = nlohmann::json::parse(reader2->readCaptureInfo().value());
@@ -701,11 +701,11 @@ TEST(Merge, MissingCaptureInfoIsCreatedAndNonJsonIsPreserved) {
 TEST(Merge, CircularFlagAndOtherHeaderFieldsSurvive) {
   TempDir dir;
   const BaseTrace base =
-      writeBaseTrace(dir.path() / "base.tachyon", 1000, 2'000'000, 10'000'000, true, kFlagCircularCapture);
+      writeBaseTrace(dir.path() / "base.hotvane", 1000, 2'000'000, 10'000'000, true, kFlagCircularCapture);
   StreamBuilder b = sampleInstrumentation();
-  const fs::path inst = b.write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok());
@@ -721,18 +721,18 @@ TEST(Merge, CircularFlagAndOtherHeaderFieldsSurvive) {
 
 TEST(Merge, FailuresLeaveTheInputUntouchedAndNoTempFiles) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon");
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto original = readBytes(base.path);
   const size_t files = countFiles(dir.path());
 
   // Instrumentation file that does not exist.
-  MergeInput missing{dir.path() / "nope.tachyon-inst"};
+  MergeInput missing{dir.path() / "nope.hotvane-inst"};
   auto r1 = mergeInstrumentation(base.path, std::span<const MergeInput>(&missing, 1));
   ASSERT_FALSE(r1.ok());
   EXPECT_EQ(r1.error().code, ErrorCode::NotFound);
 
   // Not an instrumentation stream.
-  const fs::path junk = dir.path() / "junk.tachyon-inst";
+  const fs::path junk = dir.path() / "junk.hotvane-inst";
   std::ofstream(junk) << "junk junk junk junk junk junk";
   MergeInput junkIn{junk};
   auto r2 = mergeInstrumentation(base.path, std::span<const MergeInput>(&junkIn, 1));
@@ -740,9 +740,9 @@ TEST(Merge, FailuresLeaveTheInputUntouchedAndNoTempFiles) {
   EXPECT_EQ(r2.error().code, ErrorCode::CorruptData);
 
   // Trace that does not exist.
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.hotvane-inst");
   MergeInput ok1{inst};
-  auto r3 = mergeInstrumentation(dir.path() / "gone.tachyon", std::span<const MergeInput>(&ok1, 1));
+  auto r3 = mergeInstrumentation(dir.path() / "gone.hotvane", std::span<const MergeInput>(&ok1, 1));
   EXPECT_FALSE(r3.ok());
 
   EXPECT_EQ(readBytes(base.path), original);
@@ -753,7 +753,7 @@ TEST(Merge, FailuresLeaveTheInputUntouchedAndNoTempFiles) {
 // so.
 TEST(Merge, TraceWithDuplicateStringsIsRejectedWithoutDamage) {
   TempDir dir;
-  const fs::path path = dir.path() / "dup.tachyon";
+  const fs::path path = dir.path() / "dup.hotvane";
   {
     FileHeader h;
     h.clock_frequency_hz = 1'000'000'000;
@@ -778,7 +778,7 @@ TEST(Merge, TraceWithDuplicateStringsIsRejectedWithoutDamage) {
     out.write(payload.data(), static_cast<std::streamsize>(payload.size()));
   }
   const auto original = readBytes(path);
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.hotvane-inst");
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(path, std::span<const MergeInput>(&in, 1));
   ASSERT_FALSE(merged.ok());
@@ -789,7 +789,7 @@ TEST(Merge, TraceWithDuplicateStringsIsRejectedWithoutDamage) {
 
 TEST(Merge, PartialInputIsRecoveredIntoAFinishedFile) {
   TempDir dir;
-  const fs::path path = dir.path() / "partial.tachyon";
+  const fs::path path = dir.path() / "partial.hotvane";
   {
     FileHeader h;
     h.clock_frequency_hz = 1'000'000'000;
@@ -803,9 +803,9 @@ TEST(Merge, PartialInputIsRecoveredIntoAFinishedFile) {
     // No finish(): the writer crashed.
   }
   ASSERT_TRUE(TraceReader::open(path)->isPartial());
-  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.tachyon-inst");
+  const fs::path inst = sampleInstrumentation().write(dir.path() / "a.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -820,7 +820,7 @@ TEST(Merge, PartialInputIsRecoveredIntoAFinishedFile) {
 
 TEST(Merge, MoreThanOneChunkOfEachKindIsSplitAtTheFormatLimit) {
   TempDir dir;
-  const BaseTrace base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 3'000'000'000ull);
+  const BaseTrace base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 3'000'000'000ull);
   StreamBuilder b;
   b.header();
   const uint64_t k = b.string("tick");
@@ -829,9 +829,9 @@ TEST(Merge, MoreThanOneChunkOfEachKindIsSplitAtTheFormatLimit) {
     b.scopeBegin(2000 + i * 4, 1, k);
     b.scopeEnd(2002 + i * 4, 1);
   }
-  const fs::path inst = b.write(dir.path() / "big.tachyon-inst");
+  const fs::path inst = b.write(dir.path() / "big.hotvane-inst");
   MergeOptions opts;
-  opts.outPath = dir.path() / "out.tachyon";
+  opts.outPath = dir.path() / "out.hotvane";
   const MergeInput in{inst};
   auto merged = mergeInstrumentation(base.path, std::span<const MergeInput>(&in, 1), opts);
   ASSERT_TRUE(merged.ok()) << merged.error().toString();
@@ -872,4 +872,4 @@ TEST(CheckScopeBalance, CountsUnmatchedUnclosedAndOutOfOrder) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

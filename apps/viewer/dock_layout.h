@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // The nodes of the default layout a panel can be docked into.
 enum class DockSlot {
@@ -46,4 +46,4 @@ bool buildDefaultDockLayout(ImGuiID dockspaceId, ImVec2 size, const std::vector<
 // SetNextWindowDockID(id, ImGuiCond_FirstUseEver).
 ImGuiID dockTargetFor(const std::string& panelName);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

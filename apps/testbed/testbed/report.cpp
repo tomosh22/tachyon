@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 using nlohmann::json;
 
@@ -53,7 +53,7 @@ json toJson(const RunReport& report) {
                          {"details", scenario.details}});
   }
   return {{"schema", kReportSchema},
-          {"tool", "tachyon-testbed"},
+          {"tool", "hotvane-testbed"},
           {"platform", report.platform},
           {"pid", report.pid},
           {"mode", report.mode},
@@ -168,4 +168,4 @@ Result<void> validateReportJson(const json& j, std::vector<std::string>* warning
   return ok();
 }
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

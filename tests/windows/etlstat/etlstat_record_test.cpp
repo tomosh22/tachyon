@@ -9,10 +9,10 @@
 #include "etw_platform.h"
 #include "report.h"
 
-using namespace tachyon::etlstat;
+using namespace hotvane::etlstat;
 
 TEST(EtlstatWindows, RecordAndConsumeRoundTrip) {
-  const std::string path = std::string(TACHYON_BINARY_DIR) + "/etlstat_roundtrip.etl";
+  const std::string path = std::string(HOTVANE_BINARY_DIR) + "/etlstat_roundtrip.etl";
   std::error_code ec;
   std::filesystem::remove(path, ec);
 
@@ -22,7 +22,7 @@ TEST(EtlstatWindows, RecordAndConsumeRoundTrip) {
   opts.seconds = 2;
   opts.hz = 8000;
   auto rec = recordEtl(opts);
-  if (!rec.ok() && rec.error().code == tachyon::ErrorCode::NoPrivilege) {
+  if (!rec.ok() && rec.error().code == hotvane::ErrorCode::NoPrivilege) {
     GTEST_SKIP() << "not elevated: " << rec.error().message;
   }
   ASSERT_TRUE(rec.ok()) << rec.error().toString();

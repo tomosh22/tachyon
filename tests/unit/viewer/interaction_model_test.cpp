@@ -9,8 +9,8 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace tachyon;
-using namespace tachyon::viewer::interaction;
+using namespace hotvane;
+using namespace hotvane::viewer::interaction;
 using model::ThreadState;
 using model::ThreadStateInterval;
 
@@ -334,7 +334,7 @@ TEST(InteractionLongestWaits, CancelledScanReturnsNothing) {
 namespace {
 
 model::TraceModel loadFixture(const char* name) {
-  auto loaded = model::TraceModel::load(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name);
+  auto loaded = model::TraceModel::load(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name);
   EXPECT_TRUE(loaded.ok()) << (loaded.ok() ? "" : loaded.error().toString());
   model::TraceModel m = std::move(loaded).value();
   EXPECT_TRUE(analysis::buildThreadStates(m).ok());
@@ -376,7 +376,7 @@ void checkAgainstBruteForce(const model::TraceModel& m) {
 }  // namespace
 
 TEST(InteractionLongestWaits, MatchesBruteForceOnTiny) {
-  const model::TraceModel m = loadFixture("tiny.tachyon");
+  const model::TraceModel m = loadFixture("tiny.hotvane");
   checkAgainstBruteForce(m);
   // Known answer: the longest wait of `tiny` is the 20 ms wait of "Main" (tid 101) without a ReadyRec... or a
   // pattern wait; the ranking is checked against the brute force above, here we pin the scenario's explicit
@@ -390,14 +390,14 @@ TEST(InteractionLongestWaits, MatchesBruteForceOnTiny) {
 }
 
 TEST(InteractionLongestWaits, MatchesBruteForceOnMedium) {
-  const model::TraceModel m = loadFixture("medium.tachyon");
+  const model::TraceModel m = loadFixture("medium.hotvane");
   checkAgainstBruteForce(m);
 }
 
 TEST(InteractionEpisode, TinyScenarioKnownAnswers) {
   // tiny.json: Main (tid 101) is Unknown until its first switch-out at +40 ms; that wait is 8 ms with a
   // ReadyRec 7.5 ms in from Worker (tid 102) and a 0.5 ms ready latency (10 MHz clock).
-  const model::TraceModel m = loadFixture("tiny.tachyon");
+  const model::TraceModel m = loadFixture("tiny.hotvane");
   ASSERT_EQ(m.header.clock_frequency_hz, 10'000'000u);
   const auto it = m.tidToThread.find(101);
   ASSERT_NE(it, m.tidToThread.end());

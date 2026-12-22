@@ -5,7 +5,7 @@
 
 #include <cstring>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace {
 constexpr size_t kMaxStringBytes = 8u << 20;  // per process
@@ -144,4 +144,4 @@ void LiveForwarder::onFrame(const uint8_t* frame, size_t bytes) {
   }
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

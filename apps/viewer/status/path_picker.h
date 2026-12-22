@@ -10,7 +10,7 @@
 #include <optional>
 #include <string>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class PathPicker {
  public:
@@ -35,4 +35,4 @@ class PathPicker {
   int m_selected = -1;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

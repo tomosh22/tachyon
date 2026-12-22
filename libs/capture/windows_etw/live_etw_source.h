@@ -29,7 +29,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Thread-safe. CPU time (kernel + user) the calling thread has used so far, in seconds; 0 when unknown.
 double currentThreadCpuSeconds();
@@ -128,4 +128,4 @@ class LiveEtwSource {
   std::thread m_thread;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

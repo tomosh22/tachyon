@@ -5,7 +5,7 @@
 // per zoom the best of 5 repetitions is taken and the worst zoom is asserted at 2x the 4 ms budget. Wall time
 // is printed too.
 //   medium (CI): build, and the 16-row frame with and without the flame chart on every row.
-//   large (local, GTEST_SKIP when tachyon_fixtures_large was not built): build < 15 s and, for 64 rows, the
+//   large (local, GTEST_SKIP when hotvane_fixtures_large was not built): build < 15 s and, for 64 rows, the
 //                band+strip frame and the frame with the flame chart on 4 rows, both over all zooms of
 //                makeZooms (the whole trace down to 1 ms plus the zooms just below and above every level
 //                width).
@@ -26,7 +26,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -36,8 +36,8 @@ constexpr double kLargeBuildBudgetS = 15.0;
 constexpr uint32_t kPixels = 1920;
 constexpr uint32_t kMaxFlameDepth = 33;  // depths 1..32
 
-// Local knobs (not used by CI): TACHYON_PERF_QUICK skips the informational extras of the large test,
-// TACHYON_LOD_STEP overrides LodOptions::levelStep in the micro test.
+// Local knobs (not used by CI): HOTVANE_PERF_QUICK skips the informational extras of the large test,
+// HOTVANE_LOD_STEP overrides LodOptions::levelStep in the micro test.
 std::string envValue(const char* name) {
 #ifdef _WIN32
   char* buffer = nullptr;
@@ -52,7 +52,7 @@ std::string envValue(const char* name) {
 #endif
 }
 bool quickMode() {
-  return !envValue("TACHYON_PERF_QUICK").empty();
+  return !envValue("HOTVANE_PERF_QUICK").empty();
 }
 
 double seconds(Clock::time_point a, Clock::time_point b) {
@@ -243,7 +243,7 @@ void report(const char* name, const model::TraceModel& m, const TimelineLod& lod
 
 TEST(LodPerf, MediumBuildAndFrame) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel& m = *loaded;
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -287,12 +287,12 @@ TEST(LodPerf, MediumBuildAndFrame) {
 // best of 15.
 TEST(LodPerf, FusedVersusSeparateMicro) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok());
   model::TraceModel& m = *loaded;
   ASSERT_TRUE(buildThreadStates(m).ok());
   LodOptions microOptions;
-  if (const std::string step = envValue("TACHYON_LOD_STEP"); !step.empty())
+  if (const std::string step = envValue("HOTVANE_LOD_STEP"); !step.empty())
     microOptions.levelStep = static_cast<uint32_t>(std::atoi(step.c_str()));
   auto lod = buildLod(m, microOptions);
   ASSERT_TRUE(lod.ok());
@@ -322,9 +322,9 @@ TEST(LodPerf, FusedVersusSeparateMicro) {
 }
 
 TEST(LodPerf, LargeBuildAndFrame) {
-  const auto path = std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "large.tachyon";
+  const auto path = std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "large.hotvane";
   if (!std::filesystem::exists(path))
-    GTEST_SKIP() << "large fixture not built (target tachyon_fixtures_large)";
+    GTEST_SKIP() << "large fixture not built (target hotvane_fixtures_large)";
   auto loaded = model::TraceModel::load(path);
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel& m = *loaded;
@@ -386,4 +386,4 @@ TEST(LodPerf, LargeBuildAndFrame) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

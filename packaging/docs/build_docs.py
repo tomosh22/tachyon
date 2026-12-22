@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the HTML documentation that ships with Tachyon from the Markdown files of the repository.
+"""Builds the HTML documentation that ships with Hotvane from the Markdown files of the repository.
 
 Usage: build_docs.py --source REPO --out DIR --version X.Y.Z
 
@@ -116,8 +116,8 @@ def main():
             f.write(
                 f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-                f"<title>{html.escape(title)} - Tachyon</title>\n<style>{STYLE}</style>\n</head>\n<body>\n"
-                f'<div class="page">\n<nav>\n<strong>Tachyon</strong>\n{nav}\n<small>Version {html.escape(args.version)}</small>\n'
+                f"<title>{html.escape(title)} - Hotvane</title>\n<style>{STYLE}</style>\n</head>\n<body>\n"
+                f'<div class="page">\n<nav>\n<strong>Hotvane</strong>\n{nav}\n<small>Version {html.escape(args.version)}</small>\n'
                 f"</nav>\n<main>\n{body}\n</main>\n</div>\n</body>\n</html>\n"
             )
 

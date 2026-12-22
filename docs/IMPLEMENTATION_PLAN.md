@@ -1,7 +1,7 @@
-# Tachyon: Implementation Plan for a Superluminal-class CPU Profiler
+# Hotvane: Implementation Plan for a Superluminal-class CPU Profiler
 
 Handoff document for an orchestrating agent (Opus) that delegates work packages to implementation subagents (Sonnet).
-Version 1.0, 2026-10-24. Codename `tachyon` is a placeholder; rename consistently if the user prefers another name.
+Version 1.0, 2026-10-24. Codename `hotvane` is a placeholder; rename consistently if the user prefers another name.
 
 ---
 
@@ -22,14 +22,14 @@ Version 1.0, 2026-10-24. Codename `tachyon` is a placeholder; rename consistentl
 ### 0.3 Rules that are not negotiable
 - Decisions in Part 1.4 are made. Subagents do not re-open them. If a subagent finds a decision unworkable, it stops and reports; you decide.
 - Shared headers listed in Part 3 are owned by the orchestrator. A WP may propose a diff to them in its report; it may not merge one.
-- Every WP ships tests runnable on Linux unless marked `Windows-only test`. Windows-only code must still compile-check behind `#if TACHYON_PLATFORM_WINDOWS` and be covered by fixture-based tests where possible.
+- Every WP ships tests runnable on Linux unless marked `Windows-only test`. Windows-only code must still compile-check behind `#if HOTVANE_PLATFORM_WINDOWS` and be covered by fixture-based tests where possible.
 - No new third-party dependency outside Part 2.3 without orchestrator approval.
-- Public API surface (`sdk/include/tachyon/tachyon.h`) is frozen after WP-50 is merged; later changes bump `TACHYON_API_VERSION`.
+- Public API surface (`sdk/include/hotvane/hotvane.h`) is frozen after WP-50 is merged; later changes bump `HOTVANE_API_VERSION`.
 - Never commit secrets, symbol server URLs with credentials, or engine source. The engine is not in this repo.
 
 ### 0.4 Subagent brief template
 ```
-You are implementing work package <WP-ID> <title> of the Tachyon profiler.
+You are implementing work package <WP-ID> <title> of the Hotvane profiler.
 Repository: <path>. Branch: wp/<id>-<slug>. Build: cmake --preset <preset> && cmake --build --preset <preset> && ctest --preset <preset>.
 
 == Context ==
@@ -100,12 +100,12 @@ Memory profiling, GPU profiling beyond timestamp correlation, .NET or scripting-
 | Windows capture | ETW kernel logger through `advapi32` directly (StartTrace/ControlTrace/TraceSetInformation/OpenTrace/ProcessTrace). File mode (ETL) first; real-time mode is a v1.1 option. | Same mechanism as Superluminal and WPA. |
 | Linux capture | `perf_event_open` with frame-pointer callchains plus `sched` tracepoints. No eBPF and no in-kernel `.eh_frame` unwinding. | Engine builds with frame pointers; avoids kernel-side complexity and a patent-encumbered technique. |
 | Sampling clock | Windows: QPC (`ClientContext = 1`); instrumentation timestamps also QPC. Linux: `CLOCK_MONOTONIC_RAW` via perf `use_clockid`. TSC fast path is a later optimization with calibration records. | One clock domain per platform, no drift. |
-| Trace storage | Own chunked, zstd-compressed, versioned `.tachyon` file (Part 3.1). Callstacks interned into a DAG at conversion time. Raw ETL kept optionally alongside. | Load speed and memory; import path for external ETLs. |
+| Trace storage | Own chunked, zstd-compressed, versioned `.hotvane` file (Part 3.1). Callstacks interned into a DAG at conversion time. Raw ETL kept optionally alongside. | Load speed and memory; import path for external ETLs. |
 | Symbols | Windows: DIA SDK (`msdia140.dll`, registration-free) for functions, inlines, lines; own HTTP symbol-server client with two-tier local cache. Linux: elfutils `libdw`. Behind one `ISymbolProvider` interface. | DIA is the most complete PDB reader; the interface allows swapping in `raw_pdb` later. |
 | Disassembly | Zydis for x86-64. | MIT, small, accurate. |
-| Instrumentation transport | Per-thread SPSC ring buffers in process memory, drained by a client background thread to a named pipe (Windows) / Unix socket (Linux) connected to the agent; falls back to a sidecar `.tachyon-inst` file when no agent. | Low overhead; works without the agent. |
+| Instrumentation transport | Per-thread SPSC ring buffers in process memory, drained by a client background thread to a named pipe (Windows) / Unix socket (Linux) connected to the agent; falls back to a sidecar `.hotvane-inst` file when no agent. | Low overhead; works without the agent. |
 | Scope placement in stacks | Begin records capture the caller return address from a `noinline` function; End is tail-call-suppressed. Analysis splices scopes above the matching frame. | Mirrors the Performance API's design. |
-| Testing | GoogleTest; fixture `.tachyon` traces from `tracegen`; profiler testbed app with known answers; perf budget tests. Linux CI for the core; Windows CI for ETW and DIA. | Most code testable without Windows or privileges. |
+| Testing | GoogleTest; fixture `.hotvane` traces from `tracegen`; profiler testbed app with known answers; perf budget tests. Linux CI for the core; Windows CI for ETW and DIA. | Most code testable without Windows or privileges. |
 | Licensing of deps | Permissive only (MIT/BSD/Apache/zlib), except libdw (LGPL, dynamically linked) and DIA (Microsoft redistributable). | Internal tool; keep options open. |
 
 ---
@@ -114,20 +114,20 @@ Memory profiling, GPU profiling beyond timestamp correlation, .NET or scripting-
 
 ### 2.1 Layout
 ```
-tachyon/
+hotvane/
   CMakeLists.txt            CMakePresets.json  .clang-format  .clang-tidy  .gitattributes (LFS for fixtures)
   cmake/                    toolchain + warnings + dependency helpers
   third_party/              vendored or FetchContent (see 2.3)
   sdk/
-    include/tachyon/tachyon.h           public C API + C++ RAII wrapper + macros (WP-50)
-    include/tachyon/tachyon_loader.h    dynamic loader (WP-50)
+    include/hotvane/hotvane.h           public C API + C++ RAII wrapper + macros (WP-50)
+    include/hotvane/hotvane_loader.h    dynamic loader (WP-50)
     src/                                 client runtime (WP-51)
   libs/
     core/        platform.h, time.h, logging, arena, hash maps, span utilities, error type
-    trace/       .tachyon format reader/writer, string table, callstack interner (WP-03)
+    trace/       .hotvane format reader/writer, string table, callstack interner (WP-03)
     control/     agent control protocol (JSON lines over pipe/socket) (WP-10)
     capture/     ICaptureBackend + windows_etw/ + linux_perf/ (WP-11, WP-70)
-    etlconvert/  ETL -> .tachyon conversion (WP-12)
+    etlconvert/  ETL -> .hotvane conversion (WP-12)
     symbols/     ISymbolProvider, range tables, symbol server client, dia/, dwarf/ (WP-20..23)
     model/       in-memory trace model and loader (WP-30)
     analysis/    thread states, attribution, aggregation, filters, statistics, LOD (WP-31..36, WP-53)
@@ -135,7 +135,7 @@ tachyon/
     export/      speedscope / chrome-trace exporters (WP-63)
   apps/
     agent/       elevated capture agent (WP-10..13, WP-52, WP-60, WP-61)
-    cli/         tachyon-cli capture/attach/stop/flush/report (WP-13, WP-62)
+    cli/         hotvane-cli capture/attach/stop/flush/report (WP-13, WP-62)
     viewer/      ImGui application (WP-40..48, WP-54)
     testbed/     known-answer workload app (WP-02)
   tools/
@@ -150,9 +150,9 @@ tachyon/
 ```
 
 ### 2.2 CMake targets and presets
-- Static libraries: `tachyon_core`, `tachyon_trace`, `tachyon_control`, `tachyon_capture`, `tachyon_etlconvert` (Windows), `tachyon_symbols`, `tachyon_model`, `tachyon_analysis`, `tachyon_disasm`, `tachyon_export`, `tachyon_sdk` (static) and `tachyon_sdk_shared` (DLL/.so exporting `Tachyon_GetAPI`).
-- Executables: `tachyon-agent`, `tachyon-cli`, `tachyon-viewer`, `tachyon-testbed`, `etlstat`, `tracegen`, `tachyon-report`.
-- Presets: `linux-debug`, `linux-release`, `windows-debug`, `windows-release`. Options: `TACHYON_BUILD_VIEWER`, `TACHYON_BUILD_TESTS`, `TACHYON_ENABLE_DIA`, `TACHYON_ENABLE_LIBDW`.
+- Static libraries: `hotvane_core`, `hotvane_trace`, `hotvane_control`, `hotvane_capture`, `hotvane_etlconvert` (Windows), `hotvane_symbols`, `hotvane_model`, `hotvane_analysis`, `hotvane_disasm`, `hotvane_export`, `hotvane_sdk` (static) and `hotvane_sdk_shared` (DLL/.so exporting `Hotvane_GetAPI`).
+- Executables: `hotvane-agent`, `hotvane-cli`, `hotvane-viewer`, `hotvane-testbed`, `etlstat`, `tracegen`, `hotvane-report`.
+- Presets: `linux-debug`, `linux-release`, `windows-debug`, `windows-release`. Options: `HOTVANE_BUILD_VIEWER`, `HOTVANE_BUILD_TESTS`, `HOTVANE_ENABLE_DIA`, `HOTVANE_ENABLE_LIBDW`.
 - Warnings: `/W4 /WX` (MSVC), `-Wall -Wextra -Werror` (Clang). Sanitizers preset `linux-asan`.
 
 ### 2.3 Third-party dependencies (approved list)
@@ -173,14 +173,14 @@ tachyon/
 No Boost, no Qt, no Abseil.
 
 ### 2.4 Conventions (paste into every brief)
-- C++20, no exceptions across library boundaries (use `tachyon::Result<T>` from `libs/core/result.h`); exceptions allowed internally only in third_party.
-- Namespaces: `tachyon::<lib>`. Files `snake_case.cpp/.h`. Types `PascalCase`, functions `camelCase`, constants `kPascalCase`, members `m_camelCase`.
+- C++20, no exceptions across library boundaries (use `hotvane::Result<T>` from `libs/core/result.h`); exceptions allowed internally only in third_party.
+- Namespaces: `hotvane::<lib>`. Files `snake_case.cpp/.h`. Types `PascalCase`, functions `camelCase`, constants `kPascalCase`, members `m_camelCase`.
 - Fixed-width integer types everywhere in formats and protocols. All on-disk structs are `#pragma pack(push,1)` with `static_assert(sizeof)`. Little-endian only.
 - Timestamps are `uint64_t` ticks in the trace clock; durations in ticks; convert to ns only at UI edges using `TraceHeader.clock_frequency_hz`.
 - Ids: `ThreadIdx`, `ModuleIdx`, `FrameIdx`, `CallstackIdx`, `StringIdx` are strong-typedef'd `uint32_t` (`libs/core/strong_id.h`). `kInvalidIdx = 0xFFFFFFFF`.
 - No global mutable state except logging. No singletons in libraries.
 - Every public function has a one-line comment stating thread safety.
-- Tests: one `tests/unit/<lib>/<topic>_test.cpp` per topic; fixtures referenced via `tests/fixtures/` relative path from `TACHYON_FIXTURE_DIR` compile definition.
+- Tests: one `tests/unit/<lib>/<topic>_test.cpp` per topic; fixtures referenced via `tests/fixtures/` relative path from `HOTVANE_FIXTURE_DIR` compile definition.
 - Commit messages: `WP-xx: <imperative summary>`.
 - Performance-critical code (interning, loading, queries, timeline LOD) must include a `tests/perf/` benchmark with a budget assertion that fails CI on 2× regression.
 
@@ -192,13 +192,13 @@ Each subsection becomes a file under `docs/specs/` and, where applicable, a head
 
 > [Orchestrator note 2026-11-15] Part 3 below is the original design and is no longer kept in sync. The authoritative specifications are the files under `docs/specs/` (and the headers they name), which record every later change with a dated changelog. Where Part 3 and `docs/specs/` differ, `docs/specs/` wins.
 
-### 3.1 `.tachyon` trace file format (v1)
+### 3.1 `.hotvane` trace file format (v1)
 
 File = `FileHeader` + sequence of `Chunk` + `Footer`. All little-endian, packed.
 
 ```c
 struct FileHeader {            // 64 bytes
-  char     magic[8];           // "TACHYON\0"
+  char     magic[8];           // "HOTVANE\0"
   uint32_t format_version;     // 1
   uint32_t flags;              // bit0: has_instrumentation, bit1: circular_capture, bit2: partial (writer crashed)
   uint64_t clock_frequency_hz; // QPC frequency on Windows, 1e9 on Linux
@@ -278,40 +278,40 @@ struct TraceModel {
   uint64_t sampleIntervalTicks;                               // from CaptureInfo sampling_hz
 };
 ```
-Memory budget: resident size ≤ 3× the compressed `.tachyon` size for a 10-minute 8 kHz capture. Callstack node = 8 bytes. Sample = 16 bytes in memory (per-thread `SampleColumns`; tid implicit) and 20 bytes on disk (3.1 SoA columns). [Corrected 2026-10-25 by orchestrator; was "18 bytes", which matched neither layout.]
+Memory budget: resident size ≤ 3× the compressed `.hotvane` size for a 10-minute 8 kHz capture. Callstack node = 8 bytes. Sample = 16 bytes in memory (per-thread `SampleColumns`; tid implicit) and 20 bytes on disk (3.1 SoA columns). [Corrected 2026-10-25 by orchestrator; was "18 bytes", which matched neither layout.]
 
-### 3.3 Public SDK API (`sdk/include/tachyon/tachyon.h`), version 1
+### 3.3 Public SDK API (`sdk/include/hotvane/hotvane.h`), version 1
 C ABI. Names mirror the Performance API so engine integration guides translate directly.
 ```c
-#define TACHYON_API_VERSION 0x00010000
-#ifndef TACHYON_ENABLED  /* default 1 on Windows/Linux, 0 elsewhere */ #endif
-#define TACHYON_MAKE_COLOR(r,g,b) ((uint32_t)(r)<<24 | (uint32_t)(g)<<16 | (uint32_t)(b)<<8 | 0xFF)
-#define TACHYON_DEFAULT_COLOR 0xFFFFFFFFu
-void Tachyon_SetCurrentThreadName(const char* utf8);
-void Tachyon_SetCurrentThreadName_N(const char* utf8, uint16_t len);
-void Tachyon_BeginEvent(const char* id, const char* data, uint32_t color);           /* id must be a static string; data may be dynamic or NULL */
-void Tachyon_BeginEvent_N(const char* id, uint16_t idLen, const char* data, uint16_t dataLen, uint32_t color);
-TachyonSuppressTailCall Tachyon_EndEvent(void);                                      /* returns 24-byte struct to defeat tail calls */
-void Tachyon_RegisterFiber(uint64_t fiberId);
-void Tachyon_UnregisterFiber(uint64_t fiberId);
-void Tachyon_BeginFiberSwitch(uint64_t currentFiber, uint64_t nextFiber);
-void Tachyon_EndFiberSwitch(uint64_t fiberId);
-/* Tachyon-specific additions */
-void Tachyon_FrameMark(const char* name, uint64_t frameNumber);
-void Tachyon_Marker(const char* name, const char* data, uint32_t color);
-void Tachyon_Plot(const char* name, double value);
-void Tachyon_LockAcquireBegin(const void* lockAddr, const char* lockName);           /* implemented as BeginEvent with data = hex addr, kind flag */
-void Tachyon_LockAcquireEnd(const void* lockAddr);
-int  Tachyon_IsConnected(void);                                                      /* 1 when an agent is draining */
-int  Tachyon_RequestFlush(const char* reason);                                       /* flight recorder trigger; see control protocol */
-typedef struct { /* function pointers in the order above */ } TachyonFunctions;
-typedef int (*Tachyon_GetAPI_Func)(int version, TachyonFunctions* out);              /* exported as "Tachyon_GetAPI" from tachyon_sdk_shared */
+#define HOTVANE_API_VERSION 0x00010000
+#ifndef HOTVANE_ENABLED  /* default 1 on Windows/Linux, 0 elsewhere */ #endif
+#define HOTVANE_MAKE_COLOR(r,g,b) ((uint32_t)(r)<<24 | (uint32_t)(g)<<16 | (uint32_t)(b)<<8 | 0xFF)
+#define HOTVANE_DEFAULT_COLOR 0xFFFFFFFFu
+void Hotvane_SetCurrentThreadName(const char* utf8);
+void Hotvane_SetCurrentThreadName_N(const char* utf8, uint16_t len);
+void Hotvane_BeginEvent(const char* id, const char* data, uint32_t color);           /* id must be a static string; data may be dynamic or NULL */
+void Hotvane_BeginEvent_N(const char* id, uint16_t idLen, const char* data, uint16_t dataLen, uint32_t color);
+HotvaneSuppressTailCall Hotvane_EndEvent(void);                                      /* returns 24-byte struct to defeat tail calls */
+void Hotvane_RegisterFiber(uint64_t fiberId);
+void Hotvane_UnregisterFiber(uint64_t fiberId);
+void Hotvane_BeginFiberSwitch(uint64_t currentFiber, uint64_t nextFiber);
+void Hotvane_EndFiberSwitch(uint64_t fiberId);
+/* Hotvane-specific additions */
+void Hotvane_FrameMark(const char* name, uint64_t frameNumber);
+void Hotvane_Marker(const char* name, const char* data, uint32_t color);
+void Hotvane_Plot(const char* name, double value);
+void Hotvane_LockAcquireBegin(const void* lockAddr, const char* lockName);           /* implemented as BeginEvent with data = hex addr, kind flag */
+void Hotvane_LockAcquireEnd(const void* lockAddr);
+int  Hotvane_IsConnected(void);                                                      /* 1 when an agent is draining */
+int  Hotvane_RequestFlush(const char* reason);                                       /* flight recorder trigger; see control protocol */
+typedef struct { /* function pointers in the order above */ } HotvaneFunctions;
+typedef int (*Hotvane_GetAPI_Func)(int version, HotvaneFunctions* out);              /* exported as "Hotvane_GetAPI" from hotvane_sdk_shared */
 ```
-C++ wrapper: `tachyon::Scope` RAII type and macros `TACHYON_SCOPE(id)`, `TACHYON_SCOPE_DATA(id,data)`, `TACHYON_SCOPE_COLOR(id,color)`, `TACHYON_FUNCTION()`, `TACHYON_FRAME(name,num)`, `TACHYON_LOCK_SCOPE(lock,name)`. All compile to nothing when `TACHYON_ENABLED == 0`.
+C++ wrapper: `hotvane::Scope` RAII type and macros `HOTVANE_SCOPE(id)`, `HOTVANE_SCOPE_DATA(id,data)`, `HOTVANE_SCOPE_COLOR(id,color)`, `HOTVANE_FUNCTION()`, `HOTVANE_FRAME(name,num)`, `HOTVANE_LOCK_SCOPE(lock,name)`. All compile to nothing when `HOTVANE_ENABLED == 0`.
 Contracts: Begin/End pairs in the same function; `id` pointer identity is used as the interning key (static string requirement); strings UTF-8; maximum `data` length 4096 bytes (truncated); thread-safe; re-entrant from any thread including fibers; no allocation on the hot path after first call per thread.
 
 ### 3.4 Agent control protocol (`libs/control/protocol.h`)
-Transport: Windows named pipe `\\.\pipe\tachyon-agent`, Linux Unix socket `/run/user/<uid>/tachyon-agent.sock` (fallback `/tmp`). Framing: one JSON object per line, UTF-8, `\n` terminated. Every request has `"id"` echoed in the response.
+Transport: Windows named pipe `\\.\pipe\hotvane-agent`, Linux Unix socket `/run/user/<uid>/hotvane-agent.sock` (fallback `/tmp`). Framing: one JSON object per line, UTF-8, `\n` terminated. Every request has `"id"` echoed in the response.
 Requests (client → agent):
 ```json
 {"id":1,"cmd":"status"}
@@ -324,7 +324,7 @@ Requests (client → agent):
 {"id":6,"cmd":"inst_hello","pid":1234,"api_version":65536}   // from SDK client; agent replies with shm/pipe details
 ```
 Responses/events (agent → client): `{"id":N,"ok":true,...}` or `{"id":N,"ok":false,"error":"...","code":"ENOPRIV|EBUSY|ENOTFOUND|EINTERNAL"}`; unsolicited events `{"event":"state","state":"idle|starting|capturing|converting|done","progress":0.0-1.0}`, `{"event":"capture_done","path":"...","events_lost":0,"duration_s":31.2}`, `{"event":"error","message":"..."}`.
-Instrumentation data path: after `inst_hello`, the agent opens a second pipe `\\.\pipe\tachyon-inst-<pid>`; the SDK streams binary `ScopeEventRec`/`FiberEventRec`/... frames prefixed with `{uint32 type; uint32 byte_len}`; strings are sent once per process as `{type=StringDef, uint64 ptr_key, uint32 len, bytes}` and referenced by `ptr_key` until the agent remaps to `StringIdx` at conversion.
+Instrumentation data path: after `inst_hello`, the agent opens a second pipe `\\.\pipe\hotvane-inst-<pid>`; the SDK streams binary `ScopeEventRec`/`FiberEventRec`/... frames prefixed with `{uint32 type; uint32 byte_len}`; strings are sent once per process as `{type=StringDef, uint64 ptr_key, uint32 len, bytes}` and referenced by `ptr_key` until the agent remaps to `StringIdx` at conversion.
 
 ### 3.5 Capture backend interface (`libs/capture/capture_backend.h`)
 ```cpp
@@ -332,7 +332,7 @@ struct CaptureOptions { CaptureMode mode; std::string exe, cwd; std::vector<std:
 class ICaptureBackend { public:
   virtual Result<void> checkPrivileges() = 0;            // SeSystemProfilePrivilege / CAP_PERFMON
   virtual Result<void> start(const CaptureOptions&) = 0; // returns once the kernel session is live and the target is running
-  virtual Result<CaptureResult> stop() = 0;              // stops session, converts, returns {.tachyon path, events_lost, raw path}
+  virtual Result<CaptureResult> stop() = 0;              // stops session, converts, returns {.hotvane path, events_lost, raw path}
   virtual Result<CaptureResult> flush(std::string name, uint32_t seconds) = 0; // circular mode only
   virtual CaptureState state() const = 0;
   virtual void setProgressCallback(std::function<void(CaptureState,float)>) = 0; };
@@ -404,14 +404,14 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 - Depends on: WP-00. Size: M.
 - Goal: prove the capture recipe and learn the real event layouts before the agent exists.
 - Deliverables: `tools/etlstat`: (1) `etlstat record --out x.etl --seconds N --hz 8000 [--exe path]`: starts a kernel session (`EVENT_TRACE_SYSTEM_LOGGER_MODE`, `ClientContext=1` QPC, flags `PROCESS|THREAD|IMAGE_LOAD|PROFILE|CSWITCH|DISPATCHER`), sets `TraceSampledProfileIntervalInfo` to 1221 (document whether the call needs the session handle or 0) [Answered on CI 2026-10-25: handle 0; see docs/etw-notes.md], enables stack walking via `TraceStackTracingInfo` for PerfInfo/SampledProfile (type 46), Thread/CSwitch (36), Thread/ReadyThread (50); buffer settings `BufferSize=1024 KB, MinimumBuffers=max(64, 4×cores), MaximumBuffers=…`; stops and reports `EventsLost`, `BuffersLost`. (2) `etlstat stats x.etl`: `OpenTrace`/`ProcessTrace` with `PROCESS_TRACE_MODE_EVENT_RECORD|RAW_TIMESTAMP`, counts per (provider GUID, opcode, version), counts StackWalk events (GUID `def2fe46-7bd6-4b80-bd94-f57fe20d0ce3`, type 32) matched to their parent event by `(EventTimeStamp, StackThread)`, reports unmatched stacks, max stack depth, and whether Thread/SetName (type 72) events appear. (3) `docs/etw-notes.md` recording the exact payload layouts observed for each event/version, the privilege needed (`SeSystemProfilePrivilege`), and the measured lost-event rate on the dev machine at 8 kHz.
-- Acceptance: a 30 s recording of `tachyon-testbed` at 8 kHz on a ≥8-core machine shows ≥ 7,500 samples/s per busy core, > 95% of SampledProfile events have matched stacks, and the notes document is complete. Report the numbers.
+- Acceptance: a 30 s recording of `hotvane-testbed` at 8 kHz on a ≥8-core machine shows ≥ 7,500 samples/s per busy core, > 95% of SampledProfile events have matched stacks, and the notes document is complete. Report the numbers.
 - Pitfalls: requires admin; only one NT Kernel Logger but up to 8 system loggers on Win8+; `DisablePagingExecutive=1` may be needed for complete kernel stacks; 64-bit user stacks truncate when stack pages are paged out.
 
-#### WP-02 Profiler testbed `tachyon-testbed` (Linux + Windows)
+#### WP-02 Profiler testbed `hotvane-testbed` (Linux + Windows)
 - Depends on: WP-00. Size: M.
 - Goal: a workload with known answers used to validate attribution end to end.
 - Deliverables: `apps/testbed` with scenarios selectable by flag and a `--duration`: `spin` (function `hot_a` 40%, `hot_b` 20%, `hot_c` 10% of one thread's time, enforced by calibrated loop counts and checked via `rdtsc`), `sleep` (thread sleeping 30%), `lock` (two threads contending one mutex, holder identifiable), `io` (file read loop), `recursion` (depth 50), `inline` (functions marked force-inline inside a hot loop), `fibers` (Windows fibers / ucontext on Linux, 4 fibers round-robin on one thread), `jobs` (8 worker threads with a condition variable), `frames` (simulated 60 Hz frame loop with occasional 50 ms hitch every 2 s). Threads named via `SetThreadDescription` / `pthread_setname_np`. Every scenario prints its expected split as JSON to stdout at exit for the test harness.
-- Later (after WP-50) the testbed gains `--instrument` to emit Tachyon scopes and frame marks around each scenario.
+- Later (after WP-50) the testbed gains `--instrument` to emit Hotvane scopes and frame marks around each scenario.
 - Acceptance: builds on both platforms; `--scenario all --duration 5` runs to completion; expected-split JSON validated by a unit test on the calibration logic.
 
 #### WP-03 Trace format library `libs/trace` (Linux)
@@ -423,24 +423,24 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 #### WP-04 Synthetic trace generator `tracegen` (Linux)
 - Depends on: WP-03. Size: M.
 - Goal: deterministic fixtures with known answers for analysis and UI tests, no Windows needed.
-- Deliverables: `tools/tracegen` driven by a JSON scenario: threads, modules with fake function tables (a sidecar `.symbols.json` giving function ranges, lines, inlines, used by a `JsonSymbolProvider` in WP-20), synthetic callstacks with specified time shares, running/waiting intervals, ready events with wakers, scopes with caller addresses, fibers, frame marks, plots; seeds for reproducibility. Emits `fixture.tachyon` + `fixture.expected.json` (expected inclusive/exclusive per function, state totals per thread, scope stats). Generate and commit (LFS) fixtures: `tiny` (2 threads, 1 s), `medium` (16 threads, 60 s, 8 kHz ≈ 7.7 M samples), `large` (64 threads, 600 s; generated in CI, not committed), `scopes`, `fibers`, `frames`, `recursion`, `partial`.
+- Deliverables: `tools/tracegen` driven by a JSON scenario: threads, modules with fake function tables (a sidecar `.symbols.json` giving function ranges, lines, inlines, used by a `JsonSymbolProvider` in WP-20), synthetic callstacks with specified time shares, running/waiting intervals, ready events with wakers, scopes with caller addresses, fibers, frame marks, plots; seeds for reproducibility. Emits `fixture.hotvane` + `fixture.expected.json` (expected inclusive/exclusive per function, state totals per thread, scope stats). Generate and commit (LFS) fixtures: `tiny` (2 threads, 1 s), `medium` (16 threads, 60 s, 8 kHz ≈ 7.7 M samples), `large` (64 threads, 600 s; generated in CI, not committed), `scopes`, `fibers`, `frames`, `recursion`, `partial`.
 - Acceptance: fixtures reproducible byte-for-byte from seed; expected JSON agrees with a brute-force reference computed inside tracegen.
 
 ### Milestone M1: Windows capture
 
 #### WP-10 Agent skeleton and control protocol (Linux for protocol tests; Windows for pipe)
 - Depends on: WP-00, WP-03. Spec: 3.4, 3.5. Size: M.
-- Deliverables: `libs/control` (framing, JSON schema validation, client and server, pipe/socket transports), `apps/agent` main loop (single capture at a time, state machine idle→starting→capturing→converting→done, unsolicited events), `MockBackend`, `--backend mock|etw|perf`, logging, graceful shutdown, elevation check on startup (Windows: `IsUserAnAdmin`/token elevation; Linux: `CAP_PERFMON` or root). `tachyon-cli status|start|stop|flush` thin client (full CLI in WP-13).
+- Deliverables: `libs/control` (framing, JSON schema validation, client and server, pipe/socket transports), `apps/agent` main loop (single capture at a time, state machine idle→starting→capturing→converting→done, unsolicited events), `MockBackend`, `--backend mock|etw|perf`, logging, graceful shutdown, elevation check on startup (Windows: `IsUserAnAdmin`/token elevation; Linux: `CAP_PERFMON` or root). `hotvane-cli status|start|stop|flush` thin client (full CLI in WP-13).
 - Tests: protocol round-trips, malformed input, concurrent clients, state machine, mock capture produces the fixture at `out_path`.
-- Acceptance: `tachyon-cli start --mode system --out x.tachyon` against `--backend mock` yields the fixture and a `capture_done` event.
+- Acceptance: `hotvane-cli start --mode system --out x.hotvane` against `--backend mock` yields the fixture and a `capture_done` event.
 
 #### WP-11 ETW session controller (Windows-only test)
 - Depends on: WP-01, WP-10. Spec: 3.5. Size: L.
-- Deliverables: `libs/capture/windows_etw/etw_session.{h,cpp}`: start/stop/query, privilege enabling (`AdjustTokenPrivileges` for `SeSystemProfilePrivilege`), orphan session cleanup on startup (stop any prior `Tachyon*` logger), flag set from `CaptureOptions`, stack-walk configuration, sampling interval, buffer sizing formula with override, sequential file mode and circular mode (`EVENT_TRACE_FILE_MODE_CIRCULAR` with `MaximumFileSize = circular_mb`), `flush` implemented as `ControlTrace(EVENT_TRACE_CONTROL_FLUSH)` + stop + restart with a new file (document the gap), `EventsLost` reporting. `WindowsEtwBackend` wiring start/stop/flush, calling WP-12's converter in `stop`.
+- Deliverables: `libs/capture/windows_etw/etw_session.{h,cpp}`: start/stop/query, privilege enabling (`AdjustTokenPrivileges` for `SeSystemProfilePrivilege`), orphan session cleanup on startup (stop any prior `Hotvane*` logger), flag set from `CaptureOptions`, stack-walk configuration, sampling interval, buffer sizing formula with override, sequential file mode and circular mode (`EVENT_TRACE_FILE_MODE_CIRCULAR` with `MaximumFileSize = circular_mb`), `flush` implemented as `ControlTrace(EVENT_TRACE_CONTROL_FLUSH)` + stop + restart with a new file (document the gap), `EventsLost` reporting. `WindowsEtwBackend` wiring start/stop/flush, calling WP-12's converter in `stop`.
 - Tests (Windows): start/stop produces an ETL; `EventsLost == 0` for a 30 s testbed run; circular mode file size bounded; restart after a crashed previous agent works.
 - Pitfalls: `EVENT_TRACE_PROPERTIES` must be followed by space for logger and file names; use `EVENT_TRACE_PROPERTIES_V2` if filtering is needed; ETW requires the session name to be unique.
 
-#### WP-12 ETL to `.tachyon` converter `libs/etlconvert` (Windows-only test, with a Linux-compilable core)
+#### WP-12 ETL to `.hotvane` converter `libs/etlconvert` (Windows-only test, with a Linux-compilable core)
 - Depends on: WP-01, WP-03. Spec: 3.1. Size: L.
 - Deliverables: `EtlConverter::convert(etlPath, outPath, targetPids, options)`: `ProcessTrace` consumer; parsers for Process (1/2/3/4), Thread (1/2/3/4, 72 SetName), Image (10/2/3/4), PerfInfo SampledProfile (46), Thread CSwitch (36), ReadyThread (50), StackWalk (32) and stack-key compressed variants (34–37, for externally recorded ETLs; may be `partial` with a clear error); stack matching by `(timestamp, thread)` with a bounded pending queue; kernel/user stack concatenation; module identification by reading the PE debug directory (`IMAGE_DEBUG_TYPE_CODEVIEW` RSDS → GUID, age, pdb path) from the image path at conversion time, with fallback to `TimeDateStamp+SizeOfImage` when the file is missing; address→module mapping per process using an interval map; callstack interning (leaf to root) via WP-03; per-chunk sorted output; `CaptureInfo` JSON with `sampling_hz`, `events_lost`, host info; progress callback; target-process filter (keep all CSwitch/Ready events that touch a target thread plus the readying thread's stack even if in another process; keep all samples for target threads; optionally keep system-wide samples when `mode == system`).
 - Separate the event-record decoding into header-only decoders (`etl_events.h`) with unit tests on byte arrays so the Linux build compiles and tests them; only the `ProcessTrace` driver is Windows-only.
@@ -449,12 +449,12 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 
 #### WP-13 Launch, attach, process tree, and CLI (Windows-only test for launch)
 - Depends on: WP-11, WP-12. Size: M.
-- Deliverables: in `WindowsEtwBackend`: launch with `CREATE_SUSPENDED`, start session, `ResumeThread`, so static initialization is captured; `start_immediately=false` path launches first and starts the session on `start`; attach by PID; child-process following by parsing Process start events whose parent is a target and matching `child_filter` glob; environment injection (`TACHYON_AGENT_PIPE`, so the SDK can connect); `apps/cli` full command set with exit codes, `--json` output, `capture` convenience command = start + wait for duration or process exit + stop.
-- Acceptance (Windows): `tachyon-cli capture --launch tachyon-testbed.exe --args "--scenario spin --duration 20" --out spin.tachyon` produces a trace whose first sample is before the testbed's `main` (verify a sample in `ntdll` loader code exists for the target PID).
+- Deliverables: in `WindowsEtwBackend`: launch with `CREATE_SUSPENDED`, start session, `ResumeThread`, so static initialization is captured; `start_immediately=false` path launches first and starts the session on `start`; attach by PID; child-process following by parsing Process start events whose parent is a target and matching `child_filter` glob; environment injection (`HOTVANE_AGENT_PIPE`, so the SDK can connect); `apps/cli` full command set with exit codes, `--json` output, `capture` convenience command = start + wait for duration or process exit + stop.
+- Acceptance (Windows): `hotvane-cli capture --launch hotvane-testbed.exe --args "--scenario spin --duration 20" --out spin.hotvane` produces a trace whose first sample is before the testbed's `main` (verify a sample in `ntdll` loader code exists for the target PID).
 
 #### WP-14 Capture validation on the engine (Windows, user-assisted)
 - Depends on: WP-13. Size: S.
-- Deliverables: `docs/capture-tuning.md` with measured `EventsLost` vs. buffer settings on the engine at 8 kHz across 1, 5, and 10 minute captures; chosen defaults baked into WP-11; a `tachyon-cli doctor` command checking privileges, orphan sessions, disk space, and symbol-store reachability.
+- Deliverables: `docs/capture-tuning.md` with measured `EventsLost` vs. buffer settings on the engine at 8 kHz across 1, 5, and 10 minute captures; chosen defaults baked into WP-11; a `hotvane-cli doctor` command checking privileges, orphan sessions, disk space, and symbol-store reachability.
 - Acceptance: zero lost events for a 5-minute engine capture with default settings, or a documented reason and the UI warning path (WP-48) exercised.
 
 ### Milestone M2: Symbols
@@ -557,17 +557,17 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 
 #### WP-50 Public SDK header and loader (Linux + Windows)
 - Depends on: WP-00. Spec: 3.3. Size: M.
-- Deliverables: `sdk/include/tachyon/tachyon.h` (C API, C++ RAII wrapper, macros, `TACHYON_ENABLED` compile-out), `tachyon_loader.h` (`Tachyon_LoadFrom(path, &functions)` via `LoadLibrary`/`dlopen`, version check, zeroed table on failure), `tachyon_sdk_shared` exporting `Tachyon_GetAPI`, `tachyon_sdk` static with the same symbols, a `TACHYON_NOINLINE` begin implementation that records `_ReturnAddress()`/`__builtin_return_address(0)`, End returning the 24-byte struct, header compiles as C99 and C++17, doc comments mirroring the Performance API's contracts.
-- Tests: compile the header in C and C++ with `TACHYON_ENABLED` 0 and 1; loader against the shared lib; unit test that the recorded caller address lies within the test function's bounds (compare against a label address range).
+- Deliverables: `sdk/include/hotvane/hotvane.h` (C API, C++ RAII wrapper, macros, `HOTVANE_ENABLED` compile-out), `hotvane_loader.h` (`Hotvane_LoadFrom(path, &functions)` via `LoadLibrary`/`dlopen`, version check, zeroed table on failure), `hotvane_sdk_shared` exporting `Hotvane_GetAPI`, `hotvane_sdk` static with the same symbols, a `HOTVANE_NOINLINE` begin implementation that records `_ReturnAddress()`/`__builtin_return_address(0)`, End returning the 24-byte struct, header compiles as C99 and C++17, doc comments mirroring the Performance API's contracts.
+- Tests: compile the header in C and C++ with `HOTVANE_ENABLED` 0 and 1; loader against the shared lib; unit test that the recorded caller address lies within the test function's bounds (compare against a label address range).
 
 #### WP-51 Client runtime (Linux + Windows)
 - Depends on: WP-50, WP-10. Spec: 3.3, 3.4. Size: L.
-- Deliverables: `sdk/src`: per-thread SPSC ring (64 KB default, configurable) allocated lazily with TLS registration in a global thread list; record layouts matching 3.1 ScopeEvent/Fiber/FrameMark/Marker/Plot with `id` encoded as the string pointer (`ptr_key`) and a once-per-process `StringDef` emission guarded by a lock-free set; `data` copied into the ring with length prefix (truncate at 4096); timestamps via QPC/`clock_gettime(CLOCK_MONOTONIC_RAW)`; a flush thread draining rings at 1 ms cadence to the agent pipe (connect via `TACHYON_AGENT_PIPE` env or default name; `inst_hello` handshake) or to the sidecar file; overflow policy: drop with a per-thread counter and emit a `Marker("tachyon.dropped", count)`; shutdown flush via `atexit`; thread name capture; `Tachyon_RequestFlush` forwarding to the agent `flush` command.
+- Deliverables: `sdk/src`: per-thread SPSC ring (64 KB default, configurable) allocated lazily with TLS registration in a global thread list; record layouts matching 3.1 ScopeEvent/Fiber/FrameMark/Marker/Plot with `id` encoded as the string pointer (`ptr_key`) and a once-per-process `StringDef` emission guarded by a lock-free set; `data` copied into the ring with length prefix (truncate at 4096); timestamps via QPC/`clock_gettime(CLOCK_MONOTONIC_RAW)`; a flush thread draining rings at 1 ms cadence to the agent pipe (connect via `HOTVANE_AGENT_PIPE` env or default name; `inst_hello` handshake) or to the sidecar file; overflow policy: drop with a per-thread counter and emit a `Marker("hotvane.dropped", count)`; shutdown flush via `atexit`; thread name capture; `Hotvane_RequestFlush` forwarding to the agent `flush` command.
 - Tests: multi-thread stress (16 threads × 1 M scopes) with no data corruption (sequence numbers verified), overhead benchmark: Begin+End < 40 ns median on the CI machine when connected, < 10 ns when disabled at runtime; sidecar file parses into valid records.
 
 #### WP-52 Agent-side ingestion and merge (Linux with mock; Windows real)
 - Depends on: WP-51, WP-12. Size: M.
-- Deliverables: agent accepts `inst_hello`, opens the per-process data pipe, spools binary records to a temp file during capture, and at conversion remaps `ptr_key → StringIdx`, converts timestamps (same clock, so identity on Windows/Linux; keep a `ClockCalibration` hook), and appends Scope/Fiber/FrameMark/Marker/Plot chunks to the `.tachyon`; sidecar merge command `tachyon-cli merge trace.tachyon inst.tachyon-inst`.
+- Deliverables: agent accepts `inst_hello`, opens the per-process data pipe, spools binary records to a temp file during capture, and at conversion remaps `ptr_key → StringIdx`, converts timestamps (same clock, so identity on Windows/Linux; keep a `ClockCalibration` hook), and appends Scope/Fiber/FrameMark/Marker/Plot chunks to the `.hotvane`; sidecar merge command `hotvane-cli merge trace.hotvane inst.hotvane-inst`.
 - Tests: mock backend + testbed `--instrument` on Linux produces a trace with scopes; ordering and pairing validated.
 
 #### WP-53 Analysis: scope pairing, blending, fibers (Linux)
@@ -581,26 +581,26 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 
 #### WP-55 Engine integration guide and samples (docs)
 - Depends on: WP-50, WP-51. Size: M.
-- Deliverables: `docs/engine-integration.md` and `sdk/examples/`: how to vendor the header, link or dynamically load, build flags (`/Zi /Oy- /DEBUG:FULL`, `-g -fno-omit-frame-pointer`), PDB retention and `symstore add` in CI, build-id embedding, thread naming at thread start (both OS API and Tachyon), job system hooks (scope per job with job name as id and job instance data, worker wake-up markers), fiber scheduler hooks (register at creation, Begin/EndFiberSwitch around the switch), lock wrapper (`TACHYON_LOCK_SCOPE`), frame marks on the main and render threads, streaming/I/O scopes with asset path data, hitch trigger (`if frameMs > budget: Tachyon_RequestFlush("hitch")`), console commands to start/stop/flush via the control protocol, GPU timestamp calibration record, recommended default colors per subsystem, overhead expectations, and a checklist. Example code must compile against the SDK in CI as `sdk/examples/engine_hooks_example.cpp` with a fake job system.
+- Deliverables: `docs/engine-integration.md` and `sdk/examples/`: how to vendor the header, link or dynamically load, build flags (`/Zi /Oy- /DEBUG:FULL`, `-g -fno-omit-frame-pointer`), PDB retention and `symstore add` in CI, build-id embedding, thread naming at thread start (both OS API and Hotvane), job system hooks (scope per job with job name as id and job instance data, worker wake-up markers), fiber scheduler hooks (register at creation, Begin/EndFiberSwitch around the switch), lock wrapper (`HOTVANE_LOCK_SCOPE`), frame marks on the main and render threads, streaming/I/O scopes with asset path data, hitch trigger (`if frameMs > budget: Hotvane_RequestFlush("hitch")`), console commands to start/stop/flush via the control protocol, GPU timestamp calibration record, recommended default colors per subsystem, overhead expectations, and a checklist. Example code must compile against the SDK in CI as `sdk/examples/engine_hooks_example.cpp` with a fake job system.
 
 ### Milestone M6: Scale, robustness, automation
 
 #### WP-60 Flight recorder mode end to end (Windows)
 - Depends on: WP-11, WP-52, WP-41. Size: M.
-- Deliverables: circular session kept running across many flushes; `flush` produces `<name>.tachyon` containing the last `seconds` (post-filter by timestamp during conversion), including instrumentation from the client's spool (bounded ring on disk); viewer "Flight recorder" panel showing the agent is armed and listing produced captures; engine trigger documented in WP-55 exercised with the testbed `frames` scenario.
+- Deliverables: circular session kept running across many flushes; `flush` produces `<name>.hotvane` containing the last `seconds` (post-filter by timestamp during conversion), including instrumentation from the client's spool (bounded ring on disk); viewer "Flight recorder" panel showing the agent is armed and listing produced captures; engine trigger documented in WP-55 exercised with the testbed `frames` scenario.
 - Acceptance: testbed hitch triggers produce a trace where the hitch frame is visible within the last 10 s.
 
 #### WP-61 Remote capture (Linux + Windows)
 - Depends on: WP-10, WP-41. Size: M.
-- Deliverables: TCP transport for the control protocol (`--listen 0.0.0.0:7331`, token auth from a config file), file transfer command `fetch` streaming the `.tachyon` with resume, viewer "Connect to remote agent" dialog, symbol resolution happens on the viewer side (modules identified by GUID/age so remote paths are irrelevant).
+- Deliverables: TCP transport for the control protocol (`--listen 0.0.0.0:7331`, token auth from a config file), file transfer command `fetch` streaming the `.hotvane` with resume, viewer "Connect to remote agent" dialog, symbol resolution happens on the viewer side (modules identified by GUID/age so remote paths are irrelevant).
 
 #### WP-62 CI report tool (Linux)
 - Depends on: WP-35, WP-53. Size: M.
-- Deliverables: `tachyon-report trace.tachyon --baseline base.json --out report.json|md`: frame-time percentiles (p50/p95/p99/max), per-thread Running totals, top-N functions by exclusive, per-scope stats, lost events; baseline diff with configurable thresholds and non-zero exit on regression; Markdown summary suitable for a PR comment.
+- Deliverables: `hotvane-report trace.hotvane --baseline base.json --out report.json|md`: frame-time percentiles (p50/p95/p99/max), per-thread Running totals, top-N functions by exclusive, per-scope stats, lost events; baseline diff with configurable thresholds and non-zero exit on regression; Markdown summary suitable for a PR comment.
 
 #### WP-63 Exporters (Linux)
 - Depends on: WP-30, WP-53. Size: S.
-- Deliverables: speedscope JSON (sampled profile per thread), Chrome trace event JSON (scopes, frame marks, thread names, context switches as `ph:"X"` on a per-CPU track) loadable in Perfetto; `tachyon-cli export --format speedscope|chrome`.
+- Deliverables: speedscope JSON (sampled profile per thread), Chrome trace event JSON (scopes, frame marks, thread names, context switches as `ph:"X"` on a per-CPU track) loadable in Perfetto; `hotvane-cli export --format speedscope|chrome`.
 
 #### WP-64 Large-trace performance pass (Linux)
 - Depends on: all M3/M4. Size: L.
@@ -614,7 +614,7 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 
 #### WP-70 `perf_event_open` sampling backend (Linux, privileged runner)
 - Depends on: WP-10, WP-03. Spec: 3.5. Size: L.
-- Deliverables: `LinuxPerfBackend`: per-CPU `perf_event_open` (system-wide when `CAP_PERFMON`, else per-pid with `inherit`) with `PERF_TYPE_SOFTWARE/PERF_COUNT_SW_CPU_CLOCK`, `freq=1, sample_freq=samplingHz`, `sample_type = IP|TID|TIME|CALLCHAIN|CPU`, `use_clockid=1, clockid=CLOCK_MONOTONIC_RAW`, `mmap=1, comm=1, task=1, mmap2=1, exclude_callchain_kernel` configurable; mmap ring readers per CPU with a drain thread; `PERF_RECORD_THROTTLE` detection and `kernel.perf_event_max_sample_rate` / `perf_cpu_time_max_percent` guidance in errors; conversion to `.tachyon` with module identification by GNU build-id (`.note.gnu.build-id` from the mapped file) and address→module via MMAP2 records; launch via `fork/exec` with a stop-on-start pipe so the first instruction is captured.
+- Deliverables: `LinuxPerfBackend`: per-CPU `perf_event_open` (system-wide when `CAP_PERFMON`, else per-pid with `inherit`) with `PERF_TYPE_SOFTWARE/PERF_COUNT_SW_CPU_CLOCK`, `freq=1, sample_freq=samplingHz`, `sample_type = IP|TID|TIME|CALLCHAIN|CPU`, `use_clockid=1, clockid=CLOCK_MONOTONIC_RAW`, `mmap=1, comm=1, task=1, mmap2=1, exclude_callchain_kernel` configurable; mmap ring readers per CPU with a drain thread; `PERF_RECORD_THROTTLE` detection and `kernel.perf_event_max_sample_rate` / `perf_cpu_time_max_percent` guidance in errors; conversion to `.hotvane` with module identification by GNU build-id (`.note.gnu.build-id` from the mapped file) and address→module via MMAP2 records; launch via `fork/exec` with a stop-on-start pipe so the first instruction is captured.
 - Tests: on a privileged runner, capture the testbed `spin` scenario and verify the `hot_a>hot_b>hot_c` ordering; unit tests for record parsing from byte fixtures.
 
 #### WP-71 Scheduler events (Linux, privileged runner)
@@ -629,7 +629,7 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 
 #### WP-73 Linux SDK transport and privileges (Linux)
 - Depends on: WP-51, WP-70. Size: S.
-- Deliverables: Unix socket transport verified against the Linux agent; documentation of `CAP_PERFMON` setup (`setcap cap_perfmon,cap_sys_ptrace+ep tachyon-agent`) and `perf_event_paranoid` values; `tachyon-cli doctor` for Linux.
+- Deliverables: Unix socket transport verified against the Linux agent; documentation of `CAP_PERFMON` setup (`setcap cap_perfmon,cap_sys_ptrace+ep hotvane-agent`) and `perf_event_paranoid` values; `hotvane-cli doctor` for Linux.
 
 ---
 
@@ -638,7 +638,7 @@ Size: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks of a focused subagen
 | Milestone | Work packages | Gate checklist (orchestrator runs before next milestone) |
 |---|---|---|
 | M0 Foundation | 00, 01, 02, 03, 04 | CI green on both OSes; `etlstat` numbers reported; fixtures committed; trace round-trip perf budget met. |
-| M1 Windows capture | 10, 11, 12, 13, 14 | `tachyon-cli capture` of the testbed and of the engine yields `.tachyon` with 0 lost events; conversion within budget; a trace opens in `TraceReader`. |
+| M1 Windows capture | 10, 11, 12, 13, 14 | `hotvane-cli capture` of the testbed and of the engine yields `.hotvane` with 0 lost events; conversion within budget; a trace opens in `TraceReader`. |
 | M2 Symbols | 20, 21, 22 | Testbed trace fully symbolized including inlines; symbol-server fetch works against the team's store. |
 | M3 Analysis | 30–36 | All fixture expectations met; perf budgets met on `large`; API in 3.7 unchanged or spec updated. |
 | M4 Viewer | 40–48 | An engine programmer finds a planted hitch in a testbed `frames` capture unaided in under 10 minutes; 60 fps on `large`. |
@@ -668,7 +668,7 @@ Dependency graph (arrows = depends on):
 - **Known-answer tests** from the testbed on real captures (Windows now, Linux in M7) compare measured splits to the testbed's printed expectations within tolerance (±5% for 20 s runs).
 - **Perf budget tests** in `tests/perf/` with hard thresholds (fail at 2× budget) for interning, load, queries, LOD, SDK overhead.
 - **Viewer self-test** (`--selftest`) renders fixtures headless to catch crashes; manual UX gate at M4.
-- **Dogfooding** from M4 onward: profile the viewer and the agent with Tachyon itself; file findings as WPs.
+- **Dogfooding** from M4 onward: profile the viewer and the agent with Hotvane itself; file findings as WPs.
 
 ---
 

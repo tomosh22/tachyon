@@ -40,7 +40,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // What the statistics query delivers for the selected entry.
 struct StatsResult {
@@ -268,4 +268,4 @@ class FunctionStatsPanel final : public IPanel {
   float m_thresholdY = std::numeric_limits<float>::quiet_NaN();
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -5,13 +5,13 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 CaptureOptions systemOptions() {
   CaptureOptions o;
   o.mode = CaptureMode::System;
-  o.outPath = "etw_backend_unit.tachyon";
+  o.outPath = "etw_backend_unit.hotvane";
   return o;
 }
 
@@ -31,7 +31,7 @@ TEST(WindowsEtwBackendUnit, LaunchNeedsAnExeAndWindows) {
   EXPECT_EQ(r.error().code, ErrorCode::InvalidArgument);  // no exe
   o.exe = "game.exe";
   r = b.start(o);
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::Unsupported);
 #else
@@ -79,7 +79,7 @@ TEST(WindowsEtwBackendUnit, FlushRejectsBadNamesFirst) {
   }
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 TEST(WindowsEtwBackendUnit, EverythingIsUnsupportedOffWindows) {
   WindowsEtwBackend b;
   EXPECT_EQ(b.checkPrivileges().error().code, ErrorCode::Unsupported);
@@ -99,4 +99,4 @@ TEST(WindowsEtwBackendUnit, EverythingIsUnsupportedOffWindows) {
 #endif
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

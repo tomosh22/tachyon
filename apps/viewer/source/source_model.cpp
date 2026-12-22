@@ -12,7 +12,7 @@
 #include <cstring>
 #include <fstream>
 
-namespace tachyon::viewer::source {
+namespace hotvane::viewer::source {
 
 namespace fs = std::filesystem;
 using symbols::FunctionKey;
@@ -702,4 +702,4 @@ Result<std::shared_ptr<const SourceView>> buildSourceView(const analysis::QueryC
   return std::shared_ptr<const SourceView>(std::move(v));
 }
 
-}  // namespace tachyon::viewer::source
+}  // namespace hotvane::viewer::source

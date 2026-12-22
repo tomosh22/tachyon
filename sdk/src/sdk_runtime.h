@@ -22,21 +22,21 @@
 #include "sdk_platform.h"
 #include "sdk_ring.h"
 
-namespace tachyon::sdk {
+namespace hotvane::sdk {
 
 enum RuntimeState : uint32_t {
   kStateUninit = 0,    // no API call yet
   kStateActive = 1,    // recording (probing for a sink, or a sink is attached)
-  kStateDisabled = 2,  // TACHYON_DISABLE, no sink available, or shut down: API calls return immediately
+  kStateDisabled = 2,  // HOTVANE_DISABLE, no sink available, or shut down: API calls return immediately
 };
 
 // The only hot-path global: every API call starts with one relaxed load of this.
 extern std::atomic<uint32_t> g_state;
 
 struct RuntimeConfig {
-  bool disabled = false;       // TACHYON_DISABLE=1
-  std::string agentAddress;    // TACHYON_AGENT_PIPE or the default address
-  bool sidecarEnabled = true;  // TACHYON_SIDECAR != off
+  bool disabled = false;       // HOTVANE_DISABLE=1
+  std::string agentAddress;    // HOTVANE_AGENT_PIPE or the default address
+  bool sidecarEnabled = true;  // HOTVANE_SIDECAR != off
   std::string sidecarPath;     // resolved sidecar file path
   uint64_t ringBytes = kDefaultRingBytes;
 };
@@ -138,7 +138,7 @@ class Runtime {
   std::string m_activeSidecarPath;
   uint32_t m_sidecarOpens = 0;  // flush thread only
 
-  // Control channel (shared with Tachyon_RequestFlush).
+  // Control channel (shared with Hotvane_RequestFlush).
   std::mutex m_controlMutex;
   Channel m_control;
   int64_t m_nextRequestId = 1;
@@ -157,4 +157,4 @@ Runtime* runtimeIfCreated();
 // exited (or be quiescent forever); the calling thread's ring is dropped.
 void restartRuntimeForTests();
 
-}  // namespace tachyon::sdk
+}  // namespace hotvane::sdk

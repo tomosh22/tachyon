@@ -1,4 +1,4 @@
-// WP-61: real tachyon-agent and tachyon-cli processes over TCP loopback (mock backend): the agent's startup
+// WP-61: real hotvane-agent and hotvane-cli processes over TCP loopback (mock backend): the agent's startup
 // checks of the token file, the CLI's --agent tcp://... with `capture --fetch`, `fetch`, `processes`, token
 // failures, and the rule that the token never shows up in the agent's log.
 #include "../control/test_util.h"
@@ -16,12 +16,12 @@
 #include <fstream>
 #include <thread>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -34,7 +34,7 @@ const std::string kToken = "process-test-token-0123456789-ABCDEFGH";
 
 void writeTokenFile(const fs::path& path, const std::string& content) {
   std::ofstream(path, std::ios::binary | std::ios::trunc) << content;
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   ::chmod(path.string().c_str(), 0600);
 #endif
 }
@@ -50,7 +50,7 @@ uint16_t freePort() {
 class RemoteProcess : public ::testing::Test {
  protected:
   void SetUp() override {
-    m_fixture = testing_util::writeFixtureTrace(m_dir.path() / "fixture.tachyon");
+    m_fixture = testing_util::writeFixtureTrace(m_dir.path() / "fixture.hotvane");
     m_token = m_dir.path() / "token";
     writeTokenFile(m_token, kToken + "\n");
     m_outDir = m_dir.path() / "agent-out";
@@ -70,7 +70,7 @@ class RemoteProcess : public ::testing::Test {
                                      "--token-file",     m_token.string(),
                                      "--remote-out-dir", m_outDir.string()};
     args.insert(args.end(), extra.begin(), extra.end());
-    Process p = Process::spawn(TACHYON_AGENT_EXE, args, m_dir.path() / "agent.log");
+    Process p = Process::spawn(HOTVANE_AGENT_EXE, args, m_dir.path() / "agent.log");
     EXPECT_TRUE(p.valid());
     auto c = control::Client::connectWithRetry(m_tcp, 15000, kToken);
     EXPECT_TRUE(c.ok()) << (c.ok() ? "" : c.error().toString()) << "\n" << agentLog();
@@ -86,7 +86,7 @@ class RemoteProcess : public ::testing::Test {
       full.push_back(m_token.string());
     }
     full.insert(full.end(), args.begin(), args.end());
-    return runToCompletion(TACHYON_CLI_EXE, full, m_dir.path() / outName);
+    return runToCompletion(HOTVANE_CLI_EXE, full, m_dir.path() / outName);
   }
 
   void stopAgent(Process& agent) {
@@ -105,7 +105,7 @@ TEST_F(RemoteProcess, AgentRefusesToListenWithoutAGoodTokenFile) {
   auto run = [&](const std::vector<std::string>& extra) {
     std::vector<std::string> args = {"--backend", "mock", "--socket", m_socket};
     args.insert(args.end(), extra.begin(), extra.end());
-    return runToCompletion(TACHYON_AGENT_EXE, args, m_dir.path() / "refuse.log", 20000);
+    return runToCompletion(HOTVANE_AGENT_EXE, args, m_dir.path() / "refuse.log", 20000);
   };
   const std::string listen = "127.0.0.1:" + std::to_string(m_port);
   EXPECT_EQ(run({"--listen", listen}), 2) << "no --token-file";
@@ -120,7 +120,7 @@ TEST_F(RemoteProcess, AgentRefusesToListenWithoutAGoodTokenFile) {
   std::string log = readTextFile(m_dir.path() / "refuse.log");
   EXPECT_NE(log.find("at least 32"), std::string::npos) << log;
   EXPECT_EQ(log.find("too-short-token"), std::string::npos) << "the token is never printed";
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   writeTokenFile(bad, kToken + "\n");
   ::chmod(bad.string().c_str(), 0640);
   EXPECT_EQ(run({"--listen", listen, "--token-file", bad.string()}), 1) << "group-readable";
@@ -135,7 +135,7 @@ TEST_F(RemoteProcess, AgentRefusesToListenWithoutAGoodTokenFile) {
   EXPECT_EQ(run({"--token-file", m_token.string()}), 2) << "a token file without --listen";
 }
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 // WP-66b: the trace writer no longer follows links, so a shared writable output directory only draws a
 // warning; a directory owned by another user is still refused.
 TEST_F(RemoteProcess, ASharedWritableOutputDirectoryOnlyWarns) {
@@ -144,9 +144,9 @@ TEST_F(RemoteProcess, ASharedWritableOutputDirectoryOnlyWarns) {
   const std::string log = agentLog();
   EXPECT_NE(log.find("writable by group or others"), std::string::npos) << log;
   EXPECT_EQ(log.find("refusing --listen"), std::string::npos) << log;
-  EXPECT_EQ(cli({"capture", "--attach", "1", "--duration", "1", "--out", "shared.tachyon"}, "shared.txt"), 0)
+  EXPECT_EQ(cli({"capture", "--attach", "1", "--duration", "1", "--out", "shared.hotvane"}, "shared.txt"), 0)
       << readTextFile(m_dir.path() / "shared.txt");
-  EXPECT_TRUE(fs::exists(m_outDir / "shared.tachyon"));
+  EXPECT_TRUE(fs::exists(m_outDir / "shared.hotvane"));
   stopAgent(agent);
 }
 
@@ -158,7 +158,7 @@ TEST_F(RemoteProcess, AnOutputDirectoryOwnedByAnotherUserIsRefused) {
                                          "--listen",         "127.0.0.1:" + std::to_string(m_port),
                                          "--token-file",     m_token.string(),
                                          "--remote-out-dir", m_outDir.string()};
-  EXPECT_EQ(runToCompletion(TACHYON_AGENT_EXE, args, m_dir.path() / "foreign.log", 20000), 2);
+  EXPECT_EQ(runToCompletion(HOTVANE_AGENT_EXE, args, m_dir.path() / "foreign.log", 20000), 2);
   const std::string log = readTextFile(m_dir.path() / "foreign.log");
   EXPECT_NE(log.find("owned by uid 12345"), std::string::npos) << log;
 }
@@ -170,23 +170,23 @@ TEST_F(RemoteProcess, CliCapturesAndFetchesOverTcp) {
 
   // attach is allowed remotely; --fetch copies the finished trace to this machine.
   const int code = cli({"capture", "--attach", "1", "--duration", "1", "--fetch", "--fetch-dir", dir.string(),
-                        "--out", "/some/where/else/cap.tachyon"},
+                        "--out", "/some/where/else/cap.hotvane"},
                        "capture.txt");
   const std::string out = readTextFile(m_dir.path() / "capture.txt");
   ASSERT_EQ(code, 0) << out << "\n" << agentLog();
   EXPECT_NE(out.find("fetched"), std::string::npos) << out;
   // The agent wrote it in its own output directory (the remote client chose only the name).
-  EXPECT_TRUE(fs::exists(m_outDir / "cap.tachyon"));
-  const fs::path got = dir / "cap.tachyon";
+  EXPECT_TRUE(fs::exists(m_outDir / "cap.hotvane"));
+  const fs::path got = dir / "cap.hotvane";
   ASSERT_TRUE(fs::exists(got)) << out;
   EXPECT_TRUE(trace::TraceReader::open(got).ok());
   EXPECT_EQ(readTextFile(got), readTextFile(m_fixture));
   EXPECT_FALSE(fs::exists(got.string() + ".part"));
 
   // The explicit command, with --json.
-  const fs::path second = m_localDir / "again.tachyon";
+  const fs::path second = m_localDir / "again.hotvane";
   EXPECT_EQ(
-      cli({"fetch", (m_outDir / "cap.tachyon").string(), "--out", second.string(), "--json"}, "fetch.json"),
+      cli({"fetch", (m_outDir / "cap.hotvane").string(), "--out", second.string(), "--json"}, "fetch.json"),
       0);
   const std::string json = readTextFile(m_dir.path() / "fetch.json");
   EXPECT_NE(json.find("\"fetched\""), std::string::npos) << json;
@@ -199,7 +199,7 @@ TEST_F(RemoteProcess, CliCapturesAndFetchesOverTcp) {
   EXPECT_FALSE(fs::exists(denied));
   EXPECT_FALSE(fs::exists(denied.string() + ".part"));
   EXPECT_EQ(
-      cli({"fetch", (m_outDir / ".." / "fixture.tachyon").string(), "--out", denied.string()}, "denied2.txt"),
+      cli({"fetch", (m_outDir / ".." / "fixture.hotvane").string(), "--out", denied.string()}, "denied2.txt"),
       1);
   EXPECT_EQ(cli({"fetch", "/etc/passwd", "--out", denied.string()}, "denied3.txt"), 1);
 
@@ -212,7 +212,7 @@ TEST_F(RemoteProcess, CliCapturesAndFetchesOverTcp) {
   EXPECT_FALSE(readTextFile(m_dir.path() / "procs.txt").empty());
 
   // The local socket needs no token.
-  EXPECT_EQ(runToCompletion(TACHYON_CLI_EXE, {"--socket", m_socket, "status"}, m_dir.path() / "local.txt"),
+  EXPECT_EQ(runToCompletion(HOTVANE_CLI_EXE, {"--socket", m_socket, "status"}, m_dir.path() / "local.txt"),
             0);
 
   // The token never reached the log, whatever happened.
@@ -239,11 +239,11 @@ TEST_F(RemoteProcess, TokenProblemsAreReportedAndLogged) {
   EXPECT_EQ(cli({"status"}, "notoken.txt", /*withToken=*/false), 3);
   EXPECT_NE(readTextFile(m_dir.path() / "notoken.txt").find("token"), std::string::npos);
 
-  // TACHYON_AGENT_TOKEN_FILE works instead of --token-file.
-#if !TACHYON_PLATFORM_WINDOWS
-  ::setenv("TACHYON_AGENT_TOKEN_FILE", m_token.string().c_str(), 1);
+  // HOTVANE_AGENT_TOKEN_FILE works instead of --token-file.
+#if !HOTVANE_PLATFORM_WINDOWS
+  ::setenv("HOTVANE_AGENT_TOKEN_FILE", m_token.string().c_str(), 1);
   EXPECT_EQ(cli({"status"}, "envtoken.txt", /*withToken=*/false), 0);
-  ::unsetenv("TACHYON_AGENT_TOKEN_FILE");
+  ::unsetenv("HOTVANE_AGENT_TOKEN_FILE");
 #endif
 
   // A wrong token: connection failure (2), not a usage error; the agent logs the peer, never the token.
@@ -251,7 +251,7 @@ TEST_F(RemoteProcess, TokenProblemsAreReportedAndLogged) {
   const std::string wrongToken = "WRONG-token-0123456789-ABCDEFGHIJKLMNOP";
   writeTokenFile(wrong, wrongToken + "\n");
   auto status = [&] {
-    return runToCompletion(TACHYON_CLI_EXE, {"--agent", m_tcp, "--token-file", wrong.string(), "status"},
+    return runToCompletion(HOTVANE_CLI_EXE, {"--agent", m_tcp, "--token-file", wrong.string(), "status"},
                            m_dir.path() / "wrong.txt");
   };
   EXPECT_EQ(status(), 2);
@@ -294,13 +294,13 @@ TEST_F(RemoteProcess, CaptureFetchAlsoFetchesFlushedTraces) {
     }
   });
   const int code = cli({"capture", "--attach", "1", "--circular-mb", "8", "--duration", "4", "--fetch",
-                        "--fetch-dir", dir.string(), "--out", "ring.tachyon"},
+                        "--fetch-dir", dir.string(), "--out", "ring.hotvane"},
                        "ring.txt");
   flusher.join();
   const std::string out = readTextFile(m_dir.path() / "ring.txt");
   ASSERT_EQ(code, 0) << out << "\n" << agentLog();
   ASSERT_EQ(flushesDone.load(), 2);
-  for (const char* name : {"hitch-a.tachyon", "hitch-b.tachyon", "ring.tachyon"}) {
+  for (const char* name : {"hitch-a.hotvane", "hitch-b.hotvane", "ring.hotvane"}) {
     const fs::path got = dir / name;
     ASSERT_TRUE(fs::exists(got)) << name << "\n" << out;
     EXPECT_TRUE(trace::TraceReader::open(got).ok()) << name;
@@ -312,4 +312,4 @@ TEST_F(RemoteProcess, CaptureFetchAlsoFetchesFlushedTraces) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

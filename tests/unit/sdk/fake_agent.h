@@ -1,4 +1,4 @@
-// Test-only fake agent for the SDK client runtime: a real control-protocol server (tachyon::control::Server)
+// Test-only fake agent for the SDK client runtime: a real control-protocol server (hotvane::control::Server)
 // that answers inst_hello / flush, plus a raw byte listener on the instrumentation pipe/socket it returns,
 // which records (or forwards) everything the SDK streams.
 #pragma once
@@ -19,7 +19,7 @@
 #include <thread>
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -35,10 +35,10 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::sdk_testing {
+namespace hotvane::sdk_testing {
 
 inline unsigned long currentPidValue() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   return static_cast<unsigned long>(GetCurrentProcessId());
 #else
   return static_cast<unsigned long>(getpid());
@@ -49,10 +49,10 @@ inline unsigned long currentPidValue() {
 inline std::string uniqueAgentAddress(const std::string& tag) {
   static std::atomic<int> counter{0};
   const std::string suffix = std::to_string(currentPidValue()) + "-" + tag + "-" + std::to_string(counter++);
-#if TACHYON_PLATFORM_WINDOWS
-  return R"(\\.\pipe\tachyon-sdktest-)" + suffix;
+#if HOTVANE_PLATFORM_WINDOWS
+  return R"(\\.\pipe\hotvane-sdktest-)" + suffix;
 #else
-  return "/tmp/tachyon-sdktest-" + suffix + ".sock";
+  return "/tmp/hotvane-sdktest-" + suffix + ".sock";
 #endif
 }
 
@@ -62,7 +62,7 @@ class RawStreamListener {
   using Sink = std::function<void(const uint8_t*, size_t)>;
 
   RawStreamListener(const std::string& address, Sink sink) : m_address(address), m_sink(std::move(sink)) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     m_stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     m_pending = createInstance(true);
     m_ok = m_pending != INVALID_HANDLE_VALUE;
@@ -86,7 +86,7 @@ class RawStreamListener {
 
   ~RawStreamListener() {
     m_stop = true;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     SetEvent(m_stopEvent);
 #else
     const char b = 1;
@@ -95,7 +95,7 @@ class RawStreamListener {
 #endif
     if (m_acceptThread.joinable()) m_acceptThread.join();
     for (auto& t : m_readers) t.join();
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     if (m_pending != INVALID_HANDLE_VALUE) CloseHandle(m_pending);
     CloseHandle(m_stopEvent);
 #else
@@ -115,7 +115,7 @@ class RawStreamListener {
   void dropConnections() { m_dropGeneration++; }
 
  private:
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   HANDLE createInstance(bool first) {
     DWORD openMode = PIPE_ACCESS_INBOUND | FILE_FLAG_OVERLAPPED;
     if (first) openMode |= FILE_FLAG_FIRST_PIPE_INSTANCE;
@@ -227,7 +227,7 @@ class RawStreamListener {
   std::atomic<unsigned> m_dropGeneration{0};
   std::thread m_acceptThread;
   std::vector<std::thread> m_readers;  // only touched by the accept thread until it is joined
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   HANDLE m_pending = INVALID_HANDLE_VALUE;
   HANDLE m_stopEvent = nullptr;
 #else
@@ -325,7 +325,7 @@ class FakeAgent final : public control::IRequestHandler {
       ++m_flushCount;
       if (m_flushOk.load()) {
         control::CaptureSummary summary;
-        summary.path = "flight.tachyon";
+        summary.path = "flight.hotvane";
         return control::makeOkResponse(std::nullopt, summary);
       }
       return control::makeErrorResponse(std::nullopt, makeError(ErrorCode::NotFound, "not capturing"));
@@ -346,4 +346,4 @@ class FakeAgent final : public control::IRequestHandler {
   std::unique_ptr<control::Server> m_server;
 };
 
-}  // namespace tachyon::sdk_testing
+}  // namespace hotvane::sdk_testing

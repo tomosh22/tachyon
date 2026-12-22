@@ -9,7 +9,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 // ---------------------------------------------------------------------------------------------------------
 // Pure helpers
@@ -424,4 +424,4 @@ void FrameGraphView::draw(const PanelContext& context, const model::TraceModel& 
   ImGui::PopID();
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

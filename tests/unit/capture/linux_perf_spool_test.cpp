@@ -8,7 +8,7 @@
 #include <fstream>
 #include <set>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -371,4 +371,4 @@ TEST(Drain, SealForFlushReturnsSealedSegmentsAndReleaseDeletesThem) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

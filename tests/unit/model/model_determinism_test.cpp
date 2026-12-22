@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 TEST(ModelDeterminism, OneThreadEqualsManyThreads) {
@@ -36,4 +36,4 @@ TEST(ModelDeterminism, RepeatedLoadsAreIdentical) {
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

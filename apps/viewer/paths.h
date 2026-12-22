@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Thread-safe: pure function.
 std::filesystem::path pathFromUtf8(std::string_view utf8);
@@ -18,12 +18,12 @@ using EnvLookup = std::function<std::string(const char* name)>;
 // Thread-safe: reads the process environment. Returns an empty string if unset.
 std::string getEnvironmentVariable(const char* name);
 
-// Thread-safe: pure function. User config directory: %APPDATA%/Tachyon when `windowsStyle`, otherwise
-// $XDG_CONFIG_HOME/tachyon falling back to ~/.config/tachyon. Empty path if no base directory is known.
+// Thread-safe: pure function. User config directory: %APPDATA%/Hotvane when `windowsStyle`, otherwise
+// $XDG_CONFIG_HOME/hotvane falling back to ~/.config/hotvane. Empty path if no base directory is known.
 std::filesystem::path configDirFromEnv(const EnvLookup& env, bool windowsStyle);
 
-// Thread-safe: pure function. User cache directory for downloaded symbols: %LOCALAPPDATA%/Tachyon/symbols
-// when `windowsStyle`, otherwise $XDG_CACHE_HOME/tachyon/symbols falling back to ~/.cache/tachyon/symbols.
+// Thread-safe: pure function. User cache directory for downloaded symbols: %LOCALAPPDATA%/Hotvane/symbols
+// when `windowsStyle`, otherwise $XDG_CACHE_HOME/hotvane/symbols falling back to ~/.cache/hotvane/symbols.
 // Empty path if no base directory is known.
 std::filesystem::path symbolCacheDirFromEnv(const EnvLookup& env, bool windowsStyle);
 
@@ -34,10 +34,10 @@ std::filesystem::path defaultSymbolCacheDir();
 std::filesystem::path defaultConfigDir();
 
 // Thread-safe: file system lookups only. Files of an installation (cmake/packaging.cmake), found relative to
-// the directory of the running program: "<prefix>/bin/tachyon-viewer" ->
-// "<prefix>/samples/frame-hitch.tachyon" and
+// the directory of the running program: "<prefix>/bin/hotvane-viewer" ->
+// "<prefix>/samples/frame-hitch.hotvane" and
 // "<prefix>/docs/index.html". Empty when the file is not there (a build tree).
 std::filesystem::path installedSampleTrace(const std::filesystem::path& programDir);
 std::filesystem::path installedUserGuide(const std::filesystem::path& programDir);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

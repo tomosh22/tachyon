@@ -9,7 +9,7 @@
 #include <limits>
 #include <numeric>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -693,4 +693,4 @@ void PlotLanesView::drawPlot(ImDrawList* dl, const model::TraceModel& model, con
   dl->PopClipRect();
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

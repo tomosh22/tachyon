@@ -11,7 +11,7 @@
 #include <tuple>
 #include <unordered_map>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -1006,4 +1006,4 @@ LiveEncoderStats LiveEncoder::stats() const {
   return s;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

@@ -1,4 +1,4 @@
-// Decoding of instrumentation wire streams (agent spools, `.tachyon-inst` sidecar files) into trace records.
+// Decoding of instrumentation wire streams (agent spools, `.hotvane-inst` sidecar files) into trace records.
 //
 // Output records use *local* StringIdx values (indices into DecodedInstrumentation::strings); the merge step
 // remaps them into the trace's string table. Timestamps are converted to the trace clock through an
@@ -26,11 +26,11 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 // Reserved scope / marker names.
-inline constexpr const char* kDroppedMarkerName = "tachyon.dropped";
-// Colour of the tachyon.dropped markers (opaque red).
+inline constexpr const char* kDroppedMarkerName = "hotvane.dropped";
+// Colour of the hotvane.dropped markers (opaque red).
 inline constexpr uint32_t kDroppedMarkerColor = 0xFF4040FFu;
 
 struct StreamInfo {
@@ -58,7 +58,7 @@ struct DecodeStats {
   uint64_t scopeEnds = 0;
   uint64_t fiberEvents = 0;
   uint64_t frameMarks = 0;
-  uint64_t markers = 0;  // includes the tachyon.dropped ones
+  uint64_t markers = 0;  // includes the hotvane.dropped ones
   uint64_t plots = 0;
   uint64_t threadNames = 0;
   uint64_t droppedFrames = 0;   // Dropped frames seen
@@ -129,4 +129,4 @@ class InstDecoder {
   std::shared_ptr<State> m_state;
 };
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

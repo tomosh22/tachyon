@@ -9,7 +9,7 @@
 #include <filesystem>
 #include <string>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 class Sha256 {
  public:
@@ -31,4 +31,4 @@ class Sha256 {
 // Thread-safe: pure function. Lowercase hex SHA-256 of a whole file.
 Result<std::string> sha256File(const std::filesystem::path& path);
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 std::string hashOf(const std::string& s) {
@@ -49,7 +49,7 @@ TEST(Prng, PinnedOutputs) {
   Prng a(42), b(42), c(43);
   for (int i = 0; i < 100; ++i) EXPECT_EQ(a.next(), b.next());
   EXPECT_NE(Prng(42).next(), c.next());
-  EXPECT_EQ(fnv1a("tachyon"), fnv1a("tachyon"));
+  EXPECT_EQ(fnv1a("hotvane"), fnv1a("hotvane"));
   EXPECT_NE(streamSeed(1, "a"), streamSeed(1, "b"));
   EXPECT_NE(streamSeed(1, "a", 1), streamSeed(1, "a", 2));
   Prng r(7);
@@ -62,4 +62,4 @@ TEST(Prng, PinnedOutputs) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

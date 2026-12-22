@@ -6,7 +6,7 @@
 
 #include "control/protocol.h"
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Not thread-safe with respect to setenv(). Linux, launch requests: copies DISPLAY, WAYLAND_DISPLAY,
 // XAUTHORITY, XDG_RUNTIME_DIR, XDG_SESSION_TYPE, XDG_CURRENT_DESKTOP, DBUS_SESSION_BUS_ADDRESS, PATH,
@@ -15,4 +15,4 @@ namespace tachyon::control {
 // own session.
 void addSessionEnvironment(StartRequest& request);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <map>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
@@ -116,7 +116,7 @@ void findingsTable(std::string& out, const char* heading, const std::vector<Find
 
 std::string renderMarkdown(const Report& r, const Diff* diff) {
   std::string out;
-  out += "## Tachyon performance report\n\n";
+  out += "## Hotvane performance report\n\n";
   if (diff == nullptr) {
     out += "**No baseline** - informational report.\n\n";
   } else if (diff->regressed()) {
@@ -228,8 +228,8 @@ std::string renderMarkdown(const Report& r, const Diff* diff) {
     out += "\n";
   }
 
-  out += "_tachyon-report, schema " + std::to_string(kSchemaVersion) + "_\n";
+  out += "_hotvane-report, schema " + std::to_string(kSchemaVersion) + "_\n";
   return out;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

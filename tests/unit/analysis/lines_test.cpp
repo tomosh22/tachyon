@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <atomic>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using namespace linetest;
@@ -403,4 +403,4 @@ TEST(LinesTest, DwarfStyleInlineChainFallsBackToTheNearestOwnRow) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

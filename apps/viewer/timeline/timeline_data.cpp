@@ -9,7 +9,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 std::vector<ThreadSummary> computeThreadSummaries(const model::TraceModel& model) {
   std::vector<ThreadSummary> out(model.threads.size());
@@ -231,4 +231,4 @@ uint32_t callstackDepth(const model::TraceModel& model, CallstackIdx node) {
   return depth;
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

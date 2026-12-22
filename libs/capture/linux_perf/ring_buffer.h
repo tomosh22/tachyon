@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 enum class RingStatus : uint8_t {
   Empty,    // nothing new
@@ -53,4 +53,4 @@ class RingConsumer {
   std::atomic<uint64_t> m_consumed{0};
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

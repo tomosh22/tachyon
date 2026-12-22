@@ -21,7 +21,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -54,7 +54,7 @@ TEST(RingPrefix, APrefixNearTheCapDoesNotMakeSegmentsRotateAtEveryFrame) {
   inst::SpoolOptions options;
   options.ringBytes = 48 << 20;
   options.segmentBytes = 2 << 20;  // smaller than the prefix below
-  auto spool = inst::Spool::create(dir.path() / "inst-1.tachyon-inst", 0, nullptr, options);
+  auto spool = inst::Spool::create(dir.path() / "inst-1.hotvane-inst", 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
 
   StreamBuilder head;
@@ -119,11 +119,11 @@ TEST(RingSegments, AFailedSegmentOpenDoesNotLeaveTheRingInError) {
   inst::SpoolOptions options;
   options.ringBytes = 2 << 20;
   options.segmentBytes = 64 << 10;
-  const fs::path base = dir.path() / "inst-2.tachyon-inst";
+  const fs::path base = dir.path() / "inst-2.hotvane-inst";
   auto spool = inst::Spool::create(base, 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
   // Make the second segment's name unusable: a directory is in the way (injected failure).
-  const fs::path blocked = dir.path() / "inst-2.ring-000002.tachyon-inst";
+  const fs::path blocked = dir.path() / "inst-2.ring-000002.hotvane-inst";
   fs::create_directory(blocked);
 
   StreamBuilder head;
@@ -233,14 +233,14 @@ bool hasWarning(const std::vector<std::string>& warnings, const std::string& nee
 
 TEST(FlightHardening, TheStringTableCapIsReportedAsAWarning) {
   TempDir fixtureDir;
-  const fs::path fixture = fixtureDir.path() / "fixture.tachyon";
+  const fs::path fixture = fixtureDir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   AgentConfig cfg;
   cfg.minRingBytes = 48 << 20;
   cfg.ringSegmentBytes = 4 << 20;
   Harness h(std::make_unique<capture::MockBackend>(mockConfig(fixture)), cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("cap.tachyon", 1), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("cap.hotvane", 1), 10000)->ok);
   constexpr uint32_t kPid = 88;
   RawClient sdk;
   ASSERT_TRUE(sdk.connect(h.hello(c, kPid)));
@@ -276,20 +276,20 @@ TEST(FlightHardening, TheStringTableCapIsReportedAsAWarning) {
 
 TEST(FlightHardening, AFailedSegmentFileIsReportedAndTheCaptureCompletes) {
   TempDir fixtureDir;
-  const fs::path fixture = fixtureDir.path() / "fixture.tachyon";
+  const fs::path fixture = fixtureDir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   AgentConfig cfg;
   cfg.minRingBytes = 1 << 20;
   Harness h(std::make_unique<capture::MockBackend>(mockConfig(fixture)), cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("seg.tachyon", 1), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("seg.hotvane", 1), 10000)->ok);
   constexpr uint32_t kPid = 89;
   RawClient sdk;
   ASSERT_TRUE(sdk.connect(h.hello(c, kPid)));
   // The spool directory is <out>.inst; the second segment's name is blocked by a directory.
-  const fs::path spoolDir = h.dir.path() / "seg.tachyon.inst";
+  const fs::path spoolDir = h.dir.path() / "seg.hotvane.inst";
   ASSERT_TRUE(fs::is_directory(spoolDir));
-  fs::create_directory(spoolDir / "inst-89.ring-000002.tachyon-inst");
+  fs::create_directory(spoolDir / "inst-89.ring-000002.hotvane-inst");
 
   StreamBuilder head;
   head.header(kPid, 1'000'000'000, 1);
@@ -360,7 +360,7 @@ class GatedBackend final : public capture::ICaptureBackend {
 
 TEST(FlightHardening, ATriggerCoalescedIntoAManualFlushAnswersWithThatFlushsPath) {
   TempDir fixtureDir;
-  const fs::path fixture = fixtureDir.path() / "fixture.tachyon";
+  const fs::path fixture = fixtureDir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   auto backend = std::make_unique<GatedBackend>(mockConfig(fixture));
   GatedBackend* gate = backend.get();
@@ -370,7 +370,7 @@ TEST(FlightHardening, ATriggerCoalescedIntoAManualFlushAnswersWithThatFlushsPath
   Harness h(std::move(backend), cfg);
   Client manual = h.connect();
   Client sdk = h.connect();
-  ASSERT_TRUE(manual.call(h.startRequest("m.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(manual.call(h.startRequest("m.hotvane", 64), 10000)->ok);
 
   std::atomic<bool> manualOk{false};
   std::string manualPath;
@@ -397,7 +397,7 @@ TEST(FlightHardening, ATriggerCoalescedIntoAManualFlushAnswersWithThatFlushsPath
   ASSERT_TRUE(r->ok) << "a coalesced trigger is an accepted one: " << r->error;
   const std::string answered = std::get<CaptureSummary>(r->body).path;
   EXPECT_FALSE(answered.empty()) << "no empty path before any trigger flushed";
-  EXPECT_EQ(answered, (h.dir.path() / "slow-manual.tachyon").string()) << "it points at the manual flush";
+  EXPECT_EQ(answered, (h.dir.path() / "slow-manual.hotvane").string()) << "it points at the manual flush";
 
   gate->open();
   flusher.join();
@@ -411,7 +411,7 @@ TEST(FlightHardening, ATriggerCoalescedIntoAManualFlushAnswersWithThatFlushsPath
 
 TEST(FlightHardening, AFlushWhoseReservedFileWasReplacedIsRefusedAndNotServed) {
   TempDir fixtureDir;
-  const fs::path fixture = fixtureDir.path() / "fixture.tachyon";
+  const fs::path fixture = fixtureDir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   auto backend = std::make_unique<GatedBackend>(mockConfig(fixture));
   GatedBackend* gate = backend.get();
@@ -420,7 +420,7 @@ TEST(FlightHardening, AFlushWhoseReservedFileWasReplacedIsRefusedAndNotServed) {
   Harness h(std::move(backend), cfg);
   Client c = h.connect();
   Client other = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("swap.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("swap.hotvane", 64), 10000)->ok);
 
   std::atomic<bool> answered{false};
   Response response;
@@ -435,7 +435,7 @@ TEST(FlightHardening, AFlushWhoseReservedFileWasReplacedIsRefusedAndNotServed) {
     }
   });
   ASSERT_TRUE(gate->waitEntered(10000));
-  const fs::path reserved = h.dir.path() / "swapped.tachyon";
+  const fs::path reserved = h.dir.path() / "swapped.hotvane";
   ASSERT_TRUE(fs::exists(reserved)) << "the name was reserved before the backend started writing";
   EXPECT_EQ(fs::file_size(reserved), 0u);
   // Another local user replaces the reserved file by a different one (rename over it).
@@ -457,4 +457,4 @@ TEST(FlightHardening, AFlushWhoseReservedFileWasReplacedIsRefusedAndNotServed) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

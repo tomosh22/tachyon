@@ -1,10 +1,10 @@
-// tachyon-agent: capture control daemon. See agent.h for the state machine.
+// hotvane-agent: capture control daemon. See agent.h for the state machine.
 #include "agent/agent.h"
 #include "agent/privileges.h"
 #include "agent/stub_backend.h"
 #include "capture/mock/mock_backend.h"
 #include "capture/windows_etw/windows_etw_backend.h"
-#if TACHYON_HAVE_PERF_BACKEND
+#if HOTVANE_HAVE_PERF_BACKEND
 #include "capture/linux_perf/linux_perf_backend.h"
 #endif
 #include "control/auth.h"
@@ -25,11 +25,11 @@
 #include <thread>
 #include <vector>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <unistd.h>
 #endif
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -41,7 +41,7 @@
 
 namespace {
 
-using namespace tachyon;
+using namespace hotvane;
 
 // Exit codes.
 constexpr int kExitOk = 0;
@@ -51,7 +51,7 @@ constexpr int kExitNoPrivilege = 3;
 
 std::atomic<bool> g_stopRequested{false};
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 BOOL WINAPI consoleHandler(DWORD type) {
   switch (type) {
     case CTRL_C_EVENT:
@@ -82,11 +82,11 @@ void installSignalHandlers() {
 void printUsage() {
   std::fprintf(
       stderr,
-      "usage: tachyon-agent [--backend mock|etw|perf] [--socket PATH | --pipe NAME] [--socket-owner UID]\n"
+      "usage: hotvane-agent [--backend mock|etw|perf] [--socket PATH | --pipe NAME] [--socket-owner UID]\n"
       "                     [--log-level trace|debug|info|warn|error]\n"
       "                     [--listen HOST:PORT --token-file FILE [--allow-remote-launch] "
       "[--remote-out-dir DIR]]\n"
-      "       tachyon-agent --version | --help\n"
+      "       hotvane-agent --version | --help\n"
       "The backend defaults to this platform's real one: etw on Windows, perf on Linux. mock captures "
       "nothing;\n"
       "it replays a fixture and is for tests.\n"
@@ -95,7 +95,7 @@ void printUsage() {
       "                     [--inst-spool-mb N] [--inst-spool-dir DIR] [--keep-inst-spool]\n"
       "                     [--flush-seconds N] [--flush-coalesce-ms N] [--ring-min-mb N]\n"
       "                     [--live-window-seconds N]\n"
-      "The address defaults to $TACHYON_AGENT_PIPE or the platform default. An agent running as root on\n"
+      "The address defaults to $HOTVANE_AGENT_PIPE or the platform default. An agent running as root on\n"
       "behalf of another user (started through pkexec or sudo: $PKEXEC_UID / $SUDO_UID, or --socket-owner "
       "UID)\n"
       "hands its control socket and the SDK sockets to that user (modes stay 0600).\n"
@@ -108,7 +108,7 @@ void printUsage() {
       "traces are written (--remote-out-dir, default the working directory), and fetch only traces this "
       "agent\n"
       "produced. The mock backend copies\n"
-      "$TACHYON_MOCK_FIXTURE (or --mock-fixture) to the requested output path; in a live capture it replays "
+      "$HOTVANE_MOCK_FIXTURE (or --mock-fixture) to the requested output path; in a live capture it replays "
       "the\n"
       "fixture to the subscribers at X times real time (--mock-live-speed, default 0: nothing is emitted).\n"
       "The raw recording (<out>.etl\n"
@@ -122,9 +122,9 @@ void printUsage() {
       "and merged into the trace when the capture ends; --keep-inst-spool keeps the spool files.\n"
       "Flight recorder: a capture started with circular_mb > 0 keeps the newest instrumentation in a ring "
       "of\n"
-      "max(circular_mb, --ring-min-mb (default 64)) MiB per process. Tachyon_RequestFlush() from an\n"
+      "max(circular_mb, --ring-min-mb (default 64)) MiB per process. Hotvane_RequestFlush() from an\n"
       "instrumented process flushes the last --flush-seconds (default 10) into\n"
-      "<out dir>/<process>-<reason>-<YYYYMMDD-HHMMSS>.tachyon; triggers closer than --flush-coalesce-ms\n"
+      "<out dir>/<process>-<reason>-<YYYYMMDD-HHMMSS>.hotvane; triggers closer than --flush-coalesce-ms\n"
       "(default 2000) to the previous one are coalesced.\n"
       "Live view: a capture started with live=true streams decoded events to clients that send "
       "live_subscribe;\n"
@@ -132,7 +132,7 @@ void printUsage() {
 }
 
 struct Options {
-  std::string backend = TACHYON_PLATFORM_WINDOWS ? "etw" : "perf";
+  std::string backend = HOTVANE_PLATFORM_WINDOWS ? "etw" : "perf";
   std::string address;
   std::string logLevel;
   std::string mockFixture;
@@ -236,7 +236,7 @@ bool parseArgs(int argc, char** argv, Options& o) {
       if (!value(tmp)) return false;
       o.mockSteps = std::strtol(tmp.c_str(), nullptr, 10);
     } else {
-      std::fprintf(stderr, "tachyon-agent: unknown argument '%s'\n", a.c_str());
+      std::fprintf(stderr, "hotvane-agent: unknown argument '%s'\n", a.c_str());
       return false;
     }
   }
@@ -267,13 +267,13 @@ int main(int argc, char** argv) {
     return kExitOk;
   }
   if (opt.version) {
-    std::printf("%s\n", core::versionLine("tachyon-agent").c_str());
+    std::printf("%s\n", core::versionLine("hotvane-agent").c_str());
     return kExitOk;
   }
   if (!opt.logLevel.empty()) {
     core::LogLevel level;
     if (!parseLogLevel(opt.logLevel, level)) {
-      std::fprintf(stderr, "tachyon-agent: bad --log-level '%s'\n", opt.logLevel.c_str());
+      std::fprintf(stderr, "hotvane-agent: bad --log-level '%s'\n", opt.logLevel.c_str());
       return kExitUsage;
     }
     core::setLogLevel(level);
@@ -284,35 +284,35 @@ int main(int argc, char** argv) {
   control::AuthPolicy authPolicy;
   if (!opt.listen.empty()) {
     if (opt.tokenFile.empty()) {
-      std::fprintf(stderr, "tachyon-agent: --listen needs --token-file (a file holding the shared token)\n");
+      std::fprintf(stderr, "hotvane-agent: --listen needs --token-file (a file holding the shared token)\n");
       return kExitUsage;
     }
     auto endpoint = control::parseTcpEndpoint(opt.listen);
     if (!endpoint.ok()) {
-      std::fprintf(stderr, "tachyon-agent: bad --listen '%s': %s\n", opt.listen.c_str(),
+      std::fprintf(stderr, "hotvane-agent: bad --listen '%s': %s\n", opt.listen.c_str(),
                    endpoint.error().message.c_str());
       return kExitUsage;
     }
     auto token = control::loadTokenFile(opt.tokenFile, control::kMinAgentTokenChars);
     if (!token.ok()) {
-      std::fprintf(stderr, "tachyon-agent: refusing to listen on TCP: %s\n", token.error().message.c_str());
+      std::fprintf(stderr, "hotvane-agent: refusing to listen on TCP: %s\n", token.error().message.c_str());
       return kExitFatal;
     }
     authPolicy.token = std::move(*token);
     auto bound = control::listenTcp(*endpoint);
     if (!bound.ok()) {
-      std::fprintf(stderr, "tachyon-agent: cannot listen on %s: %s\n", opt.listen.c_str(),
+      std::fprintf(stderr, "hotvane-agent: cannot listen on %s: %s\n", opt.listen.c_str(),
                    bound.error().toString().c_str());
       return kExitFatal;
     }
     tcpListener = std::move(*bound);
     if (!control::isLoopbackHost(endpoint->host))
-      TACHYON_LOG_WARN(
+      HOTVANE_LOG_WARN(
           "agent: listening on a non-loopback address; the channel is not encrypted and the token is the "
           "only "
           "protection (use a trusted network or an SSH tunnel)");
   } else if (!opt.tokenFile.empty() || opt.allowRemoteLaunch) {
-    std::fprintf(stderr, "tachyon-agent: --token-file / --allow-remote-launch only apply with --listen\n");
+    std::fprintf(stderr, "hotvane-agent: --token-file / --allow-remote-launch only apply with --listen\n");
     return kExitUsage;
   }
 
@@ -325,20 +325,20 @@ int main(int argc, char** argv) {
     bool have = false;
     if (!opt.socketOwner.empty()) {
       if (!agent::parseSocketOwnerUid(opt.socketOwner, ownerUid)) {
-        std::fprintf(stderr, "tachyon-agent: bad --socket-owner '%s' (expected a non-zero numeric uid)\n",
+        std::fprintf(stderr, "hotvane-agent: bad --socket-owner '%s' (expected a non-zero numeric uid)\n",
                      opt.socketOwner.c_str());
         return kExitUsage;
       }
       have = true;
     } else {
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
       have = agent::socketOwnerFromEnvironment(geteuid() == 0, std::getenv("PKEXEC_UID"),
                                                std::getenv("SUDO_UID"), ownerUid);
 #endif
     }
     if (have) {
       socketOwner = agent::socketOwnerForUid(ownerUid);
-      TACHYON_LOG_INFO("agent: sockets will belong to uid {}", ownerUid);
+      HOTVANE_LOG_INFO("agent: sockets will belong to uid {}", ownerUid);
     }
   }
   std::unique_ptr<capture::ICaptureBackend> backend;
@@ -350,36 +350,36 @@ int main(int argc, char** argv) {
     cfg.live.speed = opt.mockLiveSpeed;
     backend = std::make_unique<capture::MockBackend>(cfg);
     if (!elevated)
-      TACHYON_LOG_WARN("agent: not elevated (CAP_PERFMON/root or admin); fine for the mock backend");
+      HOTVANE_LOG_WARN("agent: not elevated (CAP_PERFMON/root or admin); fine for the mock backend");
   } else if (opt.backend == "etw" || opt.backend == "perf") {
     const bool available =
-        (opt.backend == "etw") ? TACHYON_PLATFORM_WINDOWS != 0 : TACHYON_PLATFORM_LINUX != 0;
+        (opt.backend == "etw") ? HOTVANE_PLATFORM_WINDOWS != 0 : HOTVANE_PLATFORM_LINUX != 0;
     if (!available) {
-      std::fprintf(stderr, "tachyon-agent: backend '%s' not available in this build\n", opt.backend.c_str());
+      std::fprintf(stderr, "hotvane-agent: backend '%s' not available in this build\n", opt.backend.c_str());
       return kExitFatal;
     }
     if (!elevated) {
-      std::fprintf(stderr, "tachyon-agent: ENOPRIV: the '%s' backend needs %s\n", opt.backend.c_str(),
-                   TACHYON_PLATFORM_WINDOWS
+      std::fprintf(stderr, "hotvane-agent: ENOPRIV: the '%s' backend needs %s\n", opt.backend.c_str(),
+                   HOTVANE_PLATFORM_WINDOWS
                        ? "an elevated (administrator) process"
                        : "root, CAP_PERFMON, CAP_SYS_ADMIN or kernel.perf_event_paranoid <= 0 "
-                         "(run 'tachyon-cli doctor')");
+                         "(run 'hotvane-cli doctor')");
       return kExitNoPrivilege;
     }
     if (opt.backend == "etw") {
-      // Stops Tachyon sessions left behind by a crashed agent before the first capture (see EtwSession).
+      // Stops Hotvane sessions left behind by a crashed agent before the first capture (see EtwSession).
       auto orphans = capture::etw::EtwSession::cleanupOrphans();
       if (!orphans.ok()) {
-        TACHYON_LOG_WARN("agent: ETW orphan cleanup failed: {}", orphans.error().toString());
+        HOTVANE_LOG_WARN("agent: ETW orphan cleanup failed: {}", orphans.error().toString());
       } else {
         for (const std::string& n : orphans->stopped)
-          TACHYON_LOG_WARN("agent: stopped orphaned ETW session '{}'", n);
+          HOTVANE_LOG_WARN("agent: stopped orphaned ETW session '{}'", n);
       }
       capture::WindowsEtwBackendConfig etwCfg;
       etwCfg.keepRawEtl = opt.keepRaw;
       backend = std::make_unique<capture::WindowsEtwBackend>(etwCfg);
     } else {
-#if TACHYON_HAVE_PERF_BACKEND
+#if HOTVANE_HAVE_PERF_BACKEND
       capture::LinuxPerfBackendConfig perfCfg;
       perfCfg.keepRawSpool = opt.keepRaw;
       perfCfg.ringPages = static_cast<uint32_t>(opt.perfRingPages);
@@ -390,7 +390,7 @@ int main(int argc, char** argv) {
 #endif
     }
   } else {
-    std::fprintf(stderr, "tachyon-agent: unknown backend '%s' (expected mock|etw|perf)\n",
+    std::fprintf(stderr, "hotvane-agent: unknown backend '%s' (expected mock|etw|perf)\n",
                  opt.backend.c_str());
     return kExitUsage;
   }
@@ -400,7 +400,7 @@ int main(int argc, char** argv) {
 
   auto listener = control::listenOn(address, socketOwner);
   if (!listener.ok()) {
-    TACHYON_LOG_ERROR("agent: cannot listen on {}: {}", address, listener.error().toString());
+    HOTVANE_LOG_ERROR("agent: cannot listen on {}: {}", address, listener.error().toString());
     return kExitFatal;
   }
 
@@ -419,11 +419,11 @@ int main(int argc, char** argv) {
   // directory owned by another user could still have its files replaced by the owner: refuse that one.
   if (tcpListener) {
     if (const std::string unsafe = agent::remoteOutDirProblem(cfg.remoteOutDir); !unsafe.empty()) {
-      TACHYON_LOG_ERROR("agent: refusing --listen: remote output directory: {}", unsafe);
+      HOTVANE_LOG_ERROR("agent: refusing --listen: remote output directory: {}", unsafe);
       return kExitUsage;
     }
     if (const std::string shared = agent::remoteOutDirWarning(cfg.remoteOutDir); !shared.empty())
-      TACHYON_LOG_WARN("agent: remote output directory: {}", shared);
+      HOTVANE_LOG_WARN("agent: remote output directory: {}", shared);
   }
   cfg.maxInstSpoolBytes = static_cast<uint64_t>(opt.instSpoolMb) << 20;
   cfg.instSpoolRoot = opt.instSpoolDir;
@@ -443,16 +443,16 @@ int main(int argc, char** argv) {
 
   installSignalHandlers();
   server.start();
-  TACHYON_LOG_INFO("tachyon-agent listening on {} (backend {})", address, opt.backend);
+  HOTVANE_LOG_INFO("hotvane-agent listening on {} (backend {})", address, opt.backend);
   if (!tcpAddress.empty())
-    TACHYON_LOG_INFO(
-        "tachyon-agent listening on TCP {} (unencrypted, token authentication; remote launch {}; remote "
+    HOTVANE_LOG_INFO(
+        "hotvane-agent listening on TCP {} (unencrypted, token authentication; remote launch {}; remote "
         "traces go to {})",
         tcpAddress, opt.allowRemoteLaunch ? "ALLOWED" : "disabled", cfg.remoteOutDir.string());
 
   while (!g_stopRequested.load()) std::this_thread::sleep_for(std::chrono::milliseconds(50));
 
-  TACHYON_LOG_INFO("agent: shutting down");
+  HOTVANE_LOG_INFO("agent: shutting down");
   server.stop();
   agentCore.shutdown();
   return kExitOk;

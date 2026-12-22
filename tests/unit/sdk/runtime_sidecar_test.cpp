@@ -2,14 +2,14 @@
 #include "core/time.h"
 #include "runtime_fixture.h"
 
-#include <tachyon/tachyon.h>
+#include <hotvane/hotvane.h>
 
 #include <cstring>
 #include <set>
 #include <string>
 #include <thread>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 using inst::FrameType;
@@ -26,8 +26,8 @@ std::vector<const Event*> byType(const ParsedStream& ps, FrameType type) {
 TEST_F(SidecarTest, HeaderDescribesTheProcessAndClock) {
   const auto path = startSidecar();
   const uint64_t before = core::nowTicks();
-  Tachyon_BeginEvent("x", nullptr, TACHYON_DEFAULT_COLOR);
-  (void)Tachyon_EndEvent();
+  Hotvane_BeginEvent("x", nullptr, HOTVANE_DEFAULT_COLOR);
+  (void)Hotvane_EndEvent();
   const ParsedStream ps = finishAndParse(path);
   EXPECT_TRUE(ps.errors.empty()) << (ps.errors.empty() ? "" : ps.errors.front());
   ASSERT_TRUE(ps.headerSeen);
@@ -35,7 +35,7 @@ TEST_F(SidecarTest, HeaderDescribesTheProcessAndClock) {
   EXPECT_EQ(+ps.header.wire_version, inst::kWireVersion);
   EXPECT_EQ(+ps.header.pid, sdk_testing::currentPidValue());
   EXPECT_EQ(+ps.header.clock_frequency_hz, core::ticksFrequency());
-  EXPECT_EQ(+ps.header.api_version, static_cast<uint32_t>(TACHYON_API_VERSION));
+  EXPECT_EQ(+ps.header.api_version, static_cast<uint32_t>(HOTVANE_API_VERSION));
 #if defined(_WIN32)
   EXPECT_EQ(+ps.header.platform, static_cast<uint32_t>(inst::Platform::Windows));
 #else
@@ -47,25 +47,25 @@ TEST_F(SidecarTest, HeaderDescribesTheProcessAndClock) {
 
 TEST_F(SidecarTest, AllRecordKindsRoundTrip) {
   const auto path = startSidecar();
-  Tachyon_SetCurrentThreadName("main-test-thread");
+  Hotvane_SetCurrentThreadName("main-test-thread");
   const uint32_t tid = sdk_testing::osThreadId();
 
-  Tachyon_BeginEvent("outer", "payload", 0x11223344u);
-  Tachyon_BeginEvent_N("inner-and-more", 5, "datum", 3, TACHYON_MAKE_COLOR(1, 2, 3));
-  (void)Tachyon_EndEvent();
-  (void)Tachyon_EndEvent();
-  Tachyon_FrameMark("frame", 42);
-  Tachyon_Marker("marker", "marker-data", 0xAABBCCDDu);
-  Tachyon_Marker("marker-no-data", nullptr, 0);
-  Tachyon_Plot("plot", 2.5);
+  Hotvane_BeginEvent("outer", "payload", 0x11223344u);
+  Hotvane_BeginEvent_N("inner-and-more", 5, "datum", 3, HOTVANE_MAKE_COLOR(1, 2, 3));
+  (void)Hotvane_EndEvent();
+  (void)Hotvane_EndEvent();
+  Hotvane_FrameMark("frame", 42);
+  Hotvane_Marker("marker", "marker-data", 0xAABBCCDDu);
+  Hotvane_Marker("marker-no-data", nullptr, 0);
+  Hotvane_Plot("plot", 2.5);
   int lock = 0;
-  Tachyon_LockAcquireBegin(&lock, "my lock");
-  Tachyon_LockAcquireEnd(&lock);
-  Tachyon_LockAcquireBegin(&lock, nullptr);
-  Tachyon_LockAcquireEnd(&lock);
+  Hotvane_LockAcquireBegin(&lock, "my lock");
+  Hotvane_LockAcquireEnd(&lock);
+  Hotvane_LockAcquireBegin(&lock, nullptr);
+  Hotvane_LockAcquireEnd(&lock);
   {
-    TACHYON_SCOPE_DATA("macro-scope", "macro-data");
-    TACHYON_LOCK_SCOPE(lock, "macro lock");
+    HOTVANE_SCOPE_DATA("macro-scope", "macro-data");
+    HOTVANE_LOCK_SCOPE(lock, "macro lock");
   }
 
   const ParsedStream ps = finishAndParse(path);
@@ -89,15 +89,15 @@ TEST_F(SidecarTest, AllRecordKindsRoundTrip) {
   EXPECT_NE(begins[0]->caller, 0u);
   EXPECT_EQ(begins[1]->id, "inner");  // _N: length-limited id
   EXPECT_EQ(begins[1]->data, "dat");
-  EXPECT_EQ(begins[1]->color, TACHYON_MAKE_COLOR(1, 2, 3));
+  EXPECT_EQ(begins[1]->color, HOTVANE_MAKE_COLOR(1, 2, 3));
   char hex[40];
   std::snprintf(hex, sizeof(hex), "0x%llx",
                 static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(&lock)));
   EXPECT_EQ(begins[2]->id, "my lock");
   EXPECT_EQ(begins[2]->data, hex);
-  EXPECT_EQ(begins[2]->color, static_cast<uint32_t>(TACHYON_LOCK_COLOR_SENTINEL));
-  EXPECT_EQ(begins[3]->id, "Tachyon.LockAcquire");
-  EXPECT_EQ(begins[3]->color, static_cast<uint32_t>(TACHYON_LOCK_COLOR_SENTINEL));
+  EXPECT_EQ(begins[2]->color, static_cast<uint32_t>(HOTVANE_LOCK_COLOR_SENTINEL));
+  EXPECT_EQ(begins[3]->id, "Hotvane.LockAcquire");
+  EXPECT_EQ(begins[3]->color, static_cast<uint32_t>(HOTVANE_LOCK_COLOR_SENTINEL));
   EXPECT_EQ(begins[4]->id, "macro-scope");
   EXPECT_EQ(begins[4]->data, "macro-data");
   EXPECT_EQ(begins[5]->id, "macro lock");
@@ -134,8 +134,8 @@ TEST_F(SidecarTest, StringsAreDefinedOncePerStream) {
   for (int t = 0; t < 4; ++t) {
     threads.emplace_back([] {
       for (int i = 0; i < 1000; ++i) {
-        Tachyon_BeginEvent(kShared, nullptr, TACHYON_DEFAULT_COLOR);
-        (void)Tachyon_EndEvent();
+        Hotvane_BeginEvent(kShared, nullptr, HOTVANE_DEFAULT_COLOR);
+        (void)Hotvane_EndEvent();
       }
     });
   }
@@ -152,12 +152,12 @@ TEST_F(SidecarTest, StringsAreDefinedOncePerStream) {
 TEST_F(SidecarTest, SamePointerWithDifferentLengthsGetsDistinctKeys) {
   const auto path = startSidecar();
   static const char kText[] = "abcdefgh";
-  Tachyon_BeginEvent_N(kText, 3, nullptr, 0, 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_BeginEvent_N(kText, 6, nullptr, 0, 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_BeginEvent(kText, nullptr, 0);
-  (void)Tachyon_EndEvent();
+  Hotvane_BeginEvent_N(kText, 3, nullptr, 0, 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_BeginEvent_N(kText, 6, nullptr, 0, 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_BeginEvent(kText, nullptr, 0);
+  (void)Hotvane_EndEvent();
   const ParsedStream ps = finishAndParse(path);
   ASSERT_TRUE(ps.errors.empty()) << ps.errors.front();
   const auto begins = byType(ps, FrameType::ScopeBegin);
@@ -180,8 +180,8 @@ TEST_F(SidecarTest, ManyDistinctIdsExceedingThePerThreadTable) {
   for (int i = 0; i < 3000; ++i) ids.push_back("id-" + std::to_string(i));  // stable storage
   for (int round = 0; round < 2; ++round) {
     for (const std::string& id : ids) {
-      Tachyon_BeginEvent(id.c_str(), nullptr, 0);
-      (void)Tachyon_EndEvent();
+      Hotvane_BeginEvent(id.c_str(), nullptr, 0);
+      (void)Hotvane_EndEvent();
     }
   }
   const ParsedStream ps = finishAndParse(path);
@@ -198,15 +198,15 @@ TEST_F(SidecarTest, ManyDistinctIdsExceedingThePerThreadTable) {
 TEST_F(SidecarTest, DataAndNamesAreTruncated) {
   const auto path = startSidecar();
   const std::string big(6000, 'x');
-  Tachyon_BeginEvent("trunc", big.c_str(), 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_BeginEvent_N("truncN", 6, big.data(), 5000, 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_Marker("trunc-marker", big.c_str(), 0);
+  Hotvane_BeginEvent("trunc", big.c_str(), 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_BeginEvent_N("truncN", 6, big.data(), 5000, 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_Marker("trunc-marker", big.c_str(), 0);
   const std::string longName(1000, 'n');
-  Tachyon_SetCurrentThreadName(longName.c_str());
-  Tachyon_BeginEvent(nullptr, nullptr, 0);  // null id is tolerated
-  (void)Tachyon_EndEvent();
+  Hotvane_SetCurrentThreadName(longName.c_str());
+  Hotvane_BeginEvent(nullptr, nullptr, 0);  // null id is tolerated
+  (void)Hotvane_EndEvent();
   const ParsedStream ps = finishAndParse(path);
   ASSERT_TRUE(ps.errors.empty()) << ps.errors.front();
   const auto begins = byType(ps, FrameType::ScopeBegin);
@@ -230,9 +230,9 @@ TEST_F(SidecarTest, ThreadNamesAndConcurrentFirstUse) {
       tids[static_cast<size_t>(t)] = sdk_testing::osThreadId();
       while (!go.load()) std::this_thread::yield();
       const std::string name = "worker-" + std::to_string(t);
-      Tachyon_SetCurrentThreadName_N(name.data(), static_cast<uint16_t>(name.size()));
-      Tachyon_BeginEvent("work", name.c_str(), 0);
-      (void)Tachyon_EndEvent();
+      Hotvane_SetCurrentThreadName_N(name.data(), static_cast<uint16_t>(name.size()));
+      Hotvane_BeginEvent("work", name.c_str(), 0);
+      (void)Hotvane_EndEvent();
     });
   }
   go = true;
@@ -251,22 +251,22 @@ TEST_F(SidecarTest, ThreadNamesAndConcurrentFirstUse) {
 
 TEST_F(SidecarTest, FiberEventsAndScopeStateAcrossSwitches) {
   const auto path = startSidecar();
-  Tachyon_RegisterFiber(1);
-  Tachyon_RegisterFiber(2);
-  Tachyon_BeginEvent("fiber1-scope", nullptr, 0);
-  Tachyon_BeginFiberSwitch(1, 2);
+  Hotvane_RegisterFiber(1);
+  Hotvane_RegisterFiber(2);
+  Hotvane_BeginEvent("fiber1-scope", nullptr, 0);
+  Hotvane_BeginFiberSwitch(1, 2);
   // Another thread resumes fiber 1 and ends its scope there.
   std::thread other([] {
-    Tachyon_EndFiberSwitch(1);
-    (void)Tachyon_EndEvent();
-    Tachyon_BeginFiberSwitch(1, 2);
+    Hotvane_EndFiberSwitch(1);
+    (void)Hotvane_EndEvent();
+    Hotvane_BeginFiberSwitch(1, 2);
   });
   other.join();
-  Tachyon_EndFiberSwitch(2);
-  Tachyon_BeginEvent("fiber2-scope", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_UnregisterFiber(1);
-  Tachyon_UnregisterFiber(2);
+  Hotvane_EndFiberSwitch(2);
+  Hotvane_BeginEvent("fiber2-scope", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_UnregisterFiber(1);
+  Hotvane_UnregisterFiber(2);
   const ParsedStream ps = finishAndParse(path);
   ASSERT_TRUE(ps.errors.empty()) << ps.errors.front();
   // Ordering across threads is only guaranteed per thread, so select by kind and thread.
@@ -300,9 +300,9 @@ TEST_F(SidecarTest, FiberEventsAndScopeStateAcrossSwitches) {
 TEST_F(SidecarTest, NestingDeeperThanTheTrackedLimitIsCountedAsDropped) {
   const auto path = startSidecar();
   constexpr int kDepth = 300;
-  for (int i = 0; i < kDepth; ++i) Tachyon_BeginEvent("deep", nullptr, 0);
-  for (int i = 0; i < kDepth; ++i) (void)Tachyon_EndEvent();
-  const uint64_t dropped = Tachyon_Internal_ThreadDropCount();
+  for (int i = 0; i < kDepth; ++i) Hotvane_BeginEvent("deep", nullptr, 0);
+  for (int i = 0; i < kDepth; ++i) (void)Hotvane_EndEvent();
+  const uint64_t dropped = Hotvane_Internal_ThreadDropCount();
   const ParsedStream ps = finishAndParse(path);
   ASSERT_TRUE(ps.errors.empty()) << ps.errors.front();
   EXPECT_EQ(byType(ps, FrameType::ScopeBegin).size(), 256u);
@@ -314,31 +314,31 @@ TEST_F(SidecarTest, NestingDeeperThanTheTrackedLimitIsCountedAsDropped) {
 }
 
 TEST_F(SidecarTest, RingSizeFromEnvironment) {
-  sdk_testing::setEnv("TACHYON_RING_KB", "100");
+  sdk_testing::setEnv("HOTVANE_RING_KB", "100");
   startSidecar();
-  Tachyon_BeginEvent("x", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  EXPECT_EQ(Tachyon_Internal_RingBytes(), 128u * 1024);  // rounded up to a power of two
-  sdk_testing::setEnv("TACHYON_RING_KB", "1");
-  startSidecar("second.tachyon-inst");
-  Tachyon_BeginEvent("x", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  EXPECT_EQ(Tachyon_Internal_RingBytes(), 16u * 1024);  // clamped to the minimum
-  sdk_testing::unsetEnv("TACHYON_RING_KB");
-  startSidecar("third.tachyon-inst");
-  Tachyon_BeginEvent("x", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  EXPECT_EQ(Tachyon_Internal_RingBytes(), 64u * 1024);  // default
+  Hotvane_BeginEvent("x", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  EXPECT_EQ(Hotvane_Internal_RingBytes(), 128u * 1024);  // rounded up to a power of two
+  sdk_testing::setEnv("HOTVANE_RING_KB", "1");
+  startSidecar("second.hotvane-inst");
+  Hotvane_BeginEvent("x", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  EXPECT_EQ(Hotvane_Internal_RingBytes(), 16u * 1024);  // clamped to the minimum
+  sdk_testing::unsetEnv("HOTVANE_RING_KB");
+  startSidecar("third.hotvane-inst");
+  Hotvane_BeginEvent("x", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  EXPECT_EQ(Hotvane_Internal_RingBytes(), 64u * 1024);  // default
 }
 
 TEST_F(SidecarTest, DefaultSidecarPathIsExeNameAndPidInCwd) {
-  sdk_testing::unsetEnv("TACHYON_SIDECAR");
-  Tachyon_Internal_Restart();
-  ASSERT_EQ(Tachyon_Internal_WaitReady(5000), 2);
-  Tachyon_BeginEvent("x", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  const std::filesystem::path path = Tachyon_Internal_SidecarPath();
-  const std::string suffix = "-" + std::to_string(sdk_testing::currentPidValue()) + ".tachyon-inst";
+  sdk_testing::unsetEnv("HOTVANE_SIDECAR");
+  Hotvane_Internal_Restart();
+  ASSERT_EQ(Hotvane_Internal_WaitReady(5000), 2);
+  Hotvane_BeginEvent("x", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  const std::filesystem::path path = Hotvane_Internal_SidecarPath();
+  const std::string suffix = "-" + std::to_string(sdk_testing::currentPidValue()) + ".hotvane-inst";
   EXPECT_EQ(std::filesystem::weakly_canonical(path.parent_path()), std::filesystem::weakly_canonical(m_dir));
   ASSERT_GE(path.filename().string().size(), suffix.size());
   EXPECT_EQ(path.filename().string().substr(path.filename().string().size() - suffix.size()), suffix);
@@ -357,52 +357,52 @@ TEST_F(SidecarTest, ShutdownWhileOtherThreadsAreStillEmittingIsSafe) {
     threads.emplace_back([&] {
       ++started;
       while (!stop.load()) {
-        Tachyon_BeginEvent("busy", "d", 0);
-        (void)Tachyon_EndEvent();
+        Hotvane_BeginEvent("busy", "d", 0);
+        (void)Hotvane_EndEvent();
       }
     });
   }
   while (started.load() < 4) std::this_thread::yield();
   std::this_thread::sleep_for(std::chrono::milliseconds(30));
-  Tachyon_Internal_Shutdown();  // what the atexit handler does
+  Hotvane_Internal_Shutdown();  // what the atexit handler does
   std::this_thread::sleep_for(std::chrono::milliseconds(10));
   stop = true;
   for (auto& t : threads) t.join();
   const ParsedStream ps = ParsedStream::parse(sdk_testing::readFile(path));
   EXPECT_TRUE(ps.errors.empty()) << (ps.errors.empty() ? "" : ps.errors.front());
   EXPECT_GT(byType(ps, FrameType::ScopeBegin).size(), 0u);
-  EXPECT_EQ(Tachyon_IsConnected(), 0);
+  EXPECT_EQ(Hotvane_IsConnected(), 0);
 }
 
 // ---- runtime disabled -------------------------------------------------------------------------------------
 
 TEST_F(SidecarTest, DisabledByEnvironmentRecordsNothingAndAllocatesNothing) {
-  sdk_testing::setEnv("TACHYON_DISABLE", "1");
-  sdk_testing::setEnv("TACHYON_SIDECAR", (m_dir / "never.tachyon-inst").string());
-  Tachyon_Internal_Restart();
-  Tachyon_SetCurrentThreadName("ignored");
-  Tachyon_BeginEvent("x", "y", 0);
-  (void)Tachyon_EndEvent();
-  Tachyon_FrameMark("f", 1);
-  Tachyon_Marker("m", nullptr, 0);
-  Tachyon_Plot("p", 1.0);
-  Tachyon_RegisterFiber(1);
-  Tachyon_LockAcquireBegin(&m_dir, nullptr);
-  Tachyon_LockAcquireEnd(&m_dir);
-  EXPECT_EQ(Tachyon_Internal_RingBytes(), 0u);  // no ring was allocated
-  EXPECT_EQ(Tachyon_IsConnected(), 0);
-  EXPECT_EQ(Tachyon_RequestFlush("nope"), 0);
-  EXPECT_EQ(Tachyon_Internal_WaitReady(100), 0);
-  EXPECT_FALSE(std::filesystem::exists(m_dir / "never.tachyon-inst"));
+  sdk_testing::setEnv("HOTVANE_DISABLE", "1");
+  sdk_testing::setEnv("HOTVANE_SIDECAR", (m_dir / "never.hotvane-inst").string());
+  Hotvane_Internal_Restart();
+  Hotvane_SetCurrentThreadName("ignored");
+  Hotvane_BeginEvent("x", "y", 0);
+  (void)Hotvane_EndEvent();
+  Hotvane_FrameMark("f", 1);
+  Hotvane_Marker("m", nullptr, 0);
+  Hotvane_Plot("p", 1.0);
+  Hotvane_RegisterFiber(1);
+  Hotvane_LockAcquireBegin(&m_dir, nullptr);
+  Hotvane_LockAcquireEnd(&m_dir);
+  EXPECT_EQ(Hotvane_Internal_RingBytes(), 0u);  // no ring was allocated
+  EXPECT_EQ(Hotvane_IsConnected(), 0);
+  EXPECT_EQ(Hotvane_RequestFlush("nope"), 0);
+  EXPECT_EQ(Hotvane_Internal_WaitReady(100), 0);
+  EXPECT_FALSE(std::filesystem::exists(m_dir / "never.hotvane-inst"));
 }
 
 TEST_F(SidecarTest, NoAgentAndSidecarOffDisablesRecording) {
-  sdk_testing::setEnv("TACHYON_SIDECAR", "off");
-  Tachyon_Internal_Restart();
-  EXPECT_EQ(Tachyon_Internal_WaitReady(5000), 0);
-  Tachyon_BeginEvent("x", nullptr, 0);
-  (void)Tachyon_EndEvent();
-  EXPECT_EQ(Tachyon_IsConnected(), 0);
+  sdk_testing::setEnv("HOTVANE_SIDECAR", "off");
+  Hotvane_Internal_Restart();
+  EXPECT_EQ(Hotvane_Internal_WaitReady(5000), 0);
+  Hotvane_BeginEvent("x", nullptr, 0);
+  (void)Hotvane_EndEvent();
+  EXPECT_EQ(Hotvane_IsConnected(), 0);
   size_t files = 0;
   for (const auto& entry : std::filesystem::directory_iterator(m_dir)) {
     (void)entry;
@@ -412,4 +412,4 @@ TEST_F(SidecarTest, NoAgentAndSidecarOffDisablesRecording) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

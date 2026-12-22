@@ -4,7 +4,7 @@
 
 #include <cstdio>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -98,4 +98,4 @@ std::optional<SymbolKey> symbolKeyFor(const model::Module& module) {
   return k;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

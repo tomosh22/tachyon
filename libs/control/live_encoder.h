@@ -41,7 +41,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 struct LiveEncoderConfig {
   uint32_t windowSeconds = 30;
@@ -162,4 +162,4 @@ class LiveEncoder final : public capture::ILiveSink {
   std::shared_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

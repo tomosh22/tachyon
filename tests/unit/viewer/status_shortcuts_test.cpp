@@ -5,9 +5,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 

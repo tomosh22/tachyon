@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <filesystem>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 // Budgets: local best was 16 ms cold (4 modules, 929 frames) and 2.3 ns/lookup memoized; the asserted limits
@@ -24,8 +24,8 @@ double secondsSince(std::chrono::steady_clock::time_point t0) {
 }
 
 TEST(SymbolsPerf, ResolveAllFramesOfMedium) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  auto loaded = model::TraceModel::load(dir / "medium.tachyon");
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  auto loaded = model::TraceModel::load(dir / "medium.hotvane");
   ASSERT_TRUE(loaded.ok());
   model::TraceModel m = std::move(loaded).value();
   const size_t frames = m.frames.size();
@@ -64,4 +64,4 @@ TEST(SymbolsPerf, ResolveAllFramesOfMedium) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

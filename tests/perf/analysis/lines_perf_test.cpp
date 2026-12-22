@@ -12,7 +12,7 @@
 #include <filesystem>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 double seconds(std::chrono::steady_clock::time_point t0) {
@@ -20,9 +20,9 @@ double seconds(std::chrono::steady_clock::time_point t0) {
 }
 
 TEST(LinesPerf, MediumLinesAndInstructionsForTheTopFunction) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  if (!std::filesystem::exists(dir / "medium.tachyon")) GTEST_SKIP() << "medium fixture not generated";
-  auto loaded = model::TraceModel::load(dir / "medium.tachyon");
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  if (!std::filesystem::exists(dir / "medium.hotvane")) GTEST_SKIP() << "medium fixture not generated";
+  auto loaded = model::TraceModel::load(dir / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -99,4 +99,4 @@ TEST(LinesPerf, Disassemble64KbFunction) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

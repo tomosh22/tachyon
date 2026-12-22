@@ -1,8 +1,8 @@
-# Releasing Tachyon
+# Releasing Hotvane
 
 ## Make a release
 
-1. Set the version in `CMakeLists.txt` (`project(tachyon VERSION ...)`) and add a section to `CHANGELOG.md`.
+1. Set the version in `CMakeLists.txt` (`project(hotvane VERSION ...)`) and add a section to `CHANGELOG.md`.
 2. Merge to `main` and wait for CI. It builds the packages, installs them, records the demo program with them and
    uninstalls them, on both systems.
 3. Push the tag: `git tag v0.9.0 && git push origin v0.9.0`.
@@ -19,11 +19,11 @@ The `release` workflow refuses to run until the first three are done.
 
 | What | Where |
 |---|---|
-| Publisher name and support address | repository variables `TACHYON_VENDOR` and `TACHYON_SUPPORT_CONTACT` |
+| Publisher name and support address | repository variables `HOTVANE_VENDOR` and `HOTVANE_SUPPORT_CONTACT` |
 | Licence agreement | `packaging/EULA.txt`: a draft with `[[placeholders]]`, for a lawyer to review |
 | Changelog | `CHANGELOG.md` |
-| Code signing | The Windows programs are not signed, so SmartScreen warns about them. With a certificate, set the repository variable `TACHYON_SIGN_COMMAND` (see `packaging/windows/sign.ps1`) and, if needed, the secret `TACHYON_SIGN_SECRET`. |
-| Product name | Python 3.15 contains a sampling profiler that is also called Tachyon (`profiling.sampling`, PEP 799), and Debian has a ray tracer of that name. Have the name checked. |
+| Code signing | The Windows programs are not signed, so SmartScreen warns about them. With a certificate, set the repository variable `HOTVANE_SIGN_COMMAND` (see `packaging/windows/sign.ps1`) and, if needed, the secret `HOTVANE_SIGN_SECRET`. |
+| Product name | No domain, package or product called Hotvane was found in December 2026, but the trademark registers were not searched. Search USPTO, TMview and WIPO (classes 9 and 42), have a lawyer confirm it, and register the domain. |
 | Licence keys and payment | There is no licence check in the programs. Decide whether to add one or to sell on trust. |
 | This repository | It is public and has no licence file. Decide whether it should be private. |
 | Real machines | The verification queue in [PROGRESS.md](PROGRESS.md): a Windows desktop, a real GPU, high DPI, a real engine. |

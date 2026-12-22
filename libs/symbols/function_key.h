@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <functional>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Pseudo-module of instrumentation scopes: FunctionKey{kScopeModule, StringIdx of the scope id in the TRACE's
 // string table (TraceModel::strings)}.
@@ -62,7 +62,7 @@ FunctionKey functionKeyFor(const SymbolService& symbols, FrameIdx frame, bool ex
 // per {module, rva}).
 FunctionKey functionKeyForCaller(const SymbolService& symbols, FrameIdx frame, bool expandInline = false);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols
 
 template <>
-struct std::hash<tachyon::symbols::FunctionKey> : tachyon::symbols::FunctionKeyHash {};
+struct std::hash<hotvane::symbols::FunctionKey> : hotvane::symbols::FunctionKeyHash {};

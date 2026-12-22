@@ -12,7 +12,7 @@
 #include <optional>
 #include <vector>
 
-namespace tachyon::analysis::detail {
+namespace hotvane::analysis::detail {
 
 // A frame of a stack that belongs to the function, with the lookup variant it was matched by.
 struct FunctionHit {
@@ -104,4 +104,4 @@ class StackPass {
 Result<std::shared_ptr<const std::vector<NodeWeight>>> nodeWeightsFor(const QueryContext& ctx,
                                                                       const ResolvedFilter& f, Cancel cancel);
 
-}  // namespace tachyon::analysis::detail
+}  // namespace hotvane::analysis::detail

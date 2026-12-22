@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct CaptureForm {
   capture::CaptureMode mode = capture::CaptureMode::Launch;
@@ -28,7 +28,7 @@ struct CaptureForm {
   bool followChildren = false;
   std::string childFilter;
   bool kernelStacks = true;
-  std::string outPath;  // empty = <captures dir>/<stem>-<YYYYMMDD-HHMMSS>.tachyon
+  std::string outPath;  // empty = <captures dir>/<stem>-<YYYYMMDD-HHMMSS>.hotvane
   // WP-61: the agent is on another machine. exe / cwd are paths there (not checked against this file
   // system), and outPath is only a file name for the agent to use in its own output directory.
   bool remote = false;
@@ -71,4 +71,4 @@ Result<control::StartRequest> buildStartRequest(const CaptureForm& form,
 // Thread-safe: pure function. "launch /path/app", "attach pid 12 (name)", "system".
 std::string describeTarget(const CaptureForm& form);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

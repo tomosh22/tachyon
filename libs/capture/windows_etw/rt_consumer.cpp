@@ -10,7 +10,7 @@
 #include <thread>
 #include <utility>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -22,7 +22,7 @@
 
 #include <string>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 static_assert(sizeof(etlconvert::Guid) == sizeof(GUID));
 
@@ -177,7 +177,7 @@ void RealTimeConsumer::stop(std::chrono::milliseconds drain) {
       CloseTrace(s.handle);
       lock.lock();
       if (!s.cv.wait_for(lock, std::chrono::seconds(10), [&] { return s.done; }))
-        TACHYON_LOG_WARN("etw: the real-time consumer thread did not return after CloseTrace");
+        HOTVANE_LOG_WARN("etw: the real-time consumer thread did not return after CloseTrace");
     } else {
       lock.unlock();
       CloseTrace(s.handle);
@@ -203,13 +203,13 @@ RealTimeConsumerStats RealTimeConsumer::stats() const {
   return st;
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
-#else  // !TACHYON_PLATFORM_WINDOWS
+#else  // !HOTVANE_PLATFORM_WINDOWS
 
 #include <chrono>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 uint64_t traceClockNow() {
   return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -239,6 +239,6 @@ RealTimeConsumerStats RealTimeConsumer::stats() const {
 void RealTimeConsumer::waitQuiet(std::chrono::milliseconds, std::chrono::milliseconds,
                                  std::chrono::milliseconds) {}
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
 #endif

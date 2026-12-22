@@ -5,7 +5,7 @@
 
 #include <cstring>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 StringTable::StringTable() {
   m_offsets.push_back(0);
@@ -90,4 +90,4 @@ Result<void> StringTable::deserializeAppend(std::span<const std::byte> payload, 
   return ok();
 }
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

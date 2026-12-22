@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // WP-67e: System follows the operating system's light / dark preference (see os_theme.h).
 enum class ThemeKind : uint8_t { System, Light, Dark };
@@ -24,7 +24,7 @@ struct CaptureSettings {
   std::string capturesDir;
   // Agent address (socket path / pipe name); empty = control::defaultAgentAddress().
   std::string agentAddress;
-  // Agent executable; empty = tachyon-agent next to the viewer binary.
+  // Agent executable; empty = hotvane-agent next to the viewer binary.
   std::string agentExe;
   // Backend of an agent started by the viewer: "mock", "perf" or "etw"; empty = etw on Windows, perf on
   // Linux.
@@ -61,7 +61,7 @@ struct Settings {
   // locator and scanned for `*.symbols.json`; a `.json` file is registered as a symbol file override; any
   // other file is offered to the locator (used when its name matches the wanted symbol file).
   std::vector<std::string> symbolSearchPaths;
-  std::string cacheDir;  // empty = <user cache dir>/tachyon/symbols (paths.h: defaultSymbolCacheDir)
+  std::string cacheDir;  // empty = <user cache dir>/hotvane/symbols (paths.h: defaultSymbolCacheDir)
   // WP-34/45: how debug-info source paths map to files on this machine. `sourcePathMappings` are prefix
   // rules (SourceLocator remaps, tried in order); `sourceRoots` are directories searched by the trailing
   // components of the debug path. "Locate file..." in the Source panel appends to them.
@@ -120,4 +120,4 @@ struct Settings {
 // Thread-safe: pure functions.
 const char* themeName(ThemeKind theme);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

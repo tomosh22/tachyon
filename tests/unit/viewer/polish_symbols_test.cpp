@@ -13,20 +13,20 @@
 #include <unistd.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 
-// <root>/trace/tiny.tachyon without a sidecar and <root>/syms with `count` copies of tiny.symbols.json (every
+// <root>/trace/tiny.hotvane without a sidecar and <root>/syms with `count` copies of tiny.symbols.json (every
 // copy describes the same modules), named so that the real match sorts last.
 struct BigLayout {
   BigLayout(const std::string& name, size_t count) : root(name) {
     std::error_code ec;
     fs::create_directories(root.path() / "trace", ec);
     fs::create_directories(symsDir(), ec);
-    fs::copy_file(fixture("tiny.tachyon"), trace(), ec);
+    fs::copy_file(fixture("tiny.hotvane"), trace(), ec);
     EXPECT_FALSE(ec);
     for (size_t i = 0; i < count; ++i) {
       char buf[64];
@@ -35,7 +35,7 @@ struct BigLayout {
       EXPECT_FALSE(ec);
     }
   }
-  fs::path trace() const { return root.path() / "trace" / "tiny.tachyon"; }
+  fs::path trace() const { return root.path() / "trace" / "tiny.hotvane"; }
   fs::path symsDir() const { return root.path() / "syms"; }
   TempDir root;
 };

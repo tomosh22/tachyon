@@ -1,4 +1,4 @@
-// WP-73 (Linux): the SDK <-> agent Unix socket path against a real tachyon-agent process with the mock
+// WP-73 (Linux): the SDK <-> agent Unix socket path against a real hotvane-agent process with the mock
 // backend. Covers the socket file and directory permissions, the SDK stream arriving through the agent (and
 // not through a sidecar file), the SO_PEERCRED check that ties an inst_hello to the connecting process, and
 // the refusal of connections from another uid. The same path with real sampling is in
@@ -28,7 +28,7 @@
 #include <set>
 #include <thread>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 namespace fs = std::filesystem;
@@ -36,16 +36,16 @@ using agent::testing_util::Process;
 using agent::testing_util::readTextFile;
 using control::testing_util::TempDir;
 
-// Sets TACHYON_AGENT_PIPE / TACHYON_SIDECAR for the children spawned inside its lifetime.
+// Sets HOTVANE_AGENT_PIPE / HOTVANE_SIDECAR for the children spawned inside its lifetime.
 class ScopedEnv {
  public:
   ScopedEnv(const std::string& agentAddress, const std::string& sidecar) {
-    ::setenv("TACHYON_AGENT_PIPE", agentAddress.c_str(), 1);
-    ::setenv("TACHYON_SIDECAR", sidecar.c_str(), 1);
+    ::setenv("HOTVANE_AGENT_PIPE", agentAddress.c_str(), 1);
+    ::setenv("HOTVANE_SIDECAR", sidecar.c_str(), 1);
   }
   ~ScopedEnv() {
-    ::unsetenv("TACHYON_AGENT_PIPE");
-    ::unsetenv("TACHYON_SIDECAR");
+    ::unsetenv("HOTVANE_AGENT_PIPE");
+    ::unsetenv("HOTVANE_SIDECAR");
   }
 };
 
@@ -60,12 +60,12 @@ bool isSocket(const fs::path& p) {
   return ::stat(p.c_str(), &st) == 0 && S_ISSOCK(st.st_mode);
 }
 
-// The first tachyon-inst-<pid>.sock in `dir`, or an empty path.
+// The first hotvane-inst-<pid>.sock in `dir`, or an empty path.
 fs::path findInstSocket(const fs::path& dir) {
   std::error_code ec;
   for (const auto& entry : fs::directory_iterator(dir, ec)) {
     const std::string name = entry.path().filename().string();
-    if (name.rfind("tachyon-inst-", 0) == 0 && name.size() > 5 && name.substr(name.size() - 5) == ".sock" &&
+    if (name.rfind("hotvane-inst-", 0) == 0 && name.size() > 5 && name.substr(name.size() - 5) == ".sock" &&
         isSocket(entry.path()))
       return entry.path();
   }
@@ -94,7 +94,7 @@ int connectAsNobody(const fs::path& path) {
   return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-// A real tachyon-agent (mock backend) in a private 0700 directory.
+// A real hotvane-agent (mock backend) in a private 0700 directory.
 struct RealAgent {
   TempDir dir;
   fs::path sockDir;
@@ -105,10 +105,10 @@ struct RealAgent {
     sockDir = dir.path() / "run";
     fs::create_directories(sockDir);
     ::chmod(sockDir.c_str(), 0700);
-    address = (sockDir / "tachyon-agent.sock").string();
-    const fs::path fixture = dir.path() / "fixture.tachyon";
+    address = (sockDir / "hotvane-agent.sock").string();
+    const fs::path fixture = dir.path() / "fixture.hotvane";
     inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
-    process = Process::spawn(TACHYON_AGENT_EXE,
+    process = Process::spawn(HOTVANE_AGENT_EXE,
                              {"--backend", "mock", "--socket", address, "--mock-fixture", fixture.string()},
                              dir.path() / "agent.log");
   }
@@ -152,17 +152,17 @@ TEST(SdkSocketLinux, TestbedStreamsThroughTheAgentSocketWithPrivatePermissions) 
   EXPECT_EQ(permissionsOf(agent.address), 0600u);
   EXPECT_EQ(permissionsOf(agent.sockDir), 0700u);
 
-  const fs::path out = agent.dir.path() / "tb.tachyon";
+  const fs::path out = agent.dir.path() / "tb.hotvane";
   auto started = client->call(systemStart(out), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
 
-  const fs::path sidecar = agent.dir.path() / "must-not-exist.tachyon-inst";
+  const fs::path sidecar = agent.dir.path() / "must-not-exist.hotvane-inst";
   Process testbed;
   {
     ScopedEnv env(agent.address, sidecar.string());
     testbed =
-        Process::spawn(TACHYON_TESTBED_EXE, {"--instrument", "--scenario", "spin,lock", "--duration", "3"},
+        Process::spawn(HOTVANE_TESTBED_EXE, {"--instrument", "--scenario", "spin,lock", "--duration", "3"},
                        agent.dir.path() / "testbed.log");
   }
   ASSERT_TRUE(testbed.valid());
@@ -181,7 +181,7 @@ TEST(SdkSocketLinux, TestbedStreamsThroughTheAgentSocketWithPrivatePermissions) 
   }
   ASSERT_TRUE(exited) << "the testbed did not finish";
   EXPECT_EQ(exitCode, 0) << readTextFile(agent.dir.path() / "testbed.log");
-  EXPECT_FALSE(instSocket.empty()) << "no tachyon-inst-<pid>.sock appeared next to the agent socket";
+  EXPECT_FALSE(instSocket.empty()) << "no hotvane-inst-<pid>.sock appeared next to the agent socket";
 
   const control::CaptureSummary summary = stopAndWait(*client);
   EXPECT_EQ(fs::path(summary.path), out);
@@ -191,7 +191,7 @@ TEST(SdkSocketLinux, TestbedStreamsThroughTheAgentSocketWithPrivatePermissions) 
   // No sidecar file: the stream went over the socket.
   EXPECT_FALSE(fs::exists(sidecar));
   for (const auto& entry : fs::recursive_directory_iterator(agent.dir.path()))
-    EXPECT_NE(entry.path().extension(), ".tachyon-inst") << entry.path();
+    EXPECT_NE(entry.path().extension(), ".hotvane-inst") << entry.path();
 
   auto opened = trace::TraceReader::open(out);
   ASSERT_TRUE(opened.ok()) << opened.error().toString();
@@ -221,14 +221,14 @@ TEST(SdkSocketLinux, ConnectionFromAnotherUidIsRefused) {
   ASSERT_TRUE(agent.process.valid());
   auto client = agent.connect();
   ASSERT_TRUE(client.ok()) << agent.log();
-  auto started = client->call(systemStart(agent.dir.path() / "uid.tachyon"), 10000);
+  auto started = client->call(systemStart(agent.dir.path() / "uid.hotvane"), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
 
   Process testbed;
   {
     ScopedEnv env(agent.address, "off");
-    testbed = Process::spawn(TACHYON_TESTBED_EXE, {"--instrument", "--scenario", "spin", "--duration", "6"},
+    testbed = Process::spawn(HOTVANE_TESTBED_EXE, {"--instrument", "--scenario", "spin", "--duration", "6"},
                              agent.dir.path() / "testbed.log");
   }
   ASSERT_TRUE(testbed.valid());
@@ -264,7 +264,7 @@ TEST(SdkSocketLinux, InstrumentationConnectionFromTheWrongProcessIsRefused) {
   ASSERT_TRUE(agent.process.valid());
   auto client = agent.connect();
   ASSERT_TRUE(client.ok()) << agent.log();
-  auto started = client->call(systemStart(agent.dir.path() / "peer.tachyon"), 10000);
+  auto started = client->call(systemStart(agent.dir.path() / "peer.hotvane"), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
 
@@ -292,4 +292,4 @@ TEST(SdkSocketLinux, InstrumentationConnectionFromTheWrongProcessIsRefused) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <new>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace {
 thread_local QueryExecutor* t_executor = nullptr;
@@ -223,4 +223,4 @@ void QueryExecutor::workerMain() {
   }
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

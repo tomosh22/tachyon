@@ -11,7 +11,7 @@
 #include <filesystem>
 #include <thread>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 constexpr double kMediumBudgetSeconds = 2.0;  // target; assert at 2x
@@ -19,7 +19,7 @@ constexpr double kLargeBudgetSeconds8Cores = 30.0;
 constexpr unsigned kLargeBudgetCores = 8;
 
 std::filesystem::path fixture(const char* name) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (std::string(name) + ".tachyon");
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (std::string(name) + ".hotvane");
 }
 
 struct Loaded {
@@ -95,7 +95,7 @@ TEST(ModelLoadPerf, MediumResidentSize) {
 TEST(ModelLoadPerf, LargeLoad) {
   const auto path = fixture("large");
   if (!std::filesystem::exists(path))
-    GTEST_SKIP() << "large.tachyon not generated (build target tachyon_fixtures_large)";
+    GTEST_SKIP() << "large.hotvane not generated (build target hotvane_fixtures_large)";
   const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
   const double budget = kLargeBudgetSeconds8Cores * kLargeBudgetCores / cores;
   Loaded l = timedLoad(path);
@@ -142,7 +142,7 @@ TEST(ModelLoadPerf, MediumFirstPreview) {
 TEST(ModelLoadPerf, LargeFirstPreview) {
   const auto path = fixture("large");
   if (!std::filesystem::exists(path))
-    GTEST_SKIP() << "large.tachyon not generated (build target tachyon_fixtures_large)";
+    GTEST_SKIP() << "large.hotvane not generated (build target hotvane_fixtures_large)";
   LoadOptions opt;
   opt.prefixFraction = 0.05;
   const auto t0 = std::chrono::steady_clock::now();
@@ -158,4 +158,4 @@ TEST(ModelLoadPerf, LargeFirstPreview) {
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

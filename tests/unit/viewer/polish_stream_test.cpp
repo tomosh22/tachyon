@@ -23,9 +23,9 @@
 #include <unistd.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 namespace fs = std::filesystem;
 
 namespace {
@@ -75,7 +75,7 @@ class Harness {
     o.persist = false;
     o.pacing = false;
     o.autoConnectAgent = false;
-    o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_polish_stream_test_no_such_settings.json";
+    o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_polish_stream_test_no_such_settings.json";
     o.streamMinFileBytes = 0;
     o.streamStages = std::move(stages);
     o.streamGate = [gate] { gate->block(); };
@@ -107,7 +107,7 @@ class TempFile {
 #else
     const long pid = static_cast<long>(::getpid());
 #endif
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "viewer_polish_tmp" / (name + "_" + std::to_string(pid));
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_polish_tmp" / (name + "_" + std::to_string(pid));
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir, ec);
@@ -116,7 +116,7 @@ class TempFile {
     std::error_code ec;
     fs::remove_all(m_dir, ec);
   }
-  fs::path path() const { return m_dir / "t.tachyon"; }
+  fs::path path() const { return m_dir / "t.hotvane"; }
 
  private:
   fs::path m_dir;
@@ -173,7 +173,7 @@ void writeRenumberingTrace(const fs::path& path) {
 TEST(PolishStream, APreviewPublishedBeforeACancelIsNotShown) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+  h.app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   // Wait (without pumping frames) until the loading thread has published the preview and sits at the gate.
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   while (gate->reached() == 0 && std::chrono::steady_clock::now() < deadline)
@@ -194,7 +194,7 @@ TEST(PolishStream, APreviewPublishedBeforeACancelIsNotShown) {
 TEST(PolishStream, ThePreviewIsStillShownWithoutACancel) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+  h.app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
   EXPECT_TRUE(h.app.document()->isPreview());
 }

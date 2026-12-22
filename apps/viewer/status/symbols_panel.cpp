@@ -10,7 +10,7 @@
 #include <optional>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 SymbolsPanel::SymbolsPanel(SymbolsPanelHost host) : m_host(std::move(host)) {}
 
@@ -195,4 +195,4 @@ void SymbolsPanel::drawSources(const PanelContext& context) {
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

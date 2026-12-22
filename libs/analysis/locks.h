@@ -6,11 +6,11 @@
 #include <cstdint>
 #include <string_view>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Thread-safe: pure function. Parses the data of a lock-wait scope, "0x<hex>" (the "0x" is optional, case
 // insensitive, up to 16 digits, surrounding blanks tolerated). Returns false (and leaves `address` alone)
 // when there is no valid address.
 bool parseLockAddress(std::string_view text, uint64_t& address);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

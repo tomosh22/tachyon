@@ -10,18 +10,18 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class Document;
 class JobQueue;
-}  // namespace tachyon::viewer
-namespace tachyon::symbols {
+}  // namespace hotvane::viewer
+namespace hotvane::symbols {
 class SymbolService;
-}  // namespace tachyon::symbols
-namespace tachyon::analysis {
+}  // namespace hotvane::symbols
+namespace hotvane::analysis {
 class QueryExecutor;
-}  // namespace tachyon::analysis
-namespace tachyon::viewer {
+}  // namespace hotvane::analysis
+namespace hotvane::viewer {
 
 // What a panel may touch while drawing. `document` is null when no trace is open. Valid only during the call.
 // Panels must not cache anything derived from the document across calls except in explicit caches that they
@@ -117,4 +117,4 @@ class PanelRegistry {
   std::vector<PanelEntry> m_entries;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

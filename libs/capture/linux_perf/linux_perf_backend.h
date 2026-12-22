@@ -27,7 +27,7 @@
 //                creates them (inherit); a thread that exits mid-open is skipped.
 //
 // SPOOL AND CONVERSION. A drain thread copies the rings to a spool directory (<outPath>.perfspool, see
-// spool.h) while the capture runs; stop() / flush() convert it to the .tachyon file (perf_converter.h).
+// spool.h) while the capture runs; stop() / flush() convert it to the .hotvane file (perf_converter.h).
 // CaptureResult.rawPath is the spool directory (deleted when keepRawSpool is off).
 //
 // LAUNCH. The child is forked first and parks on a pipe before exec; the events are opened and enabled
@@ -39,7 +39,7 @@
 //
 // CIRCULAR (circularMb > 0). The data segments rotate and the oldest are deleted to stay within the budget;
 // meta.bin keeps the module / thread history. flush(name, seconds) seals the current segment, converts the
-// last `seconds` (0: everything retained) to <dir of outPath>/<name>.tachyon without stopping the capture
+// last `seconds` (0: everything retained) to <dir of outPath>/<name>.hotvane without stopping the capture
 // (there is no gap, unlike the ETW restart) and discards the consumed segments, so the next flush starts
 // after this one.
 //
@@ -76,7 +76,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 struct LinuxPerfBackendConfig {
   std::shared_ptr<perf::IPerfSystem> system;  // null: the real perf_event_open layer
@@ -85,7 +85,7 @@ struct LinuxPerfBackendConfig {
   uint64_t horizonMemoryNs = perf::kDefaultHorizonMemoryNs;
   bool forcePerThread = false;  // never try the system-wide plan (tests, unprivileged emulation)
   uint32_t ringPages = 256;     // data pages per ring, a power of two (1 MiB with 4 KiB pages)
-  std::string agentVersion = "tachyon-agent";
+  std::string agentVersion = "hotvane-agent";
   std::chrono::milliseconds drainInterval{10};
   // Where the scheduler tracepoint formats are read (events/sched/...). Empty: IPerfSystem::tracefsRoot().
   std::filesystem::path tracefsRoot;
@@ -191,4 +191,4 @@ class LinuxPerfBackend final : public ICaptureBackend, public ITargetWatch {
   perf::RetentionHorizon m_horizon;  // retention horizon of the flushes of this capture (m_mutex)
 };
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

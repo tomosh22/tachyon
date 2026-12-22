@@ -9,7 +9,7 @@
 #include <cfloat>
 #include <cstring>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 constexpr const char* kDefaultTitle = "Add symbol path";
@@ -107,4 +107,4 @@ std::optional<std::filesystem::path> PathPicker::draw() {
   return chosen;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

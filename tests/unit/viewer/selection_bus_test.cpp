@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 
 TEST(SelectionBus, PublishesToSubscribersInOrder) {
   SelectionBus bus;

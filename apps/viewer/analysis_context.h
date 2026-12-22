@@ -28,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class Document;
 
@@ -104,4 +104,4 @@ class AnalysisContext {
   mutable std::vector<std::pair<analysis::QueryExecutor*, analysis::TaskHandle>> m_tasks;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

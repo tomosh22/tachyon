@@ -4,7 +4,7 @@
 
 #include <imgui.h>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 void ThreadsTimelinePanel::draw(const PanelContext& context, bool* open) {
   // No scrollbar on the host window: the rows have their own, the rest must stay put.
@@ -30,4 +30,4 @@ std::unique_ptr<IPanel> makeThreadsTimelinePanel() {
   return std::make_unique<ThreadsTimelinePanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

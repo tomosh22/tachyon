@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Thread-safe (serialized internally: DbgHelp is single-threaded). Undecorates a "?..." MSVC name to its
 // qualified name without parameters or return type ("?bar@Foo@ns@@QEAAXXZ" -> "ns::Foo::bar"). Names that do
@@ -12,4 +12,4 @@ namespace tachyon::symbols {
 // unchanged.
 std::string undecorateMsvc(std::string_view name);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

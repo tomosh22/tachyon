@@ -20,7 +20,7 @@ uint64_t hot_c(uint64_t iterations, uint64_t state);
 uint64_t spin_rest(uint64_t iterations, uint64_t state);
 }
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 struct RunConfig {
   double durationS = 5.0;
@@ -88,4 +88,4 @@ Result<ScenarioReport> runScenario(std::string_view name, const RunConfig& confi
 Result<RunReport> runScenarios(const std::vector<std::string>& names, double totalS, double hitchIntervalMs,
                                const Calibration& cal);
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

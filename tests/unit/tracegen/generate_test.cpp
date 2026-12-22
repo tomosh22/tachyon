@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 using nlohmann::json;
@@ -23,7 +23,7 @@ TEST(Generate, SameSeedIsByteIdentical) {
   TempDir a, b;
   const GenerateReport ra = generate(miniScenario(), a.path());
   const GenerateReport rb = generate(miniScenario(), b.path());
-  EXPECT_EQ(testing_util::sha(ra.tachyonPath), testing_util::sha(rb.tachyonPath));
+  EXPECT_EQ(testing_util::sha(ra.hotvanePath), testing_util::sha(rb.hotvanePath));
   EXPECT_EQ(testing_util::sha(ra.expectedPath), testing_util::sha(rb.expectedPath));
   EXPECT_EQ(testing_util::sha(ra.symbolsPath), testing_util::sha(rb.symbolsPath));
 }
@@ -34,7 +34,7 @@ TEST(Generate, DifferentSeedChangesTheTrace) {
   other["seed"] = 12;
   const GenerateReport ra = generate(miniScenario(), a.path());
   const GenerateReport rb = generate(other, b.path());
-  EXPECT_NE(testing_util::sha(ra.tachyonPath), testing_util::sha(rb.tachyonPath));
+  EXPECT_NE(testing_util::sha(ra.hotvanePath), testing_util::sha(rb.hotvanePath));
 }
 
 // Hand-checkable invariants of the mini scenario (thread 1: run 30.01 ms from the start, wait with a ready
@@ -96,7 +96,7 @@ TEST(Generate, FromStartThreadIsUnknownUntilItsFirstEvent) {
 TEST(Generate, ExpectedMatchesReferenceOnDisk) {
   TempDir dir;
   const GenerateReport rep = generate(miniScenario(), dir.path());
-  auto ref = computeReference(rep.tachyonPath, rep.symbolsPath);
+  auto ref = computeReference(rep.hotvanePath, rep.symbolsPath);
   ASSERT_TRUE(ref.ok()) << ref.error().toString();
   EXPECT_EQ(compareJson(testing_util::readJson(rep.expectedPath), ref->toJson()), "");
 }
@@ -108,7 +108,7 @@ TEST(Generate, ReferenceDetectsATamperedSymbolTable) {
   json sym = testing_util::readJson(rep.symbolsPath);
   sym["modules"][0]["functions"][1]["name"] = "renamed";
   ASSERT_TRUE(writeJsonFile(rep.symbolsPath, sym, 1).ok());
-  auto ref = computeReference(rep.tachyonPath, rep.symbolsPath);
+  auto ref = computeReference(rep.hotvanePath, rep.symbolsPath);
   ASSERT_TRUE(ref.ok());
   EXPECT_NE(compareJson(testing_util::readJson(rep.expectedPath), ref->toJson()), "");
 }
@@ -122,7 +122,7 @@ TEST(Generate, ReferenceDetectsAWrongSampleInterval) {
   other["sampling_hz"] = 4000;
   TempDir dir2;
   const GenerateReport rep2 = generate(other, dir2.path());
-  auto ref = computeReference(rep2.tachyonPath, rep2.symbolsPath);
+  auto ref = computeReference(rep2.hotvanePath, rep2.symbolsPath);
   ASSERT_TRUE(ref.ok());
   EXPECT_NE(compareJson(testing_util::readJson(rep.expectedPath), ref->toJson()), "");
 }
@@ -151,7 +151,7 @@ TEST(Generate, ChunkRecordsSplitsStreams) {
   d["duration_ms"] = 1000;  // 20 windows of 50 ms
   TempDir dir;
   const GenerateReport rep = generate(d, dir.path());
-  auto reader = trace::TraceReader::open(rep.tachyonPath);
+  auto reader = trace::TraceReader::open(rep.hotvanePath);
   ASSERT_TRUE(reader.ok());
   size_t sampleChunks = 0;
   for (const trace::FooterRec& c : reader->chunks())
@@ -170,7 +170,7 @@ TEST(Generate, TornTailLosesExactlyTheLastSamplesChunk) {
   d["chunk_records"] = 300;
   TempDir dir;
   const GenerateReport rep = generate(d, dir.path());  // generate() verifies analytic == reference
-  auto reader = trace::TraceReader::open(rep.tachyonPath);
+  auto reader = trace::TraceReader::open(rep.hotvanePath);
   ASSERT_TRUE(reader.ok());
   EXPECT_TRUE(reader->isPartial());
   auto samples = reader->readSamples();
@@ -194,7 +194,7 @@ TEST(Generate, PartialScenarioLeavesRecoverableFile) {
   d["chunk_records"] = 200;
   TempDir dir;
   const GenerateReport rep = generate(d, dir.path());
-  auto reader = trace::TraceReader::open(rep.tachyonPath);
+  auto reader = trace::TraceReader::open(rep.hotvanePath);
   ASSERT_TRUE(reader.ok());
   EXPECT_TRUE(reader->isPartial());
   EXPECT_EQ(reader->header().footer_offset, 0u);
@@ -208,7 +208,7 @@ TEST(Generate, UnmappedFramesSurviveAsAbsoluteAddresses) {
   d["stacks"][1]["frames"] = json::array({"m.exe!main", {{"abs", "0x7ffe00001234"}}});
   TempDir dir;
   const GenerateReport rep = generate(d, dir.path());
-  auto reader = trace::TraceReader::open(rep.tachyonPath);
+  auto reader = trace::TraceReader::open(rep.hotvanePath);
   ASSERT_TRUE(reader.ok());
   auto frames = reader->readFrames();
   ASSERT_TRUE(frames.ok());
@@ -232,4 +232,4 @@ TEST(Generate, UnmappedFramesSurviveAsAbsoluteAddresses) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 namespace {
 
@@ -664,7 +664,7 @@ Result<std::unique_ptr<ConversionPipeline>> ConversionPipeline::create(const std
   trace::FileHeader header;
   header.clock_frequency_hz = info.clockFrequencyHz;
   header.platform = trace::kPlatformWindows;
-  TACHYON_TRY_ASSIGN(trace::TraceWriter writer,
+  HOTVANE_TRY_ASSIGN(trace::TraceWriter writer,
                      options.reservedOutput ? trace::TraceWriter::open(out, header, *options.reservedOutput)
                                             : trace::TraceWriter::open(out, header));
 
@@ -877,7 +877,7 @@ Result<ConvertStats> ConversionPipeline::finish() {
   using nlohmann::json;
   json doc;
   doc["source"] = "etl";
-  doc["converter"] = {{"name", "tachyon-etlconvert"}, {"version", kConverterVersion}};
+  doc["converter"] = {{"name", "hotvane-etlconvert"}, {"version", kConverterVersion}};
   doc["agent_version"] = s.opt.agentVersion;
   doc["sampling_hz"] = s.opt.samplingHz;
   doc["events_lost"] = st.eventsLost;
@@ -924,9 +924,9 @@ Result<ConvertStats> ConversionPipeline::finish() {
                           {"warnings", st.warnings}};
   w.appendCaptureInfo(doc.dump());
 
-  TACHYON_TRY(w.finish());
+  HOTVANE_TRY(w.finish());
   if (s.opt.progress) s.opt.progress(1.0f);
   return s.stats;
 }
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

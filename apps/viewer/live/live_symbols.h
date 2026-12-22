@@ -35,7 +35,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct LiveSymbolsConfig {
   std::vector<std::string> servers;
@@ -93,4 +93,4 @@ class LiveSymbols {
   LiveSymbolStats m_stats;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

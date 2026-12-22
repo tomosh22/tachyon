@@ -5,13 +5,13 @@
 #include <cctype>
 #include <string_view>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
 using json = nlohmann::json;
 
-constexpr std::string_view kDroppedMarkerName = "tachyon.dropped";  // libs/inst/decoder.h
+constexpr std::string_view kDroppedMarkerName = "hotvane.dropped";  // libs/inst/decoder.h
 
 uint64_t asCount(const json& j, const char* key) {
   const auto it = j.find(key);
@@ -135,7 +135,7 @@ std::vector<CaptureWarning> collectCaptureWarnings(const model::TraceModel& mode
     std::string text = "Instrumentation records were dropped";
     if (dropped > 0) text += " (" + std::to_string(dropped) + " records)";
     if (droppedMarkers > 0)
-      text += "; " + std::to_string(droppedMarkers) + " tachyon.dropped marker(s) show where";
+      text += "; " + std::to_string(droppedMarkers) + " hotvane.dropped marker(s) show where";
     text += ".";
     out.push_back({CaptureWarningKind::DroppedInstrumentation, std::move(text)});
   }
@@ -156,4 +156,4 @@ std::vector<CaptureWarning> collectCaptureWarnings(const model::TraceModel& mode
   return out;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

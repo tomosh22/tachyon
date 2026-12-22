@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // One frame of a series: [start, end) between two consecutive marks of the series.
 struct FrameSpan {
@@ -22,4 +22,4 @@ struct FrameSpan {
 // < 2.
 std::vector<FrameSpan> frameSpans(const model::TraceModel& model, const FrameSeries& series);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

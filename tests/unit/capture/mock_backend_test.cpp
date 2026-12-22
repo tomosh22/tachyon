@@ -11,7 +11,7 @@
 #include <mutex>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -44,15 +44,15 @@ CaptureOptions options(const fs::path& out, uint32_t circularMb = 0) {
 
 TEST(MockBackend, StartStopProducesFixtureCopy) {
   TempDir dir;
-  const fs::path fixture = writeFixture(dir.path() / "fixture.tachyon");
+  const fs::path fixture = writeFixture(dir.path() / "fixture.hotvane");
   MockBackend b({fixture});
   EXPECT_TRUE(b.checkPrivileges().ok());
   EXPECT_EQ(b.state(), CaptureState::Idle);
-  ASSERT_TRUE(b.start(options(dir.path() / "sub" / "out.tachyon")).ok());
+  ASSERT_TRUE(b.start(options(dir.path() / "sub" / "out.hotvane")).ok());
   EXPECT_EQ(b.state(), CaptureState::Capturing);
   auto r = b.stop();
   ASSERT_TRUE(r.ok()) << r.error().toString();
-  EXPECT_EQ(r->tracePath, dir.path() / "sub" / "out.tachyon");
+  EXPECT_EQ(r->tracePath, dir.path() / "sub" / "out.hotvane");
   EXPECT_EQ(r->eventsLost, 0u);
   EXPECT_EQ(b.state(), CaptureState::Done);
   EXPECT_EQ(readFile(r->tracePath), readFile(fixture));
@@ -61,27 +61,27 @@ TEST(MockBackend, StartStopProducesFixtureCopy) {
 
 TEST(MockBackend, FixtureFromEnvironment) {
   TempDir dir;
-  const fs::path fixture = writeFixture(dir.path() / "env.tachyon");
-#if TACHYON_PLATFORM_WINDOWS
-  _putenv_s("TACHYON_MOCK_FIXTURE", fixture.string().c_str());
+  const fs::path fixture = writeFixture(dir.path() / "env.hotvane");
+#if HOTVANE_PLATFORM_WINDOWS
+  _putenv_s("HOTVANE_MOCK_FIXTURE", fixture.string().c_str());
 #else
-  setenv("TACHYON_MOCK_FIXTURE", fixture.c_str(), 1);
+  setenv("HOTVANE_MOCK_FIXTURE", fixture.c_str(), 1);
 #endif
   MockBackend b;
-  ASSERT_TRUE(b.start(options(dir.path() / "o.tachyon")).ok());
+  ASSERT_TRUE(b.start(options(dir.path() / "o.hotvane")).ok());
   ASSERT_TRUE(b.stop().ok());
-  EXPECT_EQ(readFile(dir.path() / "o.tachyon"), readFile(fixture));
-#if TACHYON_PLATFORM_WINDOWS
-  _putenv_s("TACHYON_MOCK_FIXTURE", "");
+  EXPECT_EQ(readFile(dir.path() / "o.hotvane"), readFile(fixture));
+#if HOTVANE_PLATFORM_WINDOWS
+  _putenv_s("HOTVANE_MOCK_FIXTURE", "");
 #else
-  unsetenv("TACHYON_MOCK_FIXTURE");
+  unsetenv("HOTVANE_MOCK_FIXTURE");
 #endif
 }
 
 TEST(MockBackend, MissingFixtureIsAnError) {
   TempDir dir;
-  MockBackend b({dir.path() / "nope.tachyon"});
-  auto s = b.start(options(dir.path() / "o.tachyon"));
+  MockBackend b({dir.path() / "nope.hotvane"});
+  auto s = b.start(options(dir.path() / "o.hotvane"));
   ASSERT_FALSE(s.ok());
   EXPECT_EQ(s.error().code, ErrorCode::NotFound);
   EXPECT_EQ(b.state(), CaptureState::Idle);
@@ -89,21 +89,21 @@ TEST(MockBackend, MissingFixtureIsAnError) {
 
 TEST(MockBackend, StartTwiceIsBusyAndStopWithoutStartFails) {
   TempDir dir;
-  MockBackend b({writeFixture(dir.path() / "f.tachyon")});
+  MockBackend b({writeFixture(dir.path() / "f.hotvane")});
   EXPECT_FALSE(b.stop().ok());
-  ASSERT_TRUE(b.start(options(dir.path() / "o.tachyon")).ok());
-  auto again = b.start(options(dir.path() / "o2.tachyon"));
+  ASSERT_TRUE(b.start(options(dir.path() / "o.hotvane")).ok());
+  auto again = b.start(options(dir.path() / "o2.hotvane"));
   ASSERT_FALSE(again.ok());
   EXPECT_EQ(again.error().code, ErrorCode::Busy);
   ASSERT_TRUE(b.stop().ok());
   // After done a new capture may start.
-  EXPECT_TRUE(b.start(options(dir.path() / "o3.tachyon")).ok());
+  EXPECT_TRUE(b.start(options(dir.path() / "o3.hotvane")).ok());
 }
 
 TEST(MockBackend, ProgressCallbackReportsSteps) {
   TempDir dir;
   MockBackendConfig cfg;
-  cfg.fixture = writeFixture(dir.path() / "f.tachyon");
+  cfg.fixture = writeFixture(dir.path() / "f.hotvane");
   cfg.captureDuration = std::chrono::milliseconds(20);
   cfg.progressSteps = 5;
   MockBackend b(cfg);
@@ -113,7 +113,7 @@ TEST(MockBackend, ProgressCallbackReportsSteps) {
     std::lock_guard lock(m);
     seen.emplace_back(s, p);
   });
-  ASSERT_TRUE(b.start(options(dir.path() / "o.tachyon")).ok());
+  ASSERT_TRUE(b.start(options(dir.path() / "o.hotvane")).ok());
   ASSERT_TRUE(b.stop().ok());
   ASSERT_GE(seen.size(), 6u);
   EXPECT_EQ(seen.front().first, CaptureState::Converting);
@@ -125,18 +125,18 @@ TEST(MockBackend, ProgressCallbackReportsSteps) {
 
 TEST(MockBackend, FlushOnlyInCircularMode) {
   TempDir dir;
-  MockBackend b({writeFixture(dir.path() / "f.tachyon")});
+  MockBackend b({writeFixture(dir.path() / "f.hotvane")});
   EXPECT_FALSE(b.flush("x", 5).ok());  // not capturing
 
-  ASSERT_TRUE(b.start(options(dir.path() / "o.tachyon", 0)).ok());
+  ASSERT_TRUE(b.start(options(dir.path() / "o.hotvane", 0)).ok());
   EXPECT_FALSE(b.flush("x", 5).ok());  // not circular
   ASSERT_TRUE(b.stop().ok());
 
-  ASSERT_TRUE(b.start(options(dir.path() / "o.tachyon", 64)).ok());
+  ASSERT_TRUE(b.start(options(dir.path() / "o.hotvane", 64)).ok());
   auto r = b.flush("hitch-1", 10);
   ASSERT_TRUE(r.ok()) << r.error().toString();
-  EXPECT_EQ(r->tracePath, dir.path() / "hitch-1.tachyon");
-  EXPECT_EQ(readFile(r->tracePath), readFile(dir.path() / "f.tachyon"));
+  EXPECT_EQ(r->tracePath, dir.path() / "hitch-1.hotvane");
+  EXPECT_EQ(readFile(r->tracePath), readFile(dir.path() / "f.hotvane"));
   EXPECT_EQ(b.state(), CaptureState::Capturing);  // flush does not end the capture
   EXPECT_FALSE(b.flush("../evil", 1).ok());
   EXPECT_FALSE(b.flush("", 1).ok());
@@ -153,4 +153,4 @@ TEST(CaptureNames, StateAndModeNamesRoundTrip) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

@@ -10,7 +10,7 @@
 #include <functional>
 #include <string>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 struct FetchOptions {
   // Called after every chunk with the bytes present locally and the size of the remote file. Return false to
@@ -48,4 +48,4 @@ Result<FetchResult> fetchFile(Client& client, const std::string& remotePath,
 // `processes` request until every entry has arrived).
 Result<std::vector<ProcessEntry>> fetchProcessList(Client& client, int callTimeoutMs = 10000);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

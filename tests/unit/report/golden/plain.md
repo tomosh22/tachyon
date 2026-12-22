@@ -1,4 +1,4 @@
-## Tachyon performance report
+## Hotvane performance report
 
 **No baseline** - informational report.
 
@@ -32,4 +32,4 @@ No frame marks in the trace.
 | Main (501) | 9000.500 | 10.250 | 3000.125 |
 | tid 502 | 4000.000 | 0.000 | 8000.000 |
 
-_tachyon-report, schema 1_
+_hotvane-report, schema 1_

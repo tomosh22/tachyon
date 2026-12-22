@@ -1,5 +1,5 @@
 // Listener for the per-process instrumentation pipe (Windows named pipe) / socket (Linux Unix socket).
-// Unlike tachyon::control's line-framed transport this one hands over raw bytes: the SDK only ever writes,
+// Unlike hotvane::control's line-framed transport this one hands over raw bytes: the SDK only ever writes,
 // the agent only ever reads.
 #pragma once
 
@@ -11,7 +11,7 @@
 #include <memory>
 #include <string>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 // Receives the bytes of one connection. Both callbacks run on that connection's reader thread.
 class IStreamSink {
@@ -65,4 +65,4 @@ class RawStreamServer {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

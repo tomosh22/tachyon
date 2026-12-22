@@ -1,4 +1,4 @@
-// tachyon::Result<T>: the error-handling type used across every library boundary (no exceptions, Part 2.4).
+// hotvane::Result<T>: the error-handling type used across every library boundary (no exceptions, Part 2.4).
 #pragma once
 
 #include <cassert>
@@ -8,7 +8,7 @@
 #include <utility>
 #include <variant>
 
-namespace tachyon {
+namespace hotvane {
 
 enum class ErrorCode : unsigned {
   Ok = 0,
@@ -138,25 +138,25 @@ inline Result<void> ok() {
   return Result<void>();
 }
 
-}  // namespace tachyon
+}  // namespace hotvane
 
-#define TACHYON_CONCAT_INNER(a, b) a##b
-#define TACHYON_CONCAT(a, b) TACHYON_CONCAT_INNER(a, b)
+#define HOTVANE_CONCAT_INNER(a, b) a##b
+#define HOTVANE_CONCAT(a, b) HOTVANE_CONCAT_INNER(a, b)
 
-// TACHYON_TRY(expr): evaluates a Result-returning expression and returns its error from the enclosing
+// HOTVANE_TRY(expr): evaluates a Result-returning expression and returns its error from the enclosing
 // function.
-#define TACHYON_TRY(expr)                            \
+#define HOTVANE_TRY(expr)                            \
   do {                                               \
-    auto&& tachyon_try_result_ = (expr);             \
-    if (!tachyon_try_result_.ok()) {                 \
-      return std::move(tachyon_try_result_).error(); \
+    auto&& hotvane_try_result_ = (expr);             \
+    if (!hotvane_try_result_.ok()) {                 \
+      return std::move(hotvane_try_result_).error(); \
     }                                                \
   } while (0)
 
-// TACHYON_TRY_ASSIGN(lhs, expr): `lhs = std::move(*expr)` or returns the error. lhs may be a declaration.
-#define TACHYON_TRY_ASSIGN(lhs, expr) \
-  TACHYON_TRY_ASSIGN_IMPL(TACHYON_CONCAT(tachyon_try_tmp_, __LINE__), lhs, expr)
-#define TACHYON_TRY_ASSIGN_IMPL(tmp, lhs, expr) \
+// HOTVANE_TRY_ASSIGN(lhs, expr): `lhs = std::move(*expr)` or returns the error. lhs may be a declaration.
+#define HOTVANE_TRY_ASSIGN(lhs, expr) \
+  HOTVANE_TRY_ASSIGN_IMPL(HOTVANE_CONCAT(hotvane_try_tmp_, __LINE__), lhs, expr)
+#define HOTVANE_TRY_ASSIGN_IMPL(tmp, lhs, expr) \
   auto tmp = (expr);                            \
   if (!tmp.ok()) {                              \
     return std::move(tmp).error();              \

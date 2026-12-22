@@ -17,7 +17,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -77,7 +77,7 @@ class CancelTest : public ::testing::Test {
     const unsigned long pid = static_cast<unsigned long>(getpid());
 #endif
     m_root = fs::temp_directory_path() /
-             ("tachyon-cancel-test-" + std::to_string(pid) + "-" + std::to_string(counter++));
+             ("hotvane-cancel-test-" + std::to_string(pid) + "-" + std::to_string(counter++));
     std::error_code ec;
     fs::remove_all(m_root, ec);  // left over from a crashed run with the same pid
     m_serverRoot = m_root / "server";
@@ -321,4 +321,4 @@ TEST_F(CancelTest, ResolveAllAsyncAcceptsAConstModel) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -1,6 +1,6 @@
 <!-- Orchestrator-owned. Part 3.7, kept in sync with libs/analysis/query.h, instances.h, scope_pairing.h and fibers.h. Changes only via orchestrator. -->
 
-### 3.7 Analysis query API (`libs/analysis/query.h`, namespace `tachyon::analysis`)
+### 3.7 Analysis query API (`libs/analysis/query.h`, namespace `hotvane::analysis`)
 All queries take a `const QueryContext&` and a `Filter`, return plain structs (or `shared_ptr<const T>` for the `*Shared` variants), run on worker threads and are cancellable via a trailing `Cancel cancel = {}` token.
 ```cpp
 struct Filter { uint64_t t0 = 0, t1 = UINT64_MAX;                       // half-open [t0, t1) on sample timestamps

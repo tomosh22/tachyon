@@ -9,7 +9,7 @@
 #include <set>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using testutil::loadModel;
@@ -336,4 +336,4 @@ TEST(SymbolServiceTest, EightThreadsLookUpWhileModulesLoad) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -1,4 +1,4 @@
-// tachyon-viewer entry point. SDL_main.h renames main() so SDL2main can provide the Windows entry point
+// hotvane-viewer entry point. SDL_main.h renames main() so SDL2main can provide the Windows entry point
 // (UTF-8 argv).
 #include "core/version.h"
 #include "viewer/app.h"
@@ -46,27 +46,27 @@ void attachToParentConsole() {
 
 // The window could not be created. Whoever started the viewer from the desktop does not see stderr.
 void reportStartupFailure(const std::string& error) {
-  std::cerr << "tachyon-viewer: " << error << '\n';
+  std::cerr << "hotvane-viewer: " << error << '\n';
 #ifndef _WIN32
   if (isatty(STDERR_FILENO)) return;
 #endif
   const std::string text =
       error +
-      "\n\nTachyon needs a graphics driver with OpenGL 3.3. Updating the graphics driver "
+      "\n\nHotvane needs a graphics driver with OpenGL 3.3. Updating the graphics driver "
       "usually helps; over Remote Desktop, start the viewer on the machine itself.";
-  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tachyon cannot start", text.c_str(), nullptr);
+  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Hotvane cannot start", text.c_str(), nullptr);
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
-  using namespace tachyon::viewer;
+  using namespace hotvane::viewer;
   attachToParentConsole();
   std::vector<std::string> args;
   for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
   const CliArgs cli = parseCliArgs(args);
   if (!cli.error.empty()) {
-    std::cerr << "tachyon-viewer: " << cli.error << '\n' << cliUsage();
+    std::cerr << "hotvane-viewer: " << cli.error << '\n' << cliUsage();
     return 2;
   }
   if (cli.help) {
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (cli.version) {
-    std::cout << tachyon::core::versionLine("tachyon-viewer") << '\n';
+    std::cout << hotvane::core::versionLine("hotvane-viewer") << '\n';
     return 0;
   }
 

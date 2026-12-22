@@ -9,7 +9,7 @@
 #include <filesystem>
 #include <optional>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // HRESULTs of the E_PDB_* family (E_PDB_OK = 0x806D0001, so E_PDB_FORMAT = 0x806D000C; verified against
 // msdia140 on the CI runner) and the Win32 ones DIA forwards.
@@ -57,4 +57,4 @@ struct DiaPdbIdentity {
 // PDB id (kind other than trace::kModuleIdPdb, or a length other than 16).
 std::optional<DiaPdbIdentity> diaIdentityFor(const model::ModuleId& id);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

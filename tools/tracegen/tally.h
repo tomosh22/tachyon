@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 // FunctionKey (Part 3.7): (module, function start RVA); unmapped frames use (kInvalidIdx, absolute address);
 // instrumentation scopes use the scope id.
@@ -118,4 +118,4 @@ struct Tally {
 // first difference.
 std::string compareJson(const nlohmann::json& a, const nlohmann::json& b);
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

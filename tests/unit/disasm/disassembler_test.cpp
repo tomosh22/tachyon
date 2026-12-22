@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::disasm {
+namespace hotvane::disasm {
 namespace {
 
 using Bytes = std::vector<uint8_t>;
@@ -131,4 +131,4 @@ TEST(DisassemblerTest, EmptyInputAndBitness) {
 }
 
 }  // namespace
-}  // namespace tachyon::disasm
+}  // namespace hotvane::disasm

@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 // A little-endian byte writer for hand-built fixtures.
@@ -555,4 +555,4 @@ TEST(PerfRecords, MutatedAndTruncatedStreamsNeverEscapeTheBuffer) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

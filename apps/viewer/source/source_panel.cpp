@@ -13,7 +13,7 @@
 #include <array>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using source::InstructionRow;
 using source::LineTime;
@@ -1053,4 +1053,4 @@ void SourcePanel::drawCode(const PanelContext& context) {
   if (stale) ImGui::PopStyleVar();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

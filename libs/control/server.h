@@ -16,7 +16,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 using ClientId = uint64_t;
 
@@ -181,4 +181,4 @@ class Server {
   FailureLimiter m_limiter;
 };
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

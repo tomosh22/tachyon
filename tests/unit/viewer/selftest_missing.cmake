@@ -1,4 +1,4 @@
-# Runs `tachyon-viewer --selftest <missing file>` and requires a normal, non-zero exit with a diagnostic.
+# Runs `hotvane-viewer --selftest <missing file>` and requires a normal, non-zero exit with a diagnostic.
 execute_process(COMMAND ${VIEWER} --selftest ${MISSING}
   RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 # A crash makes RESULT_VARIABLE a string such as "Segmentation fault" instead of an integer.

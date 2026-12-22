@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct SchedPlan {
   SchedInfo info;
@@ -44,4 +44,4 @@ SchedPlan planSched(const std::filesystem::path& tracefsRoot, bool wantSwitch, b
 // tracepoint events could not be opened. `reason` goes into info.reason and the warning.
 SchedPlan fallbackSchedPlan(bool wantSwitch, bool wantWake, const std::string& reason);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

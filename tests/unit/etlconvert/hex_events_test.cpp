@@ -1,6 +1,6 @@
 #include "test_util.h"
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 using namespace testing;
@@ -45,7 +45,7 @@ TEST(HexEvents, RejectsMalformedLines) {
 }
 
 TEST(HexEvents, LoadsWp01SyntheticFixture) {
-  auto events = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
+  auto events = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
   ASSERT_TRUE(events.ok()) << events.error().toString();
   EXPECT_EQ(events->size(), 17u);
   EXPECT_EQ(events->front().event.provider, guids::kProcess);
@@ -53,4 +53,4 @@ TEST(HexEvents, LoadsWp01SyntheticFixture) {
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

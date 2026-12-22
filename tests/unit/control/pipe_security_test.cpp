@@ -2,7 +2,7 @@
 // interactive user (Authenticated Users) and by nobody else; network clients are rejected.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "control/client.h"
 #include "control/server.h"
@@ -26,7 +26,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using testing_util::testAddress;
@@ -187,6 +187,6 @@ TEST(PipeSecurity, ASecondListenerOnTheSameNameIsBusy) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

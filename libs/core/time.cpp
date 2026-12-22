@@ -2,7 +2,7 @@
 
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -14,10 +14,10 @@
 #include <time.h>
 #endif
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 uint64_t nowTicks() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   LARGE_INTEGER value;
   QueryPerformanceCounter(&value);
   return static_cast<uint64_t>(value.QuadPart);
@@ -29,7 +29,7 @@ uint64_t nowTicks() {
 }
 
 uint64_t ticksFrequency() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   static const uint64_t frequency = [] {
     LARGE_INTEGER value;
     QueryPerformanceFrequency(&value);
@@ -41,4 +41,4 @@ uint64_t ticksFrequency() {
 #endif
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

@@ -1,11 +1,11 @@
-# tachyon-report
+# hotvane-report
 
-CI report tool. Turns a `.tachyon` trace into a JSON and/or Markdown report, optionally compares it with
+CI report tool. Turns a `.hotvane` trace into a JSON and/or Markdown report, optionally compares it with
 the report of a previous run, and exits non-zero on a regression. The logic is in `libs/report`
-(`tachyon::report`); this directory holds `main.cpp`, the JSON schema and this document.
+(`hotvane::report`); this directory holds `main.cpp`, the JSON schema and this document.
 
 ```
-tachyon-report <trace.tachyon> [--baseline base.json] [--out report.json|report.md]...
+hotvane-report <trace.hotvane> [--baseline base.json] [--out report.json|report.md]...
                [--format json|md] [--top N] [--frame-series NAME] [--frame-budget-ms MS]
                [--thresholds thresholds.json] [--symbols PATH...] [--symbol-server URL...]
                [--symbol-cache DIR] [--no-blend] [--fail-on-lost]
@@ -29,9 +29,9 @@ tachyon-report <trace.tachyon> [--baseline base.json] [--out report.json|report.
 ## Typical CI use
 
 ```sh
-tachyon-cli capture --launch ./game --args "--benchmark" --duration 60 --out /abs/path/run.tachyon
-tachyon-report /abs/path/run.tachyon --out report.json --out report.md          # first run: becomes the baseline
-tachyon-report /abs/path/run.tachyon --baseline baseline/report.json --out report.json --out report.md --fail-on-lost
+hotvane-cli capture --launch ./game --args "--benchmark" --duration 60 --out /abs/path/run.hotvane
+hotvane-report /abs/path/run.hotvane --out report.json --out report.md          # first run: becomes the baseline
+hotvane-report /abs/path/run.hotvane --baseline baseline/report.json --out report.json --out report.md --fail-on-lost
 ```
 
 Store `report.json` of a good run as the baseline, post `report.md` as the pull-request comment, and let the exit
@@ -55,7 +55,7 @@ reported as addresses and cannot be matched reliably between runs.
 `report.schema.json` is the JSON Schema (draft 7) of the document; the unit tests validate real reports against
 it. Keys appear in the order below. Times are milliseconds rounded to 1e-6, percentages are rounded to 1e-4.
 
-- `schema_version` (1), `tool` (`"tachyon-report"`).
+- `schema_version` (1), `tool` (`"hotvane-report"`).
 - `trace`: `duration_ms`, `platform`, `clock_frequency_hz`, `sampling_hz`, `events_lost`, `partial`
   (unfinalized or torn file), `throttle_events`, `thread_count`, `sample_count`, `has_instrumentation`,
   `warnings` (CaptureInfo `warnings`, at most 32), `total_cpu_ms` (running time summed over all threads,

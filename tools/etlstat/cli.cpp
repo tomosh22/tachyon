@@ -2,7 +2,7 @@
 
 #include <charconv>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 namespace {
 Error badArg(std::string message) {
@@ -63,7 +63,7 @@ Result<CliOptions> parseCli(std::span<const std::string_view> args) {
       if (!v.ok()) return v.error();
       o.outPath = std::string(*v);
     } else if (a == "--seconds" && o.command == Command::Record) {
-      TACHYON_TRY(numeric(a, o.seconds));
+      HOTVANE_TRY(numeric(a, o.seconds));
     } else if (a == "--exe" && o.command == Command::Record) {
       auto v = value(a);
       if (!v.ok()) return v.error();
@@ -73,18 +73,18 @@ Result<CliOptions> parseCli(std::span<const std::string_view> args) {
       if (!v.ok()) return v.error();
       o.exeArgs = std::string(*v);
     } else if (a == "--hz") {
-      TACHYON_TRY(numeric(a, o.hz));
+      HOTVANE_TRY(numeric(a, o.hz));
     } else if (a == "--json" && o.command != Command::Record) {
       o.json = true;
     } else if (a == "--dump-hex" && o.command == Command::Stats) {
-      TACHYON_TRY(numeric(a, o.dumpHexCount));
+      HOTVANE_TRY(numeric(a, o.dumpHexCount));
     } else if (a == "--dump-out" && o.command == Command::Stats) {
       auto v = value(a);
       if (!v.ok()) return v.error();
       o.dumpOutPath = std::string(*v);
     } else if (a == "--pid" && o.command != Command::Record) {
       uint32_t pid = 0;
-      TACHYON_TRY(numeric(a, pid));
+      HOTVANE_TRY(numeric(a, pid));
       o.pid = pid;
     } else if (a == "--image" && o.command != Command::Record) {
       auto v = value(a);
@@ -108,4 +108,4 @@ Result<CliOptions> parseCli(std::span<const std::string_view> args) {
   return o;
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

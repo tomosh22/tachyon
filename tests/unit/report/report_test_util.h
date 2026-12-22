@@ -15,15 +15,15 @@
 #include <sstream>
 #include <string>
 
-namespace tachyon::report::testutil {
+namespace hotvane::report::testutil {
 
 inline std::filesystem::path generated(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 // A fresh empty directory under the build tree, removed and recreated per call.
 inline std::filesystem::path tempDir(const std::string& name) {
-  const std::filesystem::path dir = std::filesystem::path(TACHYON_BINARY_DIR) / "report_test_tmp" / name;
+  const std::filesystem::path dir = std::filesystem::path(HOTVANE_BINARY_DIR) / "report_test_tmp" / name;
   std::error_code ec;
   std::filesystem::remove_all(dir, ec);
   std::filesystem::create_directories(dir);
@@ -49,7 +49,7 @@ inline nlohmann::json readJson(const std::filesystem::path& p) {
 // Fixture trace with its symbols, ready for queries.
 struct Loaded {
   explicit Loaded(const std::string& name) : svc(std::vector<std::string>{}, std::filesystem::path{}) {
-    auto r = model::TraceModel::load(generated(name + ".tachyon"));
+    auto r = model::TraceModel::load(generated(name + ".hotvane"));
     EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
     if (r.ok()) m = std::move(*r);
     EXPECT_TRUE(analysis::buildThreadStates(m).ok());
@@ -167,7 +167,7 @@ class SchemaValidator {
 };
 
 inline SchemaValidator reportSchema() {
-  return SchemaValidator(readJson(TACHYON_REPORT_SCHEMA));
+  return SchemaValidator(readJson(HOTVANE_REPORT_SCHEMA));
 }
 
-}  // namespace tachyon::report::testutil
+}  // namespace hotvane::report::testutil

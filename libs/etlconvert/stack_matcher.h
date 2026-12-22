@@ -15,7 +15,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 enum class ParentKind : uint8_t { Sample = 0, CSwitch = 1, Ready = 2, kCount = 3 };
 // Which identifier of the parent event the StackWalk's StackThread matched.
@@ -123,4 +123,4 @@ class StackMatcher {
   size_t m_tableUsed = 0;
 };
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

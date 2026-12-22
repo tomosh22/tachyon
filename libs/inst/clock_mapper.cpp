@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace {
 
@@ -95,4 +95,4 @@ std::unique_ptr<IClockMapper> makeClockMapper(const ClockContext& context, std::
   return std::make_unique<ScaledClockMapper>(context.streamClockHz, context.traceClockHz);
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct LaunchSpec {
   // Program to run. A bare name ("xdg-open", "explorer.exe") is looked up on PATH.
@@ -39,4 +39,4 @@ class IProcessLauncher {
 // Linux implementation reaps the ones that exited whenever it starts another and when it is destroyed.
 std::unique_ptr<IProcessLauncher> makeSystemProcessLauncher();
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

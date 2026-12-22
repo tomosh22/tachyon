@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 AnalysisSnapshot::AnalysisSnapshot(std::shared_ptr<const model::TraceModel> model,
                                    std::shared_ptr<symbols::SymbolService> symbols,
@@ -77,4 +77,4 @@ void AnalysisContext::track(analysis::QueryExecutor& executor, const analysis::T
   m_tasks.emplace_back(&executor, handle);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

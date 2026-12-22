@@ -9,7 +9,7 @@
 #include <string_view>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace {
 // Memory allowed for the per-worker accumulation arrays (12 bytes per callstack node per worker).
@@ -203,4 +203,4 @@ Result<std::vector<NodeWeight>> accumulateNodeWeights(const model::TraceModel& m
   return out;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

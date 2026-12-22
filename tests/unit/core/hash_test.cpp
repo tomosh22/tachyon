@@ -4,13 +4,13 @@
 
 #include <unordered_set>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 TEST(Hash, DeterministicAndSeeded) {
-  EXPECT_EQ(hashString("tachyon"), hashString("tachyon"));
-  EXPECT_NE(hashString("tachyon"), hashString("tachyoN"));
-  EXPECT_NE(hashString("tachyon", 1), hashString("tachyon", 2));
+  EXPECT_EQ(hashString("hotvane"), hashString("hotvane"));
+  EXPECT_NE(hashString("hotvane"), hashString("hotvanE"));
+  EXPECT_NE(hashString("hotvane", 1), hashString("hotvane", 2));
   const uint64_t v = 42;
   EXPECT_EQ(hashPod(v), hashBytes(&v, sizeof v));
 }
@@ -24,4 +24,4 @@ TEST(Hash, PairHashSpreads) {
 }
 
 }  // namespace
-}  // namespace tachyon::core
+}  // namespace hotvane::core

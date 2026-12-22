@@ -12,13 +12,13 @@
 #include <random>
 #include <string>
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 namespace fs = std::filesystem;
@@ -29,7 +29,7 @@ class Dir {
     static std::atomic<int> counter{0};
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
     m_path = fs::temp_directory_path() /
-             ("tachyon_trace_output_" + std::string(info->name()) + "_" + std::to_string(counter++) + "_" +
+             ("hotvane_trace_output_" + std::string(info->name()) + "_" + std::to_string(counter++) + "_" +
               std::to_string(std::random_device{}()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
@@ -71,11 +71,11 @@ std::string writeSmall(Result<TraceWriter> opened) {
   return fin.ok() ? std::string() : fin.error().message;
 }
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 
 TEST(TraceOutput, ARegularFileIsCreatedAndAnExistingOneTruncated) {
   Dir dir;
-  const fs::path out = dir.path() / "a.tachyon";
+  const fs::path out = dir.path() / "a.hotvane";
   EXPECT_EQ(writeSmall(TraceWriter::open(out, someHeader())), "");
   EXPECT_TRUE(TraceReader::open(out).ok());
   spit(out, std::string(100000, 'x'));
@@ -89,7 +89,7 @@ TEST(TraceOutput, ASymlinkAtTheOutputPathIsNeverWrittenThrough) {
   Dir dir;
   const fs::path victim = dir.path() / "victim";
   spit(victim, "PRECIOUS");
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   fs::create_symlink(victim, out);
   const std::string error = writeSmall(TraceWriter::open(out, someHeader()));
   EXPECT_NE(error, "");
@@ -101,7 +101,7 @@ TEST(TraceOutput, ASymlinkAtTheOutputPathIsNeverWrittenThrough) {
 TEST(TraceOutput, ADanglingSymlinkIsNotCreatedThrough) {
   Dir dir;
   const fs::path target = dir.path() / "not-there";
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   fs::create_symlink(target, out);
   EXPECT_NE(writeSmall(TraceWriter::open(out, someHeader())), "");
   EXPECT_FALSE(fs::exists(target)) << "O_CREAT must not create the link's target";
@@ -111,7 +111,7 @@ TEST(TraceOutput, ASymlinkPlantedAfterTheReservationIsNeverWrittenThrough) {
   Dir dir;
   const fs::path victim = dir.path() / "victim";
   spit(victim, "PRECIOUS");
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   auto reserved = TraceWriter::reserveNew(out);
   ASSERT_TRUE(reserved.ok()) << reserved.error().toString();
   // Another local user swaps the reserved file for a link.
@@ -124,7 +124,7 @@ TEST(TraceOutput, ASymlinkPlantedAfterTheReservationIsNeverWrittenThrough) {
 
 TEST(TraceOutput, ADifferentRegularFileIsNotTheReservedOne) {
   Dir dir;
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   auto reserved = TraceWriter::reserveNew(out);
   ASSERT_TRUE(reserved.ok());
   spit(dir.path() / "other", "SOMEONE ELSE'S FILE");  // made first, so the freed inode is not reused
@@ -136,7 +136,7 @@ TEST(TraceOutput, ADifferentRegularFileIsNotTheReservedOne) {
 
 TEST(TraceOutput, AHardLinkToAnotherFileIsRefusedForAReservedFile) {
   Dir dir;
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   auto reserved = TraceWriter::reserveNew(out);
   ASSERT_TRUE(reserved.ok());
   fs::create_hard_link(out, dir.path() / "second-name");
@@ -147,7 +147,7 @@ TEST(TraceOutput, AHardLinkPlantedAtTheNameIsNeverTruncatedByName) {
   Dir dir;
   const fs::path victim = dir.path() / "victim";
   spit(victim, "PRECIOUS");
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   fs::create_hard_link(victim, out);  // rm + ln by another user in a shared directory
   const std::string error = writeSmall(TraceWriter::open(out, someHeader()));
   EXPECT_NE(error.find("hard link"), std::string::npos) << error;
@@ -156,7 +156,7 @@ TEST(TraceOutput, AHardLinkPlantedAtTheNameIsNeverTruncatedByName) {
 
 TEST(TraceOutput, TheReservedFileItselfIsWritten) {
   Dir dir;
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   auto reserved = TraceWriter::reserveNew(out);
   ASSERT_TRUE(reserved.ok());
   struct stat before {};
@@ -172,7 +172,7 @@ TEST(TraceOutput, TheReservedFileItselfIsWritten) {
 
 TEST(TraceOutput, AMissingReservedFileIsNotCreated) {
   Dir dir;
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   EXPECT_NE(writeSmall(TraceWriter::open(out, someHeader(), TraceWriter::ReservedFile{1, 2})), "");
   EXPECT_FALSE(fs::exists(out));
 }
@@ -201,7 +201,7 @@ TEST(TraceOutput, AsAnUnprivilegedUserTheLinkIsStillNotFollowed) {
   const fs::path victim = dir.path() / "victim";
   spit(victim, "PRECIOUS");
   ::chmod(victim.c_str(), 0666);  // even a writable victim must not be reached through the link
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path out = dir.path() / "out.hotvane";
   fs::create_symlink(victim, out);
   const pid_t pid = ::fork();
   ASSERT_GE(pid, 0);
@@ -222,7 +222,7 @@ TEST(TraceOutput, AsAnUnprivilegedUserTheLinkIsStillNotFollowed) {
 
 TEST(TraceOutput, KeepPartialFlagSurvivesFinish) {
   Dir dir;
-  const fs::path out = dir.path() / "p.tachyon";
+  const fs::path out = dir.path() / "p.hotvane";
   auto opened = TraceWriter::open(out, someHeader());
   ASSERT_TRUE(opened.ok());
   opened->keepPartialFlag();
@@ -234,4 +234,4 @@ TEST(TraceOutput, KeepPartialFlagSurvivesFinish) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

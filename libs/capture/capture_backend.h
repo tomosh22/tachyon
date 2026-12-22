@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 enum class CaptureMode { Launch, Attach, System };
 
@@ -238,4 +238,4 @@ class ICaptureBackend {
   virtual bool supportsLive() const { return false; }
 };
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

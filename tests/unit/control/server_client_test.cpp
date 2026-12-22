@@ -7,7 +7,7 @@
 #include <atomic>
 #include <thread>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using testing_util::testAddress;
@@ -157,7 +157,7 @@ TEST(ServerClient, BroadcastReachesAllClients) {
   }
   ASSERT_TRUE(waitUntil([&] { return f.server->clientCount() == 3; }));
   f.server->broadcast(StateEvent{capture::CaptureState::Capturing, 0.0});
-  f.server->broadcast(CaptureDoneEvent{{"a.tachyon", 0, 1.0}});
+  f.server->broadcast(CaptureDoneEvent{{"a.hotvane", 0, 1.0}});
   for (auto& c : clients) {
     auto e1 = c.nextEvent(5000);
     ASSERT_TRUE(e1.ok());
@@ -241,4 +241,4 @@ TEST(ServerClient, ConnectWithRetryWaitsForListener) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

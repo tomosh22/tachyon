@@ -16,7 +16,7 @@
 #include "etw_stats.h"
 #include "etw_types.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 struct HexEvent {
   EtwEvent event;  // `event.payload` is rebound by view(); do not use directly
@@ -50,4 +50,4 @@ class HexDumpSelector {
   std::map<EventKey, uint32_t> m_seen;
 };
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

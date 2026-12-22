@@ -32,7 +32,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -291,7 +291,7 @@ void App::registerCommands() {
     m_commands.add({"file.openSample", "File: Open Sample Trace", "", [this] { openFile(m_sampleTrace); }});
   if (!m_userGuide.empty())
     m_commands.add({"help.guide", "Help: User Guide", "F1", [this] { openUserGuide(); }});
-  m_commands.add({"help.about", "Help: About Tachyon", "", [this] { m_aboutDialog.open(); }});
+  m_commands.add({"help.about", "Help: About Hotvane", "", [this] { m_aboutDialog.open(); }});
   m_commands.add({"capture.run", "Capture: Run Application...", "",
                   [this] { m_capture->openDialog(capture::CaptureMode::Launch); }});
   m_commands.add({"capture.attach", "Capture: Attach to Process...", "",
@@ -360,13 +360,13 @@ void App::applyPendingStyle() {
 void App::saveSettings() {
   if (m_settingsPath.empty()) return;
   const Result<void> r = m_settings.save(m_settingsPath);
-  if (!r.ok()) TACHYON_LOG_WARN("settings: save failed: {}", r.error().toString());
+  if (!r.ok()) HOTVANE_LOG_WARN("settings: save failed: {}", r.error().toString());
 }
 
 void App::notifyDocumentChanged() {
   for (PanelEntry& e : m_panels.entries()) e.panel->onDocumentChanged(m_document.get());
-  m_renderer->setWindowTitle(m_document ? "Tachyon - " + pathToUtf8(m_document->path().filename())
-                                        : std::string("Tachyon"));
+  m_renderer->setWindowTitle(m_document ? "Hotvane - " + pathToUtf8(m_document->path().filename())
+                                        : std::string("Hotvane"));
 }
 
 // WP-67: scans the symbol search paths (directory listings and `*.symbols.json` reads) off the UI thread.
@@ -390,7 +390,7 @@ void App::finishSymbolSetup() {
   m_symbolPathProblems = run->report.problems;
   constexpr size_t kMaxToasted = 3;
   for (size_t i = 0; i < m_symbolPathProblems.size() && i < kMaxToasted; ++i) {
-    TACHYON_LOG_WARN("symbols: search path: {}", m_symbolPathProblems[i]);
+    HOTVANE_LOG_WARN("symbols: search path: {}", m_symbolPathProblems[i]);
     toast(ToastLevel::Warning, "Symbol path: " + m_symbolPathProblems[i]);
   }
   if (m_symbolPathProblems.size() > kMaxToasted)
@@ -432,10 +432,10 @@ void App::startSymbolResolution(Document& document) {
   if (cacheDir.empty()) cacheDir = defaultSymbolCacheDir();
   auto service = std::make_shared<symbols::SymbolService>(
       m_settings.symbolServers, cacheDir, m_adoptSource ? m_adoptSource->sharedStrings() : nullptr);
-#if TACHYON_PLATFORM_WINDOWS && TACHYON_HAVE_DIA
+#if HOTVANE_PLATFORM_WINDOWS && HOTVANE_HAVE_DIA
   symbols::registerDiaProvider(*service);  // PDBs through DIA; .symbols.json sidecars keep working
 #endif
-#if TACHYON_PLATFORM_LINUX && TACHYON_HAVE_LIBDW
+#if HOTVANE_PLATFORM_LINUX && HOTVANE_HAVE_LIBDW
   symbols::registerDwarfProvider(
       *service);  // ELF debug files through libdw; .symbols.json sidecars keep working
 #endif
@@ -446,7 +446,7 @@ void App::startSymbolResolution(Document& document) {
   std::error_code ec;
   if (std::filesystem::is_regular_file(sidecar, ec)) {
     const Result<void> added = service->addSymbolFileOverride(sidecar);
-    if (!added.ok()) TACHYON_LOG_WARN("symbols: {}: {}", pathToUtf8(sidecar), added.error().toString());
+    if (!added.ok()) HOTVANE_LOG_WARN("symbols: {}: {}", pathToUtf8(sidecar), added.error().toString());
   }
   if (m_options.configureSymbols) m_options.configureSymbols(*service);
   m_symbolMailbox = std::make_shared<SymbolMailbox>();
@@ -539,7 +539,7 @@ void App::checkMemory() {
   };
   if (m_memory.update(sources, memoryCeiling())) {
     const MemoryStatus& status = m_memory.status();
-    TACHYON_LOG_WARN("memory: {}", status.message);
+    HOTVANE_LOG_WARN("memory: {}", status.message);
     toast(ToastLevel::Warning, status.message);
     m_banner.addNotice(CaptureWarningKind::MemoryDegraded, status.message);
   }
@@ -729,7 +729,7 @@ void App::openFile(const std::filesystem::path& path) {
         auto buildStates = [&ctx](model::TraceModel& m) {
           if (ctx.cancelled()) return;
           const Result<void> states = analysis::buildThreadStates(m);
-          if (!states.ok()) TACHYON_LOG_WARN("thread states: {}", states.error().toString());
+          if (!states.ok()) HOTVANE_LOG_WARN("thread states: {}", states.error().toString());
         };
         if (streaming) {
           loaded->emplace(model::TraceModel::loadProgressive(
@@ -758,7 +758,7 @@ void App::openFile(const std::filesystem::path& path) {
         Result<model::TraceModel>& r = **loaded;
         if (!r.ok()) {
           m_lastError = "Cannot open " + pathToUtf8(path) + ": " + r.error().toString();
-          TACHYON_LOG_ERROR("{}", m_lastError);
+          HOTVANE_LOG_ERROR("{}", m_lastError);
           if (m_document && m_document->streamId() == mailbox->stream) closeDocument();  // the preview of it
           toast(ToastLevel::Error, m_lastError);
           return;
@@ -1249,7 +1249,7 @@ void App::drawMenuBar() {
     if (ImGui::MenuItem("Command Palette...", "Ctrl+P")) m_paletteRequested = true;
     if (ImGui::MenuItem("Keyboard Shortcuts...", "?")) m_shortcutSheet.open();
     ImGui::Separator();
-    if (ImGui::MenuItem("About Tachyon...")) m_aboutDialog.open();
+    if (ImGui::MenuItem("About Hotvane...")) m_aboutDialog.open();
     ImGui::EndMenu();
   }
   ImGui::EndMainMenuBar();
@@ -1295,7 +1295,7 @@ void App::drawSessionTabs() {
       if (close) closeDocument();
     } else {
       ImGui::SetCursorPos(ImVec2(8.0f, (height - em) * 0.5f));
-      ImGui::TextDisabled("No trace open. File > Open (Ctrl+O), drop a .tachyon file here, or record one:");
+      ImGui::TextDisabled("No trace open. File > Open (Ctrl+O), drop a .hotvane file here, or record one:");
       ImGui::SameLine();
       if (ImGui::SmallButton("Run a program...")) m_capture->openDialog(capture::CaptureMode::Launch);
       if (!m_sampleTrace.empty()) {
@@ -1449,4 +1449,4 @@ void App::drawCommandPalette() {
   ImGui::EndPopup();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

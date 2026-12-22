@@ -2,7 +2,7 @@
 
 #include "core/hash.h"
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 uint64_t hashFilter(const Filter& f) {
   uint64_t h = core::hashU64(f.t0);
@@ -150,4 +150,4 @@ size_t QueryCache::bytesUsed() const {
   return m_bytes;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

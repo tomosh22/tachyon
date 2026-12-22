@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 CaptureForm formFromSettings(const CaptureSettings& s, capture::CaptureMode mode) {
   CaptureForm f;
@@ -139,4 +139,4 @@ std::string describeTarget(const CaptureForm& f) {
   return "system";
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

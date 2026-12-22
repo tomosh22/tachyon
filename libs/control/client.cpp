@@ -5,7 +5,7 @@
 #include <chrono>
 #include <thread>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -22,7 +22,7 @@ Result<Client> Client::connect(const std::string& address, const std::string& to
   const bool tcp = isTcpAddress(address);
   if (tcp && token.empty())
     return makeError(ErrorCode::InvalidArgument,
-                     "a tcp:// agent needs a token (--token-file or TACHYON_AGENT_TOKEN_FILE)");
+                     "a tcp:// agent needs a token (--token-file or HOTVANE_AGENT_TOKEN_FILE)");
   auto conn = connectTo(address);
   if (!conn.ok()) return std::move(conn).error();
   Client client(std::move(*conn));
@@ -58,7 +58,7 @@ Result<Response> Client::call(RequestBody body, int timeoutMs) {
   Request req;
   req.id = m_nextId++;
   req.body = std::move(body);
-  TACHYON_TRY(m_connection->writeLine(encodeRequest(req)));
+  HOTVANE_TRY(m_connection->writeLine(encodeRequest(req)));
 
   const bool hasDeadline = timeoutMs >= 0;
   const auto deadline = Clock::now() + std::chrono::milliseconds(hasDeadline ? timeoutMs : 0);
@@ -120,4 +120,4 @@ Result<Event> Client::waitForEvent(const std::function<bool(const Event&)>& pred
   }
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

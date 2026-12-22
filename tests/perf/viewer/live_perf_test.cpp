@@ -16,9 +16,9 @@
 #include <algorithm>
 #include <cstdio>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::live_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::live_test;
 
 namespace {
 
@@ -54,7 +54,7 @@ double percentile(std::vector<double> v, double p) {
 static void measureFrames(const char* label, uint32_t windowSeconds, double speed, double measureFrom,
                           double total) {
   AppOptions options = liveOptions(500, windowSeconds);
-  LiveRig rig("live_perf", "medium.tachyon", speed, std::move(options));
+  LiveRig rig("live_perf", "medium.hotvane", speed, std::move(options));
   // The default panel set, like a real session (the rig closed all but the timeline).
   for (PanelEntry& e : rig.app().panels().entries()) {
     const std::string name = e.panel->name();

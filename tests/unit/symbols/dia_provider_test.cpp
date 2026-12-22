@@ -13,7 +13,7 @@
 #include <atomic>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 struct FakeFunction {
@@ -414,7 +414,7 @@ TEST(DiaUndecorate, NonMangledNamesPassThrough) {
   EXPECT_EQ(undecorateMsvc("hot_a"), "hot_a");
   EXPECT_EQ(undecorateMsvc(""), "");
   EXPECT_EQ(undecorateMsvc("_ZN3Foo3barEv"), "_ZN3Foo3barEv");
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   EXPECT_EQ(undecorateMsvc("?bar@Foo@@QEAAXXZ"), "?bar@Foo@@QEAAXXZ");
 #endif
 }
@@ -487,4 +487,4 @@ TEST(DiaFactory, WithoutDiaOpenerPdbModulesFail) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 BufferSettings computeBufferSettings(uint32_t logicalCores, uint32_t samplingHz, const BufferOverrides& o) {
   if (samplingHz == 0) samplingHz = kDefaultSamplingHz;
@@ -84,7 +84,7 @@ SessionNameInfo parseSessionName(std::string_view name) {
   SessionNameInfo info;
   const std::string prefix = std::string(kSessionNamePrefix) + " ";
   if (name.substr(0, prefix.size()) != prefix) return info;
-  info.tachyon = true;
+  info.hotvane = true;
   std::string_view rest = name.substr(prefix.size());
   bool havePid = false;
   while (!rest.empty()) {
@@ -110,7 +110,7 @@ SessionNameInfo parseSessionName(std::string_view name) {
 OrphanVerdict classifySession(std::string_view loggerName,
                               const std::function<bool(uint32_t)>& isProcessAlive) {
   const SessionNameInfo info = parseSessionName(loggerName);
-  if (!info.tachyon) return OrphanVerdict::NotTachyon;
+  if (!info.hotvane) return OrphanVerdict::NotHotvane;
   if (!info.pid) return OrphanVerdict::Unparseable;
   return isProcessAlive(*info.pid) ? OrphanVerdict::Alive : OrphanVerdict::Orphan;
 }
@@ -196,4 +196,4 @@ std::string captureOptionsJson(const CaptureOptions& o, const SessionConfig& c,
   return j.dump();
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

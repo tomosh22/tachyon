@@ -1,4 +1,4 @@
-# Tachyon progress
+# Hotvane progress
 
 Maintained by the orchestrator. Updated after every merge. Status values: not started, in progress, in review, merged, blocked, needs Windows verification (also used for privileged-Linux verification).
 
@@ -30,7 +30,7 @@ Maintained by the orchestrator. Updated after every merge. Status values: not st
 | WP-04 | Synthetic trace generator `tracegen` | C | merged (CI green incl. windows manifest; independent oracle 0 mismatches) | wp/04-tracegen | 2026-10-25 |
 | WP-10 | Agent skeleton and control protocol | A | merged (CI green incl. windows named-pipe tests; Windows console checks queued) | wp/10-agent | 2026-10-25 |
 | WP-11 | ETW session controller | A | needs Windows verification (merged; 11 real ETW tests passed on elevated CI runner; 30 s dev-box run pending) | wp/11-etw-session | 2026-10-25 |
-| WP-12 | ETL to `.tachyon` converter | A | needs Windows verification (merged; CI windows job converted a real ETL; hot_a/b/c ranking and 2 GB timing unconfirmed) | wp/12-etlconvert | 2026-10-25 |
+| WP-12 | ETL to `.hotvane` converter | A | needs Windows verification (merged; CI windows job converted a real ETL; hot_a/b/c ranking and 2 GB timing unconfirmed) | wp/12-etlconvert | 2026-10-25 |
 | WP-13 | Launch, attach, process tree, CLI | A | merged; needs Windows verification (20 s dev-box run) | wp/13-launch-cli | 2026-10-25 |
 | WP-13b | CLI --json errors, pid-reuse targets, attach-exit, resume, circular child following | A | merged; attach-exit race untested on Windows | wp/13b-cli-fixes | 2026-10-25 |
 | WP-14 | Capture validation on the engine | A | not started | wp/14-capture-validation | |
@@ -91,10 +91,10 @@ Maintained by the orchestrator. Updated after every merge. Status values: not st
 | Gate | Result | Date | Notes |
 |---|---|---|---|
 | M0 | passed with exceptions | 2026-10-25 | CI green on Linux and Windows. etlstat numbers pending the user's Windows run (WP-01). Fixtures are generated at build time and checked against SHA256s, because LFS push is blocked. Trace round-trip/interning budget: skewed met (8.66 s), uniform 11.99 s against 10 s, memory met after compact. |
-| M1 | passed for the testbed; engine part pending WP-14 (user-assisted) | 2026-10-25 | Windows CI (elevated runner): `tachyon-cli capture --launch tachyon-testbed.exe` gives a trace with 0 lost events, loader samples before main, child following and attach; the trace opens in TraceReader. Engine capture and conversion-time budget on a real engine capture need the user (WP-14). 20 s dev-box run queued below. |
+| M1 | passed for the testbed; engine part pending WP-14 (user-assisted) | 2026-10-25 | Windows CI (elevated runner): `hotvane-cli capture --launch hotvane-testbed.exe` gives a trace with 0 lost events, loader samples before main, child following and attach; the trace opens in TraceReader. Engine capture and conversion-time budget on a real engine capture need the user (WP-14). 20 s dev-box run queued below. |
 | M2 | passed with exceptions | 2026-10-25 | Windows CI: DIA resolves testbed hot functions to file:line and the inline scenario to inline chains (every frame has a line); 1 M RVAs in about 4 s (budget 20 s); ntdll.pdb fetched from msdl.microsoft.com. No team symbol store yet (Part 7 default), so the team-store fetch is untested. An end-to-end symbolized testbed capture in the viewer on Windows is queued for the user. Known limits: hot/cold separated blocks resolve only when the parent's length covers them; an unbounded last public symbol claims trailing addresses. |
 | M3 | passed with exceptions | 2026-11-03 | All analysis WPs (30–36, 36b) merged with fixture expectations and query budgets met; the API changes in 3.7 are in docs/specs/analysis-query.md. Exception: the spec 3.9 frame target (64-row band+strip under 4 ms on `large`) measures 5.3–6.6 ms on the 4-vCPU dev VM (asserted at 2×, passing); medium meets it (0.8 ms CI). Carried to WP-64. LOD memory 4.6 B/sample. After WP-64: 4.8 ms worst zoom at 6.26 B/sample; the exception stands. |
-| M7 | passed | 2026-11-03 | Linux testbed captures: spin leaf shares 38/29/19/10% vs expected 40/30/20/10% (WP-70 verifier, within ±5%); lock scenario on CI with sched tracepoints: 5,813/5,813 waits woken by the holder (WP-71); SDK scopes over the Unix socket with the perf backend on CI (WP-73). `tachyon-cli doctor` checks the host. |
+| M7 | passed | 2026-11-03 | Linux testbed captures: spin leaf shares 38/29/19/10% vs expected 40/30/20/10% (WP-70 verifier, within ±5%); lock scenario on CI with sched tracepoints: 5,813/5,813 waits woken by the holder (WP-71); SDK scopes over the Unix socket with the perf backend on CI (WP-73). `hotvane-cli doctor` checks the host. |
 
 ## WP-03 measured numbers (GitHub ubuntu-24.04 runner)
 
@@ -242,11 +242,11 @@ Verifier fix round complete; CI green (Windows job re-run once for the known Sdk
 
 ## WP-73 notes
 
-Verifier PASS. `tachyon-cli doctor [--json] [--hz N] [--agent PATH] [--socket PATH]` runs 15 Linux checks with PASS/WARN/FAIL and fix hints (exit 0 / 1 on FAIL / 3 usage); Windows prints a note. Docs: apps/agent/LINUX.md, apps/cli/README.md. CI's privileged step ran SdkSocketPerf for real (real agent with the perf backend + instrumented testbed: events_lost 0, balanced scopes, no sidecar). Accepted deviation: `hasCapturePrivileges()` also accepts CAP_SYS_ADMIN and perf_event_paranoid <= 0. Open: the agent still refuses unprivileged users at paranoid 1–2 although the backend could do per-process captures (current behavior documented). Follow-ups: (done by the orchestrator: the agent ENOPRIV message lists every accepted privilege and points to `tachyon-cli doctor`); doctor treats a relative --socket as an unwritable directory and does not check the socket dir is 0700; ptrace_scope=1 PASS wording is optimistic; Windows doctor checks not implemented.
+Verifier PASS. `hotvane-cli doctor [--json] [--hz N] [--agent PATH] [--socket PATH]` runs 15 Linux checks with PASS/WARN/FAIL and fix hints (exit 0 / 1 on FAIL / 3 usage); Windows prints a note. Docs: apps/agent/LINUX.md, apps/cli/README.md. CI's privileged step ran SdkSocketPerf for real (real agent with the perf backend + instrumented testbed: events_lost 0, balanced scopes, no sidecar). Accepted deviation: `hasCapturePrivileges()` also accepts CAP_SYS_ADMIN and perf_event_paranoid <= 0. Open: the agent still refuses unprivileged users at paranoid 1–2 although the backend could do per-process captures (current behavior documented). Follow-ups: (done by the orchestrator: the agent ENOPRIV message lists every accepted privilege and points to `hotvane-cli doctor`); doctor treats a relative --socket as an unwritable directory and does not check the socket dir is 0700; ptrace_scope=1 PASS wording is optimistic; Windows doctor checks not implemented.
 
 ## WP-41 notes
 
-Verifier PASS. Run→capture→stop→auto-open with the real agent (`--backend mock`) is tested (CaptureApp.RunCaptureStopOpensTheTrace); parked launch + Resume, killed agent → Lost + reconnect, Attach lists this pid, ASan-clean App destruction with a request in flight. Linux launching uses posix_spawnp with argv (no shell); Windows quoting follows CommandLineToArgvW. Orchestrator fixes: Delete refuses a directory named `*.tachyon`; viewer test TempDirs include the pid. Known gaps: an agent started with "Start with pkexec" runs as root and its 0600 socket (and the SDK's private inst-socket directory) is unreachable for the user → WP-41b; capture_done-only warnings (spool caps, refused connections, failed merges) appear as toasts, not in the banner (needs a hook in status/warnings_banner.*); `\\server\share` in the Run args line collapses one backslash; the Windows process list shows the image path, not the command line; Session Explorer capture time is the file mtime (CaptureInfo has no timestamp); `--selftest` makes one failing agent connect attempt (set autoConnectAgent=false there). Needs Windows verification: ShellExecuteExW runas (UAC), Toolhelp32 process list and user lookup, `explorer /select`.
+Verifier PASS. Run→capture→stop→auto-open with the real agent (`--backend mock`) is tested (CaptureApp.RunCaptureStopOpensTheTrace); parked launch + Resume, killed agent → Lost + reconnect, Attach lists this pid, ASan-clean App destruction with a request in flight. Linux launching uses posix_spawnp with argv (no shell); Windows quoting follows CommandLineToArgvW. Orchestrator fixes: Delete refuses a directory named `*.hotvane`; viewer test TempDirs include the pid. Known gaps: an agent started with "Start with pkexec" runs as root and its 0600 socket (and the SDK's private inst-socket directory) is unreachable for the user → WP-41b; capture_done-only warnings (spool caps, refused connections, failed merges) appear as toasts, not in the banner (needs a hook in status/warnings_banner.*); `\\server\share` in the Run args line collapses one backslash; the Windows process list shows the image path, not the command line; Session Explorer capture time is the file mtime (CaptureInfo has no timestamp); `--selftest` makes one failing agent connect attempt (set autoConnectAgent=false there). Needs Windows verification: ShellExecuteExW runas (UAC), Toolhelp32 process list and user lookup, `explorer /select`.
 
 ## WP-36b notes
 
@@ -266,7 +266,7 @@ Verifier FAIL, fixed by the orchestrator, then merged. (1) The handshake timeout
 
 ## WP-64 notes
 
-Verifier FAIL on one defect, fixed by the orchestrator, then merged: `fusedLevelPass` underflowed for a window entirely before the trace start and wrote past the output columns (heap overflow under ASan; not reachable from the viewer, which clamps its window). Regression test LodRowColumns.AWindowEntirelyBeforeTheTraceIsEmpty. The verifier fuzzed 80,744 fused queries against separate band+strip queries (7 fixtures, levelStep 1 and 2, after trimMemory too): all equal. Delivered: fused `rowColumns`, levelStep 2→1, streaming load (5% preview for files ≥ 64 MiB, then swap), memory ceiling with staged degradation, `tachyon-viewer --bench`, the two WP-54 follow-ups. Measured on the shared 4-vCPU VM (`large`): 64-row band+strip at 1920 px 7.2 → 4.8 ms worst zoom (direct strip), LOD-served zooms ~4.2 ms, +flame on 4 rows 4.8 ms (target 4 ms, asserted 8 ms); LOD memory 4.59 → 6.26 B/sample (1788 MiB); load 6.5–11 s (budget 60 s at 4 cores); first preview 1.1–1.9 s; cold bottomUp 0.66 s; resident 4744 MiB = 7.3× compressed, 16.6 B/sample. Viewer `--bench` on `large`, 64 rows: steady 2.0 / pan 4.3 / zoom 4.4 ms CPU p50 (p95 2.6 / 6.0 / 6.1). Not met: WP-54 medians (cost is ImGui draw-list building, e.g. 1M scopes 6.5–7.5 ms vs 6.0). Top offenders in the viewer's own capture: ZSTD decompression 24.6% (sample chunks decoded twice at load), LOD build ~31%, load scatter 8.6%. Needs Windows verification: memory reading via GlobalMemoryStatusEx.
+Verifier FAIL on one defect, fixed by the orchestrator, then merged: `fusedLevelPass` underflowed for a window entirely before the trace start and wrote past the output columns (heap overflow under ASan; not reachable from the viewer, which clamps its window). Regression test LodRowColumns.AWindowEntirelyBeforeTheTraceIsEmpty. The verifier fuzzed 80,744 fused queries against separate band+strip queries (7 fixtures, levelStep 1 and 2, after trimMemory too): all equal. Delivered: fused `rowColumns`, levelStep 2→1, streaming load (5% preview for files ≥ 64 MiB, then swap), memory ceiling with staged degradation, `hotvane-viewer --bench`, the two WP-54 follow-ups. Measured on the shared 4-vCPU VM (`large`): 64-row band+strip at 1920 px 7.2 → 4.8 ms worst zoom (direct strip), LOD-served zooms ~4.2 ms, +flame on 4 rows 4.8 ms (target 4 ms, asserted 8 ms); LOD memory 4.59 → 6.26 B/sample (1788 MiB); load 6.5–11 s (budget 60 s at 4 cores); first preview 1.1–1.9 s; cold bottomUp 0.66 s; resident 4744 MiB = 7.3× compressed, 16.6 B/sample. Viewer `--bench` on `large`, 64 rows: steady 2.0 / pan 4.3 / zoom 4.4 ms CPU p50 (p95 2.6 / 6.0 / 6.1). Not met: WP-54 medians (cost is ImGui draw-list building, e.g. 1M scopes 6.5–7.5 ms vs 6.0). Top offenders in the viewer's own capture: ZSTD decompression 24.6% (sample chunks decoded twice at load), LOD build ~31%, load scatter 8.6%. Needs Windows verification: memory reading via GlobalMemoryStatusEx.
 
 ## WP-67 notes
 
@@ -295,7 +295,7 @@ Verifier PASS (no blocking issues; ASan 20× repeats of the Live tests plus host
 
 ## WP-66b notes
 
-Verifier FAIL on one blocking issue, fixed by the author: a hard link planted at the reserved name (rm + ln by another user in a shared directory) made the root agent truncate and overwrite the linked file, because the by-name open checked only O_NOFOLLOW. Now every output open refuses an existing file with more than one hard link before truncating, and a remote capture's final trace is written into exactly the reserved file (`CaptureOptions::reservedOutput` → perf/ETW `ConvertOptions`). Also delivered: O_NOFOLLOW / no-reparse-point outputs, exclusive merge temp file, `noteProduced` lstat with the merged file's identity after an instrumentation merge, a shared writable `--remote-out-dir` only warns (foreign-owned still refused), Windows inst pipe `<agent pipe>-tachyon-inst-<pid>` for non-default agent pipes (hashed when over 256 chars). Writer is unbuffered (2 syscalls per chunk; no measurable change on realistic chunk sizes). Remaining: flushes and local captures open by name (same refusals and post-write identity check, no reserved-file guarantee: `ICaptureBackend::flush` would need to carry an identity). Needs Windows verification beyond CI: OutFile CreateFileW modes and nNumberOfLinks, the ETW reserved-output path. CallstackInternerPerf.TwentyMillionStacksDepth30Uniform measured 20.54 s against its 20 s assert once on the Windows runner (untouched code; watch).
+Verifier FAIL on one blocking issue, fixed by the author: a hard link planted at the reserved name (rm + ln by another user in a shared directory) made the root agent truncate and overwrite the linked file, because the by-name open checked only O_NOFOLLOW. Now every output open refuses an existing file with more than one hard link before truncating, and a remote capture's final trace is written into exactly the reserved file (`CaptureOptions::reservedOutput` → perf/ETW `ConvertOptions`). Also delivered: O_NOFOLLOW / no-reparse-point outputs, exclusive merge temp file, `noteProduced` lstat with the merged file's identity after an instrumentation merge, a shared writable `--remote-out-dir` only warns (foreign-owned still refused), Windows inst pipe `<agent pipe>-hotvane-inst-<pid>` for non-default agent pipes (hashed when over 256 chars). Writer is unbuffered (2 syscalls per chunk; no measurable change on realistic chunk sizes). Remaining: flushes and local captures open by name (same refusals and post-write identity check, no reserved-file guarantee: `ICaptureBackend::flush` would need to carry an identity). Needs Windows verification beyond CI: OutFile CreateFileW modes and nNumberOfLinks, the ETW reserved-output path. CallstackInternerPerf.TwentyMillionStacksDepth30Uniform measured 20.54 s against its 20 s assert once on the Windows runner (untouched code; watch).
 
 ## WP-65a notes
 
@@ -307,12 +307,12 @@ Verifier FAIL on one defect, fixed by the orchestrator, then merged: the adopt s
 
 ## WP-69 notes
 
-Verifier PASS (no blocking issues). Orchestrator change: a Windows build without DIA reports the doctor's DIA check as "not checked" (WARN) instead of FAIL. Delivered: report JSON `functions.significant[]` (every function ≥ 0.5% exclusive, cap 2000), `significant_floor_pct`, `trace.total_cpu_ms`; the baseline diff compares absolute exclusive ms and total CPU (`function_exclusive_rel_pct` 25 / floor 5 ms, `total_cpu_rel_pct` 10 / floor 10 ms), so a 1% → 4% function in a flat profile is flagged; notes for new/removed scopes, missing frame series, partial traces and durations differing > 25%; old baselines load and fall back to top-N (documented in apps/report/README.md). `report::setupSymbolService` shared by report and export (behaviour unchanged except: DIA registered on any Windows build, a non-file non-directory path is now "missing"). `tachyon-cli doctor` on Windows: 9 checks via an injectable WindowsDoctorEnv, unit-tested on Linux, smoke-tested on the windows CI job. SdkOverheadPerf: best of up to 5 attempts, skipped when load > cores, budgets unchanged. Not done: (4a) the Windows `tachyon-inst-<pid>` pipe name is machine-global (fix is in libs/control/windows_transport.cpp `instrumentationAddress`: derive from the agent address when it is not the default; to apply after WP-65a); SdkSocketPerf untouched. Follow-ups: functions falling below the 0.5% floor are judged by share only; scope rows can appear twice (ms and median findings); doctor `elevation` WARN is agent-centric. Needs Windows verification: the real token/privilege/QueryAllTraces/WaitNamedPipe/DIA probes.
+Verifier PASS (no blocking issues). Orchestrator change: a Windows build without DIA reports the doctor's DIA check as "not checked" (WARN) instead of FAIL. Delivered: report JSON `functions.significant[]` (every function ≥ 0.5% exclusive, cap 2000), `significant_floor_pct`, `trace.total_cpu_ms`; the baseline diff compares absolute exclusive ms and total CPU (`function_exclusive_rel_pct` 25 / floor 5 ms, `total_cpu_rel_pct` 10 / floor 10 ms), so a 1% → 4% function in a flat profile is flagged; notes for new/removed scopes, missing frame series, partial traces and durations differing > 25%; old baselines load and fall back to top-N (documented in apps/report/README.md). `report::setupSymbolService` shared by report and export (behaviour unchanged except: DIA registered on any Windows build, a non-file non-directory path is now "missing"). `hotvane-cli doctor` on Windows: 9 checks via an injectable WindowsDoctorEnv, unit-tested on Linux, smoke-tested on the windows CI job. SdkOverheadPerf: best of up to 5 attempts, skipped when load > cores, budgets unchanged. Not done: (4a) the Windows `hotvane-inst-<pid>` pipe name is machine-global (fix is in libs/control/windows_transport.cpp `instrumentationAddress`: derive from the agent address when it is not the default; to apply after WP-65a); SdkSocketPerf untouched. Follow-ups: functions falling below the 0.5% floor are judged by share only; scope rows can appear twice (ms and median findings); doctor `elevation` WARN is agent-centric. Needs Windows verification: the real token/privilege/QueryAllTraces/WaitNamedPipe/DIA probes.
 
 ## Queued follow-ups
 
 - Shared symbol-setup helper: DONE in WP-69.
-- WP-QA1: MERGED (tests only). Root causes: per-pid inst socket names collided between concurrent test processes (testAddress now uses a private per-process dir); perf sample floors assumed wall seconds instead of CPU seconds (now 0.5 × hz × measured CPU seconds, rings 8 MiB in tests); cancellation latency now measured as the query thread's CPU time (thread_cpu_time.h); integration tests take frame/wait expectations from the testbed report, assert no dropped markers, and retry only on the testbed's "measured shares sum to 0". CancelTest.ResolveAllAsync not reproduced (temp root hardened). Remaining flake items: (starved thread + retry: done in WP-66); the Windows `tachyon-inst-<pid>` pipe name is machine-global across test processes; SdkOverheadPerf.RuntimeDisabledBeginEndPairUnder10ns hit its 20 ns gate once on Windows; SdkSocketPerf failed once in about 80 verifier runs (cause not captured).
+- WP-QA1: MERGED (tests only). Root causes: per-pid inst socket names collided between concurrent test processes (testAddress now uses a private per-process dir); perf sample floors assumed wall seconds instead of CPU seconds (now 0.5 × hz × measured CPU seconds, rings 8 MiB in tests); cancellation latency now measured as the query thread's CPU time (thread_cpu_time.h); integration tests take frame/wait expectations from the testbed report, assert no dropped markers, and retry only on the testbed's "measured shares sum to 0". CancelTest.ResolveAllAsync not reproduced (temp root hardened). Remaining flake items: (starved thread + retry: done in WP-66); the Windows `hotvane-inst-<pid>` pipe name is machine-global across test processes; SdkOverheadPerf.RuntimeDisabledBeginEndPairUnder10ns hit its 20 ns gate once on Windows; SdkSocketPerf failed once in about 80 verifier runs (cause not captured).
 
 - WP-62b: DONE in WP-69.
 
@@ -346,13 +346,13 @@ Verifier PASS (no blocking issues). Orchestrator change: a Windows build without
 
 ## Windows / privileged verification queue
 
-M2 end-to-end (Windows dev box): capture the testbed (`tachyon-cli capture --launch tachyon-testbed.exe --args "--scenario inline --duration 10" --out inline.tachyon`), open it in `tachyon-viewer.exe` and check that the timeline tooltips and flame chart show testbed function names, and that inline frames resolve. Symbol servers come from Settings (empty by default); add `https://msdl.microsoft.com/download/symbols` to resolve system DLLs.
+M2 end-to-end (Windows dev box): capture the testbed (`hotvane-cli capture --launch hotvane-testbed.exe --args "--scenario inline --duration 10" --out inline.hotvane`), open it in `hotvane-viewer.exe` and check that the timeline tooltips and flame chart show testbed function names, and that inline frames resolve. Symbol servers come from Settings (empty by default); add `https://msdl.microsoft.com/download/symbols` to resolve system DLLs.
 
-WP-42 GPU check (needs a mid-range GPU): `cmake --build --preset windows-release --target tachyon_fixtures_large`, open `build/windows-release/fixtures/large.tachyon` in `tachyon-viewer.exe` at 1080p and 1440p with all 64 rows visible, wait for "Building timeline index" to finish, then wheel-zoom from the whole trace to about 100 µs at 3 positions and drag-pan continuously; repeat with 4 rows expanded and during the first minute while the LOD builds. Report p95 and worst frame time (target: steady 60 fps, no frame > 16.6 ms). CPU-only frame cost measured on Linux: large, 64 collapsed rows, 1920 px: worst 5.2–6.9 ms, median about 3 ms; peak about 367 k vertices per frame.
+WP-42 GPU check (needs a mid-range GPU): `cmake --build --preset windows-release --target hotvane_fixtures_large`, open `build/windows-release/fixtures/large.hotvane` in `hotvane-viewer.exe` at 1080p and 1440p with all 64 rows visible, wait for "Building timeline index" to finish, then wheel-zoom from the whole trace to about 100 µs at 3 positions and drag-pan continuously; repeat with 4 rows expanded and during the first minute while the LOD builds. Report p95 and worst frame time (target: steady 60 fps, no frame > 16.6 ms). CPU-only frame cost measured on Linux: large, 64 collapsed rows, 1920 px: worst 5.2–6.9 ms, median about 3 ms; peak about 367 k vertices per frame.
 
 WP-13 (CI on the elevated windows-2022 runner already ran the 3 s launch acceptance test and the attach/child-following tests). On a dev box, in an elevated prompt:
-1. `tachyon-agent --backend etw --pipe \\.\pipe\tachyon-agent`
-2. `tachyon-cli capture --launch tachyon-testbed.exe --args "--scenario spin --duration 20" --out spin.tachyon`
+1. `hotvane-agent --backend etw --pipe \\.\pipe\hotvane-agent`
+2. `hotvane-cli capture --launch hotvane-testbed.exe --args "--scenario spin --duration 20" --out spin.hotvane`
 Expect exit 0 and events_lost 0. Then `ctest --preset windows-release -R CaptureLaunchTestbedSpin -V` and send build/launch_cli_summary.txt (sample counts, first ntdll vs first exe sample offset).
 
 Commands for the user to run on a Windows (or privileged Linux) machine are listed here per WP once the code is merged.
@@ -369,15 +369,15 @@ ctest --preset windows-release
 CI already builds and runs the testbed tests on Windows. Remaining manual checks on a Windows dev box:
 ```
 cmake --preset windows-release && cmake --build --preset windows-release
-build\windows-release\bin\tachyon-testbed.exe --scenario all --duration 5 --pretty
-build\windows-release\bin\tachyon-testbed.exe --scenario sleep --duration 5 --pretty
+build\windows-release\bin\hotvane-testbed.exe --scenario all --duration 5 --pretty
+build\windows-release\bin\hotvane-testbed.exe --scenario sleep --duration 5 --pretty
 ```
 Confirm the `sleep` split is within ±0.05 of 0.70/0.30 (Windows timer granularity may need `timeBeginPeriod(1)`), the fibers split is ~0.25 each, and thread names show in a debugger or Task Manager.
 
 ### WP-01 (acceptance numbers; elevated prompt, ≥8-core machine)
 ```
 cmake --preset windows-release && cmake --build --preset windows-release
-build\windows-release\bin\etlstat.exe record --out testbed.etl --seconds 30 --hz 8000 --exe build\windows-release\bin\tachyon-testbed.exe --exe-args "--scenario all --duration 30"
+build\windows-release\bin\etlstat.exe record --out testbed.etl --seconds 30 --hz 8000 --exe build\windows-release\bin\hotvane-testbed.exe --exe-args "--scenario all --duration 30"
 build\windows-release\bin\etlstat.exe stats testbed.etl --pid <pid printed by record>
 build\windows-release\bin\etlstat.exe stats testbed.etl --pid <pid> --json > testbed-stats.json
 build\windows-release\bin\etlstat.exe stats testbed.etl --dump-hex 3 --dump-out testbed.hexevents
@@ -387,8 +387,8 @@ Pass: ≥ 7,500 samples/s per busy core and > 95% SampledProfile with matched st
 ### WP-10
 CI already runs the named-pipe and acceptance tests on Windows. Manual checks on a Windows console:
 ```
-build\windows-release\bin\tachyon-agent.exe --backend mock --pipe \\.\pipe\x      (press Ctrl+C; expect exit 0)
-build\windows-release\bin\tachyon-agent.exe --backend etw                          (unelevated: expect ENOPRIV, exit 3)
+build\windows-release\bin\hotvane-agent.exe --backend mock --pipe \\.\pipe\x      (press Ctrl+C; expect exit 0)
+build\windows-release\bin\hotvane-agent.exe --backend etw                          (unelevated: expect ENOPRIV, exit 3)
 ```
 Known follow-ups assigned to WP-11: named-pipe DACL so a non-elevated client can talk to an elevated agent; broadcast outside the agent lock with a write timeout (a stalled client can currently wedge state changes); don't hold the agent lock across `backend->flush()`.
 
@@ -398,23 +398,23 @@ ctest --preset windows-release -R EtlConvertWindows -V
 type build\windows-release\etlconvert_real_summary.txt
 ```
 Confirm in the summary: the hot_a > hot_b > hot_c ranking was asserted, not "skipped: no PDB"; the sample count equals etlstat's; and the match-role histograms. Copy the histograms into docs/etw-notes.md to resolve the [VERIFY] items.
-30 s run: `etlstat record --out t.etl --seconds 30 --hz 8000 --exe tachyon-testbed.exe --exe-args "--scenario spin --duration 30"`, then convert it (a CLI wrapper arrives with WP-13) and compare samplesWritten with `etlstat stats t.etl --image tachyon-testbed.exe`.
+30 s run: `etlstat record --out t.etl --seconds 30 --hz 8000 --exe hotvane-testbed.exe --exe-args "--scenario spin --duration 30"`, then convert it (a CLI wrapper arrives with WP-13) and compare samplesWritten with `etlstat stats t.etl --image hotvane-testbed.exe`.
 2 GB timing: convert a real ~2 GB ETL and check ConvertStats.seconds < 90 on an 8-core machine. On Linux the pipeline alone measured 1.40 M events/s, about 20 s extrapolated for 2 GB.
 
 ### WP-11 (elevated prompt, dev box)
 ```
 ctest --preset windows-release -R "EtwCapture|PipeSecurity|ServerStall" --output-on-failure
 type build\windows-release\etw_capture_summary.txt
-tachyon-agent --backend etw --log-level info            (shell 1, elevated)
-tachyon-cli start --mode system --out sys.tachyon       (shell 2, non-elevated: this also exercises the pipe DACL)
-tachyon-testbed --scenario spin --duration 30
-tachyon-cli stop --wait                                 (check events_lost == 0 in capture_done)
+hotvane-agent --backend etw --log-level info            (shell 1, elevated)
+hotvane-cli start --mode system --out sys.hotvane       (shell 2, non-elevated: this also exercises the pipe DACL)
+hotvane-testbed --scenario spin --duration 30
+hotvane-cli stop --wait                                 (check events_lost == 0 in capture_done)
 ```
 Hardening follow-ups assigned to WP-13: pipe client SQOS flags (SECURITY_SQOS_PRESENT|SECURITY_IDENTIFICATION); an RAII guard for the agent's flush-in-flight flag; call the interval setter with handle 0 directly.
 
 ### WP-40 (any desktop)
 ```
-build/<preset>/bin/tachyon-viewer build/<preset>/fixtures/medium.tachyon
+build/<preset>/bin/hotvane-viewer build/<preset>/fixtures/medium.hotvane
 ```
 Check by hand: window opens, Trace Info panel shows 16 threads / 7,486,737 samples, Ctrl+P palette, File > Open browser, drag-and-drop, View > Theme / UI Scale, layout persists across restarts. The viewer has only been run headless and under Xvfb so far.
 
@@ -429,12 +429,12 @@ Check by hand: window opens, Trace Info panel shows 16 threads / 7,486,737 sampl
 
 1. Platform order Windows → Linux, consoles only with SDK access — assumed yes.
 2. C++ / MSVC 2022 / Clang — assumed yes; engine at C++17 or later, so the SDK header targets C99 and C++17.
-3. Existing profiling macro layer — assumed none; WP-55 adds `TACHYON_*` macros and shows how to map an existing layer.
+3. Existing profiling macro layer — assumed none; WP-55 adds `HOTVANE_*` macros and shows how to map an existing layer.
 4. Fiber ids are 64-bit at switch time; job names are static strings — assumed yes.
 5. Symbol store — assumed none yet; WP-21 tested against a mock server and msdl.microsoft.com; no credentials in repo.
-6. Repo location / SDK consumption — this repo; engine vendors `sdk/include/tachyon/` by copy.
+6. Repo location / SDK consumption — this repo; engine vendors `sdk/include/hotvane/` by copy.
 7. Viewer GPU — discrete GPUs; budgets measured as CPU ms per frame.
-8. Names — keep `tachyon`.
+8. Names — keep `hotvane`.
 
 ## Plan concerns raised
 
@@ -453,7 +453,7 @@ Check by hand: window opens, Trace Info panel shows 16 threads / 7,486,737 sampl
 
 - The session has a fixed disk allowance. It ran out once (2026-10-25) because every worktree kept a full build tree. The build dirs of finished worktrees were deleted, and briefs now ask agents not to keep extra build trees.
 
-- Git LFS push is blocked by this environment's network policy (`lfs.github.com` returns 403 at the verify step). WP-04 therefore commits scenario JSON + SHA256 manifests and generates binary fixtures at build time (`tachyon_fixtures` target into `build/<preset>/fixtures`). To commit binaries via LFS instead, allow `lfs.github.com` in the environment's network settings.
+- Git LFS push is blocked by this environment's network policy (`lfs.github.com` returns 403 at the verify step). WP-04 therefore commits scenario JSON + SHA256 manifests and generates binary fixtures at build time (`hotvane_fixtures` target into `build/<preset>/fixtures`). To commit binaries via LFS instead, allow `lfs.github.com` in the environment's network settings.
 
 - Linux dev container: Clang 18.1.3, CMake 3.28, Ninja; libdw/libelf, libcurl, SDL2 2.30.0, libGL, libclang-rt-18 installed via apt.
 - Network: GitHub release assets and git clones work; `github.com/<o>/<r>/archive/...` source tarballs are blocked by the proxy, so dependencies use release archives (with SHA256) or pinned git commits.
@@ -470,7 +470,7 @@ Check by hand: window opens, Trace Info panel shows 16 threads / 7,486,737 sampl
 - Default layout: Function Statistics (+ Trace Info) strip / Threads Timeline / bottom-left tab group (Call Graph, Function List, Butterfly, Thread Interaction, capture family) + Source bottom-right. Settings::layoutVersion (kLayoutVersion = 2) replaces an older saved layout once; bump it whenever the default layout changes. Session tab strip with the trace name.
 - Themes: System (default) | Light | Dark. System follows the OS: Windows HKCU ...\Themes\Personalize AppsUseLightTheme; Linux xdg portal color-scheme, then gsettings, then GTK_THEME, else dark. Probed off the UI thread every 3 s (apps/viewer/os_theme.cpp). Old "dark" settings (the old default) migrate to System. Palettes, including thread-state colours, are in apps/viewer/theme.cpp, with contrast and distinctness tests.
 - Deviation: dock tab bars stay at the top (ImGui 1.91.5 has no bottom tab bars). No toolbar icons (no icon font).
-- Dev hooks: --demo-select, TACHYON_WINDOW_SIZE=WxH (screenshots).
+- Dev hooks: --demo-select, HOTVANE_WINDOW_SIZE=WxH (screenshots).
 - Verifier: PASS. Non-blocking notes: muted text on selected rows in dark mode is 3.6:1; a failed settings save re-applies the default layout on each launch.
 - Follow-ups: Call Graph Thread States column (L, needs a libs query); Function Statistics threshold (S, now in WP-67f); Call Graph thread / time-display filter combos (M); thread-state tint behind the timeline activity strip (M); warnings banner collapse button (S).
 - Needs Windows verification: a live OS theme switch on a real desktop, docking and the session tab on Windows, DPI scaling with the 200 px gutter.

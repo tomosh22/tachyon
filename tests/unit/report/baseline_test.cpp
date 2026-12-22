@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 FrameSeriesRow series(const std::string& label, double p95, double p99) {
@@ -471,4 +471,4 @@ TEST(Thresholds, RoundTripThroughJson) {
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

@@ -1,15 +1,15 @@
 #include "report/symbol_setup.h"
 
 #include "symbols/dwarf/dwarf_provider.h"
-#if defined(_WIN32) || (defined(TACHYON_HAVE_DIA) && TACHYON_HAVE_DIA)
+#if defined(_WIN32) || (defined(HOTVANE_HAVE_DIA) && HOTVANE_HAVE_DIA)
 #include "symbols/dia/dia_provider.h"
-#define TACHYON_SETUP_DIA 1
+#define HOTVANE_SETUP_DIA 1
 #endif
 
 #include <algorithm>
 #include <system_error>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
@@ -28,7 +28,7 @@ std::vector<SymbolSetupProblem> setupSymbolService(symbols::SymbolService& servi
   config.servers = options.servers;
   config.cacheDir = options.cacheDir;
 
-#if defined(TACHYON_SETUP_DIA)
+#if defined(HOTVANE_SETUP_DIA)
   symbols::registerDiaProvider(service);
 #endif
   symbols::registerDwarfProvider(service);  // no-op without libdw; .symbols.json overrides keep working
@@ -67,4 +67,4 @@ std::vector<SymbolSetupProblem> setupSymbolService(symbols::SymbolService& servi
   return problems;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

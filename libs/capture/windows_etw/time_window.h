@@ -15,7 +15,7 @@
 #include <filesystem>
 #include <functional>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Thread-safe: pure function. Start of the kept window: maxTimestamp - windowTicks, saturating at 0.
 // windowTicks == 0 keeps everything.
@@ -57,4 +57,4 @@ Result<etlconvert::ConvertStats> convertEtlLastSeconds(const std::filesystem::pa
                                                        const std::filesystem::path& out,
                                                        etlconvert::ConvertOptions options, uint32_t seconds);
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

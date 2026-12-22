@@ -4,10 +4,10 @@
 
 #include <string_view>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Thread-safe: pure function. True when `text` matches `pattern` in full. Matching is byte-wise; with
 // `caseInsensitive` ASCII letters compare equal regardless of case. An empty pattern matches only empty text.
 bool globMatch(std::string_view pattern, std::string_view text, bool caseInsensitive);
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

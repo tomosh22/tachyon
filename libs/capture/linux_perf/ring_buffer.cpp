@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 RingStatus copyRingRange(const uint8_t* data, uint64_t dataSize, uint64_t tail, uint64_t head,
                          std::vector<uint8_t>& out) {
@@ -38,4 +38,4 @@ uint64_t RingConsumer::pending() const {
   return head >= tail ? head - tail : 0;
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

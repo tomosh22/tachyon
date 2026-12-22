@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 struct LongestWaitsRunner::State {
   uint64_t generation = 0;
@@ -95,4 +95,4 @@ const WaitQuery& LongestWaitsRunner::query() const {
   return m_state->query;
 }
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

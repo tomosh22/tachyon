@@ -1,4 +1,4 @@
-// WP-73: `tachyon-cli doctor` against fake /proc and /sys trees, one test per check state, plus the JSON
+// WP-73: `hotvane-cli doctor` against fake /proc and /sys trees, one test per check state, plus the JSON
 // schema, the exit codes and a smoke run on the real machine.
 #include "cli/doctor.h"
 #include "../control/test_util.h"
@@ -12,7 +12,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -100,9 +100,9 @@ struct Machine {
     e.procRoot = proc();
     e.sysRoot = sys();
     e.requestedHz = 8000;
-    e.socketAddress = (dir.path() / "run/tachyon-agent.sock").string();
+    e.socketAddress = (dir.path() / "run/hotvane-agent.sock").string();
     e.agent.found = true;
-    e.agent.path = dir.path() / "tachyon-agent";
+    e.agent.path = dir.path() / "hotvane-agent";
     e.agent.xattr = DoctorAgentFile::Xattr::Present;
     e.agent.xattrBlob = capBlob(3, true, kPerfmon | kSysPtrace);
     e.buildIdDirs = {dir.path() / "debug/.build-id"};
@@ -432,10 +432,10 @@ TEST(Doctor, SocketDirectory) {
   Machine m;
   DoctorEnv e = m.env();
   EXPECT_EQ(statusOf(e, "socket_dir"), DoctorStatus::Pass);
-  e.socketAddress = (m.dir.path() / "missing/tachyon-agent.sock").string();
+  e.socketAddress = (m.dir.path() / "missing/hotvane-agent.sock").string();
   const DoctorCheck missing = find(runDoctorChecks(e), "socket_dir");
   EXPECT_EQ(missing.status, DoctorStatus::Fail);
-  EXPECT_NE(missing.hint.find("TACHYON_AGENT_PIPE"), std::string::npos);
+  EXPECT_NE(missing.hint.find("HOTVANE_AGENT_PIPE"), std::string::npos);
   e = m.env();
   e.isWritableDir = [](const fs::path&) { return false; };
   EXPECT_EQ(statusOf(e, "socket_dir"), DoctorStatus::Fail);
@@ -585,7 +585,7 @@ TEST(Doctor, RealMachineSmoke) {
             DoctorStatus::Pass);
   std::ostringstream text, terr;
   EXPECT_EQ(cli::run({"doctor"}, text, terr), code);
-  EXPECT_NE(text.str().find("tachyon-cli doctor"), std::string::npos);
+  EXPECT_NE(text.str().find("hotvane-cli doctor"), std::string::npos);
 }
 #endif
 
@@ -595,7 +595,7 @@ TEST(Doctor, RelativeSocketIsResolvedAgainstTheCurrentDirectory) {
   // A bare file name is a socket in the current directory, not a socket in an unwritable "" directory.
   std::error_code ec;
   const fs::path cwd = fs::current_path(ec);
-  e.socketAddress = "tachyon-agent.sock";
+  e.socketAddress = "hotvane-agent.sock";
   std::vector<fs::path> asked;
   e.isWritableDir = [&](const fs::path& d) {
     asked.push_back(d);
@@ -605,9 +605,9 @@ TEST(Doctor, RelativeSocketIsResolvedAgainstTheCurrentDirectory) {
   EXPECT_EQ(bare.status, DoctorStatus::Pass) << bare.detail;
   ASSERT_EQ(asked.size(), 1u);
   EXPECT_EQ(asked[0], cwd);
-  EXPECT_NE(bare.detail.find((cwd / "tachyon-agent.sock").string()), std::string::npos) << bare.detail;
+  EXPECT_NE(bare.detail.find((cwd / "hotvane-agent.sock").string()), std::string::npos) << bare.detail;
   asked.clear();
-  e.socketAddress = "sub/dir/tachyon-agent.sock";
+  e.socketAddress = "sub/dir/hotvane-agent.sock";
   EXPECT_EQ(statusOf(e, "socket_dir"), DoctorStatus::Pass);
   ASSERT_EQ(asked.size(), 1u);
   EXPECT_EQ(asked[0], cwd / "sub/dir");
@@ -667,4 +667,4 @@ TEST(Doctor, PtraceScopeOneWordingIsAccurate) {
 }
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

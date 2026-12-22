@@ -2,7 +2,7 @@
 // Label linux_privileged: skips itself, with the reason, when the kernel refuses system-wide perf_event_open
 // (the CI privileged step fails when anything skips).
 //
-// `tachyon-agent --backend perf` and `tachyon-cli capture --launch tachyon-testbed --instrument` run as
+// `hotvane-agent --backend perf` and `hotvane-cli capture --launch hotvane-testbed --instrument` run as
 // separate processes. The testbed's SDK connects to the agent socket (inst_hello, per-process socket,
 // SO_PEERCRED check) while perf samples it; the finished trace must hold sampled data and the SDK's scopes,
 // merged, with balanced Begin/End per thread, and no sidecar file may be left behind.
@@ -24,7 +24,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -35,7 +35,7 @@ using agent::testing_util::runToCompletion;
 class TempDir {
  public:
   TempDir() {
-    m_path = fs::temp_directory_path() / ("tachyon-sdk-sock-" + std::to_string(::getpid()));
+    m_path = fs::temp_directory_path() / ("hotvane-sdk-sock-" + std::to_string(::getpid()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -69,11 +69,11 @@ TEST(SdkSocketPerf, InstrumentedTestbedThroughTheRealAgentWithThePerfBackend) {
   fs::create_directories(sockDir);
   fs::create_directories(workDir);
   ::chmod(sockDir.c_str(), 0700);
-  const std::string address = (sockDir / "tachyon-agent.sock").string();
-  const fs::path out = dir.path() / "sdk.tachyon";
+  const std::string address = (sockDir / "hotvane-agent.sock").string();
+  const fs::path out = dir.path() / "sdk.hotvane";
 
   Process agent =
-      Process::spawn(TACHYON_AGENT_EXE, {"--backend", "perf", "--socket", address}, dir.path() / "agent.log");
+      Process::spawn(HOTVANE_AGENT_EXE, {"--backend", "perf", "--socket", address}, dir.path() / "agent.log");
   ASSERT_TRUE(agent.valid());
   auto probeClient = control::Client::connectWithRetry(address, 15000);
   ASSERT_TRUE(probeClient.ok()) << readTextFile(dir.path() / "agent.log");
@@ -82,16 +82,16 @@ TEST(SdkSocketPerf, InstrumentedTestbedThroughTheRealAgentWithThePerfBackend) {
   EXPECT_TRUE(S_ISSOCK(st.st_mode));
   EXPECT_EQ(st.st_mode & 0777, 0600u);
 
-  const int code = runToCompletion(TACHYON_CLI_EXE, {"--socket",   address,
+  const int code = runToCompletion(HOTVANE_CLI_EXE, {"--socket",   address,
                                                      "--json",     "capture",
-                                                     "--launch",   TACHYON_TESTBED_EXE,
+                                                     "--launch",   HOTVANE_TESTBED_EXE,
                                                      "--cwd",      workDir.string(),
                                                      "--arg",      "--instrument",
                                                      "--arg",      "--scenario",
                                                      "--arg",      "spin,lock",
                                                      "--arg",      "--duration",
                                                      "--arg",      "3",
-                                                     "--env",      "TACHYON_AGENT_PIPE=" + address,
+                                                     "--env",      "HOTVANE_AGENT_PIPE=" + address,
                                                      "--out",      out.string(),
                                                      "--duration", "60"},
                                    dir.path() / "cli.log", 180000);
@@ -117,7 +117,7 @@ TEST(SdkSocketPerf, InstrumentedTestbedThroughTheRealAgentWithThePerfBackend) {
 
   // No sidecar file anywhere: the stream travelled over the socket.
   for (const auto& entry : fs::recursive_directory_iterator(dir.path()))
-    EXPECT_NE(entry.path().extension(), ".tachyon-inst") << "sidecar file " << entry.path();
+    EXPECT_NE(entry.path().extension(), ".hotvane-inst") << "sidecar file " << entry.path();
 
   auto opened = trace::TraceReader::open(out);
   ASSERT_TRUE(opened.ok()) << opened.error().toString();
@@ -164,4 +164,4 @@ TEST(SdkSocketPerf, InstrumentedTestbedThroughTheRealAgentWithThePerfBackend) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

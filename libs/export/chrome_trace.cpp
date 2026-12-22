@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 
 namespace {
 
@@ -364,4 +364,4 @@ Result<ExportStats> exportChromeTrace(const model::TraceModel& m, const symbols:
   return stats;
 }
 
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

@@ -13,7 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::analysis::detail {
+namespace hotvane::analysis::detail {
 
 using symbols::kInlineKeyBit;
 using symbols::kScopeModule;
@@ -442,4 +442,4 @@ Result<std::shared_ptr<const T>> cachedOrCompute(const QueryContext& ctx, const 
   return value;
 }
 
-}  // namespace tachyon::analysis::detail
+}  // namespace hotvane::analysis::detail

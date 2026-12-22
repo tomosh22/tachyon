@@ -24,7 +24,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct SourceRemapRule {
   std::string from;  // prefix of the debug path, e.g. "C:\build\engine"
@@ -70,4 +70,4 @@ class SourceLocator {
   mutable std::unordered_map<std::string, CacheEntry> m_cache;
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

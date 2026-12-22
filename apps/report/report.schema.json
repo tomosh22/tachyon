@@ -1,13 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "tachyon-report-1",
-  "title": "tachyon-report document, schema version 1",
+  "$id": "hotvane-report-1",
+  "title": "hotvane-report document, schema version 1",
   "type": "object",
   "required": ["schema_version", "tool", "trace", "settings", "frames", "threads", "functions", "scopes", "locks"],
   "additionalProperties": false,
   "properties": {
     "schema_version": { "const": 1 },
-    "tool": { "const": "tachyon-report" },
+    "tool": { "const": "hotvane-report" },
     "trace": {
       "type": "object",
       "additionalProperties": false,

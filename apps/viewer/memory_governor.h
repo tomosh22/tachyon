@@ -22,7 +22,7 @@
 #include <functional>
 #include <string>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Thread-safe: pure function. Physical memory of the machine in bytes (0 when unknown).
 uint64_t physicalMemoryBytes();
@@ -72,4 +72,4 @@ class MemoryGovernor {
   MemoryStatus m_status;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

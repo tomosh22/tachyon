@@ -32,7 +32,7 @@
 #include <sstream>
 #include <thread>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -41,7 +41,7 @@ using model::ThreadState;
 class TempDir {
  public:
   TempDir() {
-    m_path = fs::temp_directory_path() / ("tachyon-sched-live-" + std::to_string(::getpid()));
+    m_path = fs::temp_directory_path() / ("hotvane-sched-live-" + std::to_string(::getpid()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -224,9 +224,9 @@ class SchedCapture : public ::testing::Test {
   CaptureOptions options(const std::string& scenario, double seconds) {
     CaptureOptions o;
     o.mode = CaptureMode::Launch;
-    o.exe = TACHYON_TESTBED_EXE;
+    o.exe = HOTVANE_TESTBED_EXE;
     o.args = {"--scenario", scenario, "--duration", std::to_string(seconds)};
-    o.outPath = m_dir.path() / (scenario + ".tachyon");
+    o.outPath = m_dir.path() / (scenario + ".hotvane");
     o.samplingHz = 4000;
     return o;
   }
@@ -382,7 +382,7 @@ TEST_F(SchedTracepointCapture, LockScenarioWaitersAreWokenByTheHolderSystemWide)
         (unsigned long long)ready, (unsigned long long)unknown, static_cast<double>(unknownNs) / 1e6);
   }
 
-  const std::string exe = TACHYON_TESTBED_EXE;
+  const std::string exe = HOTVANE_TESTBED_EXE;
   uint64_t waits = 0, wokenByHolder = 0, wokenByOther = 0, withUnlockPathStack = 0, withWaitStack = 0,
            sleeping = 0;
   for (const auto& [tid, thread] : locks) {
@@ -586,4 +586,4 @@ TEST_F(SchedCapture, FallbackMarksPreemptionAsReadyNotWaiting) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

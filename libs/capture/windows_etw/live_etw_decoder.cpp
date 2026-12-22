@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 
@@ -680,4 +680,4 @@ void LiveEtwDecoder::applyRundown(const RundownSnapshot& snap) {
   }
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

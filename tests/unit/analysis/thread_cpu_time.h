@@ -25,7 +25,7 @@
 #include <time.h>
 #endif
 
-namespace tachyon::analysis::testutil {
+namespace hotvane::analysis::testutil {
 
 // CPU time consumed so far by the thread behind `handle`, in ns (0 when it cannot be read).
 inline int64_t threadCpuNs(std::thread::native_handle_type handle) {
@@ -80,4 +80,4 @@ inline double cpuLatencyMs(const RaisePoint& raised, int64_t workerEndCpuNs) {
   return static_cast<double>(std::max<int64_t>(0, workerEndCpuNs - raised.cpuAtRaise())) / 1e6;
 }
 
-}  // namespace tachyon::analysis::testutil
+}  // namespace hotvane::analysis::testutil

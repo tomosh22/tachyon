@@ -29,7 +29,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 using symbols::FunctionKey;
 
@@ -366,7 +366,7 @@ Result<std::vector<FrameSummary>> slowestFrames(const QueryContext& ctx, const F
 
 // ---------------------------------------------------------------------------------------------------------
 // WP-53: lock summary. Lock waits are scopes with the lock color sentinel (scope_pairing.h
-// kLockColorSentinel, Tachyon_LockAcquireBegin): id = the lock name or the reserved id "Tachyon.LockAcquire",
+// kLockColorSentinel, Hotvane_LockAcquireBegin): id = the lock name or the reserved id "Hotvane.LockAcquire",
 // data = "0x<hex lock address>". Waits are exact (paired Begin/End, wall time between them; with
 // AggregationOptions::groupByFiber the pairing is per fiber, so a wait that migrates threads is one wait).
 // A wait is selected when its Begin lies in [t0, t1) and its thread (the thread of the Begin) is selected;
@@ -464,4 +464,4 @@ Result<std::shared_ptr<const std::vector<InstructionAgg>>> instructionsForFuncti
 // "<kernel>", "<root>", or "scope:<id>" for instrumentation scopes.
 std::string functionKeyName(const QueryContext& ctx, FunctionKey key);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

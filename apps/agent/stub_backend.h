@@ -4,7 +4,7 @@
 #include "agent/privileges.h"
 #include "capture/capture_backend.h"
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 
 // Thread-safe. Every operation except checkPrivileges fails with ErrorCode::Unsupported.
 class StubBackend final : public capture::ICaptureBackend {
@@ -28,4 +28,4 @@ class StubBackend final : public capture::ICaptureBackend {
   std::string m_name;
 };
 
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

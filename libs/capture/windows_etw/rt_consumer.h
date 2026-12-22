@@ -13,7 +13,7 @@
 #include <memory>
 #include <string>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Thread-safe. The trace clock of a session started with Wnode.ClientContext = 1: QueryPerformanceCounter
 // ticks (elsewhere: steady-clock nanoseconds, so tests have a clock).
@@ -62,4 +62,4 @@ class RealTimeConsumer {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

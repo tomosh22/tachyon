@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 using nlohmann::json;
@@ -16,13 +16,13 @@ class SymbolsTest : public ::testing::TestWithParam<const char*> {};
 TEST_P(SymbolsTest, SidecarIsSelfConsistent) {
   const std::string name = GetParam();
   const json sym =
-      testing_util::readJson(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + ".symbols.json"));
+      testing_util::readJson(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + ".symbols.json"));
   ASSERT_TRUE(sym.is_object());
-  EXPECT_EQ(sym["schema"], "tachyon-symbols-1");
+  EXPECT_EQ(sym["schema"], "hotvane-symbols-1");
   EXPECT_EQ(sym["scenario"], name);
 
   auto reader =
-      trace::TraceReader::open(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + ".tachyon"));
+      trace::TraceReader::open(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + ".hotvane"));
   ASSERT_TRUE(reader.ok());
   auto mods = reader->readModuleInfos();
   ASSERT_TRUE(mods.ok());
@@ -71,7 +71,7 @@ INSTANTIATE_TEST_SUITE_P(Fixtures, SymbolsTest, ::testing::Values("tiny", "mediu
 
 TEST(SymbolsFixture, TinyHasInlineChainsInnermostFirst) {
   const json sym =
-      testing_util::readJson(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.symbols.json");
+      testing_util::readJson(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.symbols.json");
   const json& update = sym["modules"][0]["functions"][1];
   EXPECT_EQ(update["name"], "Engine::update");
   ASSERT_EQ(update["inlines"].size(), 1u);
@@ -81,4 +81,4 @@ TEST(SymbolsFixture, TinyHasInlineChainsInnermostFirst) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

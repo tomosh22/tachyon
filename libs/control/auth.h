@@ -10,7 +10,7 @@
 #include <filesystem>
 #include <string>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // The agent refuses tokens shorter than this (`head -c 24 /dev/urandom | base64` gives 32 characters).
 constexpr size_t kMinAgentTokenChars = 32;
@@ -31,7 +31,7 @@ constexpr size_t kMaxTokenChars = 512;
 // Error messages never contain the token.
 Result<std::string> loadTokenFile(const std::filesystem::path& path, size_t minChars);
 
-// Thread-safe: reads the environment. $TACHYON_AGENT_TOKEN_FILE or an empty path.
+// Thread-safe: reads the environment. $HOTVANE_AGENT_TOKEN_FILE or an empty path.
 std::filesystem::path tokenFileFromEnvironment();
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

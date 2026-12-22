@@ -10,7 +10,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 // Thread-safe: pure function.
 template <typename T>
@@ -88,4 +88,4 @@ class ByteReader {
   size_t m_offset = 0;
 };
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

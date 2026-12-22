@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 // Thread-safe: pure function. Advances `state` and returns the next splitmix64 output.
 constexpr uint64_t splitmix64(uint64_t& state) {
@@ -64,4 +64,4 @@ class Prng {
   uint64_t m_s[4];
 };
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

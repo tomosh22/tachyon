@@ -24,14 +24,14 @@
 #endif
 
 #if defined(_MSC_VER) && !defined(__clang__)
-#define TACHYON_SDK_LIKELY(x) (x)
-#define TACHYON_SDK_UNLIKELY(x) (x)
+#define HOTVANE_SDK_LIKELY(x) (x)
+#define HOTVANE_SDK_UNLIKELY(x) (x)
 #else
-#define TACHYON_SDK_LIKELY(x) __builtin_expect(!!(x), 1)
-#define TACHYON_SDK_UNLIKELY(x) __builtin_expect(!!(x), 0)
+#define HOTVANE_SDK_LIKELY(x) __builtin_expect(!!(x), 1)
+#define HOTVANE_SDK_UNLIKELY(x) __builtin_expect(!!(x), 0)
 #endif
 
-namespace tachyon::sdk {
+namespace hotvane::sdk {
 
 // Thread-safe. Current trace-clock ticks; identical definition to core::nowTicks() (QPC on Windows,
 // CLOCK_MONOTONIC_RAW nanoseconds on Linux) but header-inline so the hot path has no call into libs/core.
@@ -61,8 +61,8 @@ std::string currentOsThreadName();
 std::string executableName();
 // Thread-safe. Current working directory ("." when unknown).
 std::string currentDirectory();
-// Thread-safe. Default agent control address: $TACHYON_AGENT_PIPE, else \\.\pipe\tachyon-agent (Windows) or
-// /run/user/<uid>/tachyon-agent.sock with a fallback to /tmp/tachyon-agent.sock (Linux). Mirrors
+// Thread-safe. Default agent control address: $HOTVANE_AGENT_PIPE, else \\.\pipe\hotvane-agent (Windows) or
+// /run/user/<uid>/hotvane-agent.sock with a fallback to /tmp/hotvane-agent.sock (Linux). Mirrors
 // control::defaultAgentAddress() (docs/specs/control-protocol.md).
 std::string defaultAgentAddress();
 
@@ -106,4 +106,4 @@ class Channel {
 #endif
 };
 
-}  // namespace tachyon::sdk
+}  // namespace hotvane::sdk

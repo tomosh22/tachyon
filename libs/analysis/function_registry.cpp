@@ -2,7 +2,7 @@
 
 #include <mutex>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 FunctionIdx FunctionRegistry::intern(const symbols::FunctionKey& key) {
   {
@@ -34,4 +34,4 @@ size_t FunctionRegistry::size() const {
   return m_keys.size();
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

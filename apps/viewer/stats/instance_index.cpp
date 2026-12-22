@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 namespace {
 const std::vector<analysis::Instance> kNoInstances;
@@ -146,4 +146,4 @@ bool InstanceIndex::rectsFor(ThreadIdx thread, const timeline::TimeView& view,
   return true;
 }
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

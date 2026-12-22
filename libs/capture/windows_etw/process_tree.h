@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Thread-safe: pure function. The executable named by the first token of a command line (a leading quoted
 // token may contain spaces). Empty when the command line is empty.
@@ -93,4 +93,4 @@ class ProcessTreeTracker {
   uint32_t m_rejected = 0;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

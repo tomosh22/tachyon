@@ -1,8 +1,8 @@
-if(NOT TACHYON_BUILD_VIEWER)
+if(NOT HOTVANE_BUILD_VIEWER)
   return()
 endif()
 
-tachyon_add_test(viewer_tests
+hotvane_add_test(viewer_tests
   SOURCES selection_bus_test.cpp settings_test.cpp job_queue_test.cpp app_test.cpp misc_test.cpp
           timeline_math_test.cpp timeline_rows_test.cpp timeline_colors_test.cpp timeline_widget_test.cpp
           timeline_data_test.cpp interaction_model_test.cpp interaction_arrow_test.cpp
@@ -20,45 +20,45 @@ tachyon_add_test(viewer_tests
           polish_banner_test.cpp polish_symbols_test.cpp polish_run_test.cpp polish_stream_test.cpp
           polish_functions_test.cpp dock_layout_test.cpp theme_test.cpp
           ../agent/process_util.cpp
-  DEPS tachyon::viewer_core tachyon::analysis tachyon::symbols tachyon::disasm tachyon::trace
-       tachyon::agent_core tachyon::control tachyon::capture)
+  DEPS hotvane::viewer_core hotvane::analysis hotvane::symbols hotvane::disasm hotvane::trace
+       hotvane::agent_core hotvane::control hotvane::capture)
 
-# WP-41: the capture tests run the real tachyon-agent (--backend mock) and an in-process Agent with the fake
+# WP-41: the capture tests run the real hotvane-agent (--backend mock) and an in-process Agent with the fake
 # launch backend of the agent tests.
-if(TARGET viewer_tests AND TARGET tachyon-agent)
-  add_dependencies(viewer_tests tachyon-agent)
-  target_compile_definitions(viewer_tests PRIVATE TACHYON_AGENT_EXE="$<TARGET_FILE:tachyon-agent>")
+if(TARGET viewer_tests AND TARGET hotvane-agent)
+  add_dependencies(viewer_tests hotvane-agent)
+  target_compile_definitions(viewer_tests PRIVATE HOTVANE_AGENT_EXE="$<TARGET_FILE:hotvane-agent>")
   target_include_directories(viewer_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests/unit)
 endif()
 
 # WP-45: the Source panel tests run against the profiler testbed (real symbols, source lines and code bytes).
-if(TARGET viewer_tests AND TARGET tachyon-testbed)
-  add_dependencies(viewer_tests tachyon-testbed)
+if(TARGET viewer_tests AND TARGET hotvane-testbed)
+  add_dependencies(viewer_tests hotvane-testbed)
   target_compile_definitions(viewer_tests PRIVATE
-    TACHYON_TESTBED_EXE="$<TARGET_FILE:tachyon-testbed>"
-    TACHYON_TESTBED_SOURCE_DIR="${PROJECT_SOURCE_DIR}/apps/testbed/testbed")
+    HOTVANE_TESTBED_EXE="$<TARGET_FILE:hotvane-testbed>"
+    HOTVANE_TESTBED_SOURCE_DIR="${PROJECT_SOURCE_DIR}/apps/testbed/testbed")
 endif()
 # The hot/cold split fixture of the DWARF provider tests (only when g++ is available).
 if(TARGET viewer_tests AND TARGET dwarf_fixture_split)
   add_dependencies(viewer_tests dwarf_fixture_split)
   target_compile_definitions(viewer_tests PRIVATE
-    TACHYON_SPLIT_FIXTURE="${PROJECT_BINARY_DIR}/tests/unit/symbols/dwarf_fixtures/dwarf_fixture_split")
+    HOTVANE_SPLIT_FIXTURE="${PROJECT_BINARY_DIR}/tests/unit/symbols/dwarf_fixtures/dwarf_fixture_split")
 endif()
 
 # Headless end-to-end checks of the real binary: no display, Null renderer, 100 frames.
-if(TARGET tachyon-viewer AND TACHYON_BUILD_TESTS)
+if(TARGET hotvane-viewer AND HOTVANE_BUILD_TESTS)
   foreach(name IN ITEMS tiny medium)
     add_test(NAME viewer_selftest_${name}
-      COMMAND tachyon-viewer --selftest ${TACHYON_GENERATED_FIXTURE_DIR}/${name}.tachyon)
+      COMMAND hotvane-viewer --selftest ${HOTVANE_GENERATED_FIXTURE_DIR}/${name}.hotvane)
     set_tests_properties(viewer_selftest_${name} PROPERTIES
       LABELS "unit;viewer"
-      PASS_REGULAR_EXPRESSION "selftest: OK file=${name}.tachyon threads=[1-9][0-9]* samples=[1-9][0-9]* modules=[0-9]+ frames=100")
+      PASS_REGULAR_EXPRESSION "selftest: OK file=${name}.hotvane threads=[1-9][0-9]* samples=[1-9][0-9]* modules=[0-9]+ frames=100")
   endforeach()
 
   # A missing file must give a clean non-zero exit (not a crash): the script distinguishes the two.
   add_test(NAME viewer_selftest_missing_file
-    COMMAND ${CMAKE_COMMAND} -DVIEWER=$<TARGET_FILE:tachyon-viewer>
-            -DMISSING=${TACHYON_GENERATED_FIXTURE_DIR}/does-not-exist.tachyon
+    COMMAND ${CMAKE_COMMAND} -DVIEWER=$<TARGET_FILE:hotvane-viewer>
+            -DMISSING=${HOTVANE_GENERATED_FIXTURE_DIR}/does-not-exist.hotvane
             -P ${CMAKE_CURRENT_SOURCE_DIR}/selftest_missing.cmake)
   set_tests_properties(viewer_selftest_missing_file PROPERTIES LABELS "unit;viewer")
 endif()

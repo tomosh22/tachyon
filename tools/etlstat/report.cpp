@@ -11,7 +11,7 @@
 #include "etw_types.h"
 #include "wait_reason.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 namespace {
 std::string lowerBasename(const std::string& path) {
@@ -254,4 +254,4 @@ std::string formatReportJson(const StatsSnapshot& s, const TraceFileInfo& info, 
   return j.dump(2);
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

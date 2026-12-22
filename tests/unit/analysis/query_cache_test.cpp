@@ -13,7 +13,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -362,13 +362,13 @@ TEST(QueryCacheAccountingTest, EstimateCoversTheRealFootprintOfRowsAndTrees) {
   Wide w;
   for (const char* what : {"rows", "tree", "butterfly"}) {
     QueryContext ctx(w.h.m, *w.h.svc);
-    const int64_t before = ::tachyon::testutil::liveHeapBytes();
+    const int64_t before = ::hotvane::testutil::liveHeapBytes();
     std::shared_ptr<const void> held;  // keeps the result alive next to the cache entries
     if (what[0] == 'r') held = *bottomUpFunctionsShared(ctx, {});
     if (what[0] == 't') held = *topDownTreeShared(ctx, {});
     if (what[0] == 'b') held = *butterflyShared(ctx, {}, fk(0x1000 + 5 * 16));
     // Retained heap: the cached result, the cached weight table and the cache's own bookkeeping.
-    const int64_t real = ::tachyon::testutil::liveHeapBytes() - before;
+    const int64_t real = ::hotvane::testutil::liveHeapBytes() - before;
     const uint64_t estimate = ctx.cacheStats().bytes;
     EXPECT_GE(static_cast<int64_t>(estimate), real) << what;
     EXPECT_LE(static_cast<int64_t>(estimate), 3 * real) << what << ": estimate is wildly pessimistic";
@@ -378,4 +378,4 @@ TEST(QueryCacheAccountingTest, EstimateCoversTheRealFootprintOfRowsAndTrees) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

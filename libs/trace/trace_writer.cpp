@@ -7,7 +7,7 @@
 
 #include <zstd.h>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -30,7 +30,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 namespace {
 
@@ -63,7 +63,7 @@ class OutFile {
   // CreateOrReuse: created, or an existing regular file reused (truncated). CreateNew: fails with Busy when
   // anything is there. Existing: `expected` names the regular file that must be there (truncated).
   Result<void> open(const std::filesystem::path& path, Mode mode, const TraceWriter::ReservedFile* expected) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     HANDLE h =
         CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
                     mode == Mode::Existing    ? OPEN_EXISTING
@@ -134,7 +134,7 @@ class OutFile {
   bool write(const void* data, size_t size) {
     const auto* p = static_cast<const char*>(data);
     while (size > 0) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
       DWORD got = 0;
       const DWORD want = static_cast<DWORD>(std::min<size_t>(size, size_t{1} << 30));
       if (WriteFile(m_handle, p, want, &got, nullptr) == 0 || got == 0) return false;
@@ -153,7 +153,7 @@ class OutFile {
   }
 
   bool seekStart() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     LARGE_INTEGER zero{};
     return SetFilePointerEx(m_handle, zero, nullptr, FILE_BEGIN) != 0;
 #else
@@ -164,7 +164,7 @@ class OutFile {
   TraceWriter::ReservedFile identity() const { return m_identity; }
 
   void close() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     if (m_handle != INVALID_HANDLE_VALUE) CloseHandle(m_handle);
     m_handle = INVALID_HANDLE_VALUE;
 #else
@@ -180,7 +180,7 @@ class OutFile {
     return makeError(ErrorCode::IoError, "trace file " + path.string() + " " + what);
   }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   HANDLE m_handle = INVALID_HANDLE_VALUE;
 #else
   int m_fd = -1;
@@ -317,7 +317,7 @@ Result<TraceWriter> TraceWriter::open(const std::filesystem::path& path, FileHea
 
 Result<TraceWriter::ReservedFile> TraceWriter::reserveNew(const std::filesystem::path& path) {
   OutFile file;
-  TACHYON_TRY(file.open(path, OutFile::Mode::CreateNew, nullptr));
+  HOTVANE_TRY(file.open(path, OutFile::Mode::CreateNew, nullptr));
   return file.identity();
 }
 
@@ -450,4 +450,4 @@ size_t TraceWriter::chunkCount() const {
   return m_impl->footer.size();
 }
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

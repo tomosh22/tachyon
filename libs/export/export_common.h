@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::exporters::detail {
+namespace hotvane::exporters::detail {
 
 // Thread-safe: pure function. Ticks of a clock running at `hz` to nanoseconds, rounded to nearest. Exact
 // integer arithmetic while hz <= 1.8e10 (every real trace clock); a double estimate beyond that.
@@ -55,4 +55,4 @@ inline Result<std::vector<ThreadIdx>> selectThreads(const model::TraceModel& m,
   return out;
 }
 
-}  // namespace tachyon::exporters::detail
+}  // namespace hotvane::exporters::detail

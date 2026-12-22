@@ -3,8 +3,8 @@
 #include "etw_payload.h"
 #include "test_util.h"
 
-using namespace tachyon::etlstat;
-using namespace tachyon::etlstat::testing;
+using namespace hotvane::etlstat;
+using namespace hotvane::etlstat::testing;
 
 namespace {
 Bytes view(const ByteVec& v) {

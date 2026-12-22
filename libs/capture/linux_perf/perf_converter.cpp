@@ -22,7 +22,7 @@
 #include <tuple>
 #include <unordered_map>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace fs = std::filesystem;
 
@@ -1346,7 +1346,7 @@ Result<void> Converter::run() {
 
   initSched();
   m_inRundown = true;
-  for (int phase = 0; phase < 3; ++phase) TACHYON_TRY(readRundown(phase));
+  for (int phase = 0; phase < 3; ++phase) HOTVANE_TRY(readRundown(phase));
   m_inRundown = false;
   for (Proc& p : m_procs) {  // link parents that were created after their children (rundown order is by pid)
     if (p.parent == kNone) {
@@ -1356,7 +1356,7 @@ Result<void> Converter::run() {
   }
   ++m_epoch;
 
-  TACHYON_TRY(mergeStreams());
+  HOTVANE_TRY(mergeStreams());
   m_sink.flush(true);
   m_switchSink.flush(true);
   m_readySink.flush(true);
@@ -1408,7 +1408,7 @@ Result<void> Converter::finalize() {
         std::to_string(m_stats.eventsLost) +
         " samples/records were lost because the ring buffers overflowed (PERF_RECORD_LOST): the "
         "drain thread could not keep up. Lower sampling_hz, or enlarge the rings "
-        "(tachyon-agent --perf-ring-pages)");
+        "(hotvane-agent --perf-ring-pages)");
   if (m_stats.throttleEvents > 0)
     warnings.push_back("sampling was throttled " + std::to_string(m_stats.throttleEvents) + " time(s) for " +
                        std::to_string(m_stats.throttledNs / 1'000'000) +
@@ -1426,7 +1426,7 @@ Result<void> Converter::finalize() {
   using nlohmann::json;
   json doc;
   doc["source"] = "perf";
-  doc["converter"] = {{"name", "tachyon-perfconvert"}, {"version", kConverterVersion}};
+  doc["converter"] = {{"name", "hotvane-perfconvert"}, {"version", kConverterVersion}};
   doc["agent_version"] = m_opt.agentVersion.empty() ? si.agentVersion : m_opt.agentVersion;
   doc["sampling_hz"] = si.samplingHz;
   doc["events_lost"] = m_stats.eventsLost;
@@ -1489,7 +1489,7 @@ Result<void> Converter::finalize() {
                           {"modules_from_kernel_id", m_stats.modulesFromKernelId},
                           {"warnings", warnings}};
   m_writer.appendCaptureInfo(doc.dump());
-  TACHYON_TRY(m_writer.finish());
+  HOTVANE_TRY(m_writer.finish());
   if (m_opt.progress) m_opt.progress(1.0f);
   return ok();
 }
@@ -1502,7 +1502,7 @@ Result<ConvertStats> convertSpool(const SpoolSet& set, const fs::path& out, cons
   trace::FileHeader header;
   header.clock_frequency_hz = 1'000'000'000ull;
   header.platform = trace::kPlatformLinux;
-  TACHYON_TRY_ASSIGN(trace::TraceWriter writer,
+  HOTVANE_TRY_ASSIGN(trace::TraceWriter writer,
                      options.reservedOutput ? trace::TraceWriter::open(out, header, *options.reservedOutput)
                                             : trace::TraceWriter::open(out, header));
 
@@ -1513,4 +1513,4 @@ Result<ConvertStats> convertSpool(const SpoolSet& set, const fs::path& out, cons
   return stats;
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

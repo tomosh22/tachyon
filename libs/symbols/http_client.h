@@ -12,7 +12,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct HttpOptions {
   uint32_t connectTimeoutMs = 10000;  // TCP/TLS connect
@@ -78,4 +78,4 @@ std::string redactUrl(std::string_view url);
 // Thread-safe. The platform client (libcurl on Linux, WinHTTP on Windows); honours the proxy environment.
 std::shared_ptr<IHttpClient> makeDefaultHttpClient(const HttpOptions& options = {});
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

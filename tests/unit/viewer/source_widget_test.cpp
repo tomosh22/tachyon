@@ -14,7 +14,7 @@
 #include "viewer/paths.h"
 #include "viewer/source/source_panel.h"
 
-#if defined(TACHYON_TESTBED_EXE) && TACHYON_HAVE_LIBDW
+#if defined(HOTVANE_TESTBED_EXE) && HOTVANE_HAVE_LIBDW
 
 #include "symbols/dwarf/elf_reader.h"
 
@@ -22,9 +22,9 @@
 #include <map>
 #include <set>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::source_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::source_test;
 using symbols::FunctionKey;
 using Mode = SourcePanel::Mode;
 
@@ -39,13 +39,13 @@ struct Fn {
 
 struct Testbed {
   fs::path exe;
-  fs::path scenarios = fs::path(TACHYON_TESTBED_SOURCE_DIR) / "scenarios.cpp";
+  fs::path scenarios = fs::path(HOTVANE_TESTBED_SOURCE_DIR) / "scenarios.cpp";
   ModuleSpec module;
   uint64_t bias = 0;
   std::map<std::string, std::pair<uint64_t, uint64_t>> symbols;  // raw name -> {rva, size}
   bool ok = false;
 
-  explicit Testbed(fs::path image = TACHYON_TESTBED_EXE) : exe(std::move(image)) {
+  explicit Testbed(fs::path image = HOTVANE_TESTBED_EXE) : exe(std::move(image)) {
     auto elf = symbols::ElfFile::open(exe);
     if (!elf.ok()) return;
     bias = elf->loadBias();
@@ -336,7 +336,7 @@ struct SpinTrace {
         if (target != nullptr && target->code.empty()) *target = tb.function(name);
       }
     }
-    path = tree.root() / "spin.tachyon";
+    path = tree.root() / "spin.hotvane";
     if (hotA.code.size() < 12) return;
     const size_t n = hotA.code.size();
     hotAIndices = {1, 3, n / 3, n / 3 + 1, n / 2, (2 * n) / 3, n - 3};
@@ -569,9 +569,9 @@ TEST(SourceWidget, SamplesAfterACallAreLabelled) {
   const uint64_t ret = cf.fn.code[cf.callIndex + 1].rva;
   std::vector<StackSpec> stacks;
   stacks.push_back({{hot.code[0].rva, ret}, 50});  // the call is on the stack: ret is a return address
-  writeModuleTrace(tree.root() / "t.tachyon", tb.module, stacks);
+  writeModuleTrace(tree.root() / "t.hotvane", tb.module, stacks);
   Harness h;
-  h.open(tree.root() / "t.tachyon");
+  h.open(tree.root() / "t.hotvane");
   h.select(FunctionKey{ModuleIdx(0), cf.fn.rva});
   const auto view = h.panel->view();
   ASSERT_NE(view, nullptr);
@@ -1066,11 +1066,11 @@ TEST(SourceWidget, BinaryAndOversizedFilesFallBackToDisassemblyWithTheReason) {
   EXPECT_GT(view->pastEndTicks, 0u);
 }
 
-#ifdef TACHYON_SPLIT_FIXTURE
+#ifdef HOTVANE_SPLIT_FIXTURE
 // A function split into a hot and a cold range (g++ -freorder-blocks-and-partition): the view shows the piece
 // that holds the entry, says so, and keeps the cold piece's samples out of the rows.
 TEST(SourceWidget, SplitFunctionShowsTheEntryPieceWithANote) {
-  const fs::path image(TACHYON_SPLIT_FIXTURE);
+  const fs::path image(HOTVANE_SPLIT_FIXTURE);
   if (!fs::exists(image)) GTEST_SKIP() << "g++ not available: no split fixture";
   const Testbed tb(image);
   ASSERT_TRUE(tb.ok);
@@ -1083,12 +1083,12 @@ TEST(SourceWidget, SplitFunctionShowsTheEntryPieceWithANote) {
   ASSERT_GE(hotFn.code.size(), 2u);
   ASSERT_GE(coldFn.code.size(), 1u);
   TempTree tree("split");
-  writeModuleTrace(tree.root() / "t.tachyon", tb.module,
+  writeModuleTrace(tree.root() / "t.hotvane", tb.module,
                    {{{hotFn.code[1].rva}, 30}, {{coldFn.code[0].rva}, 12}});
   SymbolMode mode;
   mode.exe = image;
   Harness h(mode);
-  h.open(tree.root() / "t.tachyon");
+  h.open(tree.root() / "t.hotvane");
   h.select(FunctionKey{ModuleIdx(0), hotFn.rva});
   const auto view = h.panel->view();
   ASSERT_NE(view, nullptr);
@@ -1112,4 +1112,4 @@ TEST(SourceWidget, NeedsTheTestbedAndLibdw) {
   GTEST_SKIP() << "built without the testbed or libdw";
 }
 
-#endif  // TACHYON_TESTBED_EXE && TACHYON_HAVE_LIBDW
+#endif  // HOTVANE_TESTBED_EXE && HOTVANE_HAVE_LIBDW

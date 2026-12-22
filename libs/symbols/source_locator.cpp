@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <system_error>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace fs = std::filesystem;
 
@@ -169,4 +169,4 @@ Result<fs::path> SourceLocator::resolve(const SourceLocatorConfig& cfg, std::str
   return makeError(ErrorCode::NotFound, "source file not found: " + std::string(debugPath));
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

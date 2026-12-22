@@ -35,7 +35,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // A stretch during which a context ran on a thread. [begin, end), sorted and disjoint within a lane. The last
 // run of a fiber that is still running ends at header.end_ts; the thread context's last run ends at
@@ -97,4 +97,4 @@ inline bool hasFiberEvents(const model::TraceModel& m) {
   return !m.fiberSwitches.empty();
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

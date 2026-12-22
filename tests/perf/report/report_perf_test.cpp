@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <filesystem>
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -24,7 +24,7 @@ double seconds(Clock::time_point t0) {
 }
 
 std::filesystem::path medium() {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon";
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane";
 }
 
 TEST(ReportPerf, FullReportOnMedium) {
@@ -40,7 +40,7 @@ TEST(ReportPerf, FullReportOnMedium) {
     samples = r->trace.sampleCount;
     best = std::min(best, s);
   }
-  std::printf("[perf] tachyon-report analyze on medium (%zu samples): best of 3 = %.3f s (budget %.1f s)\n",
+  std::printf("[perf] hotvane-report analyze on medium (%zu samples): best of 3 = %.3f s (budget %.1f s)\n",
               samples, best, kBudgetS);
   EXPECT_LT(best, 2 * kBudgetS);
 }
@@ -72,4 +72,4 @@ TEST(ReportPerf, BuildReportOnLoadedMedium) {
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

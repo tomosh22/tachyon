@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using interaction::StackLine;
 using interaction::WaitEpisode;
@@ -276,4 +276,4 @@ std::unique_ptr<IPanel> makeThreadInteractionPanel() {
   return std::make_unique<ThreadInteractionPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

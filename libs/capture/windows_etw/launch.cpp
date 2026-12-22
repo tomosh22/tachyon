@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 std::string quoteArgument(std::string_view arg) {
   const bool needsQuotes = arg.empty() || arg.find_first_of(" \t\n\v\"") != std::string_view::npos;
@@ -107,7 +107,7 @@ std::vector<EnvVar> mergeEnvironment(const std::vector<EnvVar>& parent,
   return merged;
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 
 // Non-Windows: the type exists so the platform-independent code compiles; nothing can be launched.
 struct TargetProcess::Impl {};
@@ -142,4 +142,4 @@ void TargetProcess::terminate() {}
 
 #endif
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

@@ -7,9 +7,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 using symbols::FunctionKey;
 
 namespace {
@@ -24,7 +24,7 @@ T* panelOf(App& app, const char* name) {
 
 TEST(StatusFollowups, ButterflyShowsWhenInlineIsForced) {
   Harness h;
-  ASSERT_TRUE(h.open(fixture("tiny.tachyon")));
+  ASSERT_TRUE(h.open(fixture("tiny.hotvane")));
   ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
   auto* butterfly = panelOf<ButterflyPanel>(h.app, ButterflyPanel::kName);
   ASSERT_NE(butterfly, nullptr);
@@ -76,7 +76,7 @@ TEST(StatusFollowups, ButterflyShowsWhenInlineIsForced) {
 
 TEST(StatusFollowups, ClosingStatsThroughTheViewMenuClearsTheHighlight) {
   Harness h;
-  ASSERT_TRUE(h.open(fixture("scopes.tachyon")));
+  ASSERT_TRUE(h.open(fixture("scopes.hotvane")));
   ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
   auto* stats = panelOf<FunctionStatsPanel>(h.app, FunctionStatsPanel::kName);
   ASSERT_NE(stats, nullptr);

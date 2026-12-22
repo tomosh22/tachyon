@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 // Binary layout identical to the Windows GUID struct.
 struct Guid {
@@ -83,4 +83,4 @@ struct EtwEvent {
   std::span<const std::byte> payload;
 };
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

@@ -8,9 +8,9 @@
 
 #include <span>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 
@@ -63,7 +63,7 @@ T* panelOf(App& app, const char* name) {
 
 TEST(PolishButterfly, TheNoStackRowGivesATotalsOnlyButterfly) {
   TempDir dir("polish_nostack");
-  const fs::path trace = dir.path() / "frameless.tachyon";
+  const fs::path trace = dir.path() / "frameless.hotvane";
   writeFramelessTrace(trace);
   Harness h;
   ASSERT_TRUE(h.open(trace));

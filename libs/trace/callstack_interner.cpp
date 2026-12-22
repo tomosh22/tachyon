@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 namespace {
 constexpr size_t kInitialSlots = 1024;
@@ -55,4 +55,4 @@ void CallstackInterner::compact() {
   m_table.shrink_to_fit();
 }
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

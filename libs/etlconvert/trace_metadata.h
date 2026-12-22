@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 struct ProcessInfo {
   uint32_t pid = 0;
@@ -59,4 +59,4 @@ class TraceMetadata {
   std::vector<ThreadNameEvent> m_names;
 };
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

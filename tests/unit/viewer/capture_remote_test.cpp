@@ -16,9 +16,9 @@
 #include <unistd.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -56,7 +56,7 @@ struct RemoteAgent {
       : outDir(dir / "remote-out"), localAddress(newAddress("remoteviewer")) {
     fs::create_directories(outDir);
     capture::MockBackendConfig cfg;
-    cfg.fixture = fixture("tiny.tachyon");
+    cfg.fixture = fixture("tiny.hotvane");
     agent::AgentConfig ac;
     ac.backendName = "mock";
     ac.agentAddress = localAddress;
@@ -229,7 +229,7 @@ TEST(CaptureRemote, AttachFetchesTheTraceAndOpensIt) {
   EXPECT_EQ(t.localPath.parent_path(), rig.captures());
   EXPECT_EQ(t.localPath.filename(), fs::path(t.remotePath).filename());
   EXPECT_NE(fs::path(t.remotePath).parent_path(), rig.captures()) << "it really came from elsewhere";
-  EXPECT_EQ(slurp(t.localPath), slurp(fixture("tiny.tachyon")));
+  EXPECT_EQ(slurp(t.localPath), slurp(fixture("tiny.hotvane")));
   EXPECT_FALSE(fs::exists(t.localPath.string() + ".part"));
   EXPECT_EQ(rig.h.app.document()->path(), t.localPath);
   EXPECT_GT(rig.h.app.document()->model().threads.size(), 0u);
@@ -263,14 +263,14 @@ TEST(CaptureRemote, RunDialogUsesRemotePathsAndLaunchNeedsOptIn) {
   cap.form().cwd = "/opt/game";
   rig.h.frames(2);
   EXPECT_TRUE(cap.formErrors().empty()) << cap.formErrors().front().message;
-  cap.form().outPath = "/etc/evil.tachyon";
+  cap.form().outPath = "/etc/evil.hotvane";
   rig.h.frames(2);
   EXPECT_FALSE(cap.formErrors().empty()) << "a remote output is a file name, not a path";
-  cap.form().outPath = "game-run.tachyon";
+  cap.form().outPath = "game-run.hotvane";
   rig.h.frames(2);
   ASSERT_TRUE(cap.submitDialog()) << (cap.formErrors().empty() ? "" : cap.formErrors().front().message);
   EXPECT_EQ(cap.lastRequest().exe, "/opt/game/bin/game");
-  EXPECT_EQ(cap.lastRequest().out_path, "game-run.tachyon");
+  EXPECT_EQ(cap.lastRequest().out_path, "game-run.hotvane");
   // The agent was not started with --allow-remote-launch.
   ASSERT_TRUE(rig.h.until([&] { return toastContains(rig.h.app, "ENOPRIV"); }));
   EXPECT_TRUE(toastContains(rig.h.app, "--allow-remote-launch"));
@@ -285,7 +285,7 @@ TEST(CaptureRemote, FlushedTracesAreFetchedAndOpenable) {
   control::StartRequest start;
   start.mode = capture::CaptureMode::System;
   start.circular_mb = 16;
-  start.out_path = "ring.tachyon";
+  start.out_path = "ring.hotvane";
   cap.session().start(start, "system");
   ASSERT_TRUE(rig.h.until([&] { return rig.phaseIs(AgentPhase::Capturing); }));
   cap.session().flush("hitch", 5, "test");
@@ -312,14 +312,14 @@ TEST(CaptureRemote, AnInterruptedDownloadResumesAndAFailureCanBeRetried) {
   // A capture the agent produced.
   control::StartRequest start;
   start.mode = capture::CaptureMode::System;
-  start.out_path = "resume.tachyon";
+  start.out_path = "resume.hotvane";
   cap.session().start(start, "system");
   ASSERT_TRUE(rig.h.until([&] { return rig.phaseIs(AgentPhase::Capturing); }));
   cap.stopCapture();
   ASSERT_TRUE(rig.h.until([&] { return rig.transferDone(0); }));
   const fs::path first = cap.transfers().front().localPath;
   const std::string remote = cap.transfers().front().remotePath;
-  const std::string expected = slurp(fixture("tiny.tachyon"));
+  const std::string expected = slurp(fixture("tiny.hotvane"));
   ASSERT_EQ(slurp(first), expected);
 
   // Leave half of the file as a .part for the next download of the same remote file (the name is taken, so

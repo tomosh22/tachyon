@@ -21,14 +21,14 @@
 #include <thread>
 
 #if defined(__SANITIZE_ADDRESS__)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #elif defined(__has_feature)
 #if __has_feature(address_sanitizer)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
 #endif
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using namespace std::chrono_literals;
@@ -39,7 +39,7 @@ using testutil::currentThreadCpuNs;
 using testutil::HandModel;
 using testutil::raiseFlag;
 
-#ifdef TACHYON_TEST_ASAN
+#ifdef HOTVANE_TEST_ASAN
 constexpr double kBudgetMs = 2 * 50.0 * 4;  // budget 50 ms, 4x under asan, asserted at 2x
 #else
 constexpr double kBudgetMs = 2 * 50.0;  // budget 50 ms, asserted at 2x like the perf budgets
@@ -104,7 +104,7 @@ Outcome runCancelled(const QueryContext& ctx, Q q, const Filter& filter, Functio
 
 // Sweeps the cancel delay over every phase of the queries.
 void sweep(QueryContext& ctx, const char* label, FunctionKey someKey) {
-#ifdef TACHYON_TEST_ASAN
+#ifdef HOTVANE_TEST_ASAN
   const std::chrono::microseconds delays[] = {500us, 5ms, 40ms};  // asan: every run is several times slower
 #else
   const std::chrono::microseconds delays[] = {0us, 500us, 2ms, 5ms, 10ms, 20ms, 40ms};
@@ -150,8 +150,8 @@ void sweep(QueryContext& ctx, const char* label, FunctionKey someKey) {
 }
 
 TEST(CancellationTest, MediumFixtureReturnsWithinBudget) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  auto r = model::TraceModel::load(dir / "medium.tachyon");
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  auto r = model::TraceModel::load(dir / "medium.hotvane");
   ASSERT_TRUE(r.ok());
   model::TraceModel m = std::move(*r);
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -300,4 +300,4 @@ TEST(CancellationTest, CancelledScanLeavesTheContextUsable) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

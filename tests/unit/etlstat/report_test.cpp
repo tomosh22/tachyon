@@ -6,14 +6,14 @@
 #include "report.h"
 #include "test_util.h"
 
-using namespace tachyon::etlstat;
-using namespace tachyon::etlstat::testing;
+using namespace hotvane::etlstat;
+using namespace hotvane::etlstat::testing;
 
 namespace {
 
 StatsAccumulator loadFixture() {
   StatsAccumulator acc;
-  auto events = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
+  auto events = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
   EXPECT_TRUE(events.ok());
   if (events.ok()) {
     for (const HexEvent& e : *events) acc.add(e.view());

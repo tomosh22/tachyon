@@ -7,7 +7,7 @@
 #include <cstring>
 #include <utility>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 TidLookup::TidLookup(const model::TraceModel& m) {
   m_tids.reserve(m.tidToThread.size());
@@ -87,4 +87,4 @@ Result<PairedScopes> pairScopes(const model::TraceModel& m, Cancel cancel) {
   return out;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

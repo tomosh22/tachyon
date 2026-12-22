@@ -6,9 +6,9 @@
 
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -35,13 +35,13 @@ const SessionInfo* find(const std::vector<SessionInfo>& rows, const fs::path& pa
 }  // namespace
 
 TEST(SessionInfo, ReadsTracegenFixtureMetadata) {
-  const SessionInfo info = readSessionInfo(fixture("tiny.tachyon"));
+  const SessionInfo info = readSessionInfo(fixture("tiny.hotvane"));
   ASSERT_EQ(info.state, SessionState::Ok) << info.error;
   EXPECT_TRUE(info.hasCaptureInfo);
   EXPECT_GT(info.samplingHz, 0u);
   EXPECT_EQ(info.agentVersion.rfind("tracegen-", 0), 0u) << info.agentVersion;
   EXPECT_GT(info.durationS, 0.0);
-  EXPECT_EQ(info.sizeBytes, fs::file_size(fixture("tiny.tachyon")));
+  EXPECT_EQ(info.sizeBytes, fs::file_size(fixture("tiny.hotvane")));
   EXPECT_GT(info.mtime, 0);
   EXPECT_FALSE(info.partial);
   EXPECT_EQ(info.eventsLost, 0u);
@@ -49,7 +49,7 @@ TEST(SessionInfo, ReadsTracegenFixtureMetadata) {
 
 TEST(SessionInfo, ReadsConverterStyleCaptureInfo) {
   TempDir dir("sess_info");
-  const fs::path file = dir.path() / "game.tachyon";
+  const fs::path file = dir.path() / "game.hotvane";
   status_test::writeTrace(file,
                           R"({"agent_version":"1.2.3","sampling_hz":8000,"events_lost":17,"mode":"process",
                               "target_pids":[4321],
@@ -67,7 +67,7 @@ TEST(SessionInfo, ReadsConverterStyleCaptureInfo) {
 
 TEST(SessionInfo, MissingCaptureInfoStillGivesAnOkRow) {
   TempDir dir("sess_noinfo");
-  const fs::path file = dir.path() / "bare.tachyon";
+  const fs::path file = dir.path() / "bare.hotvane";
   status_test::writeTrace(file, "");
   SessionInfo info = readSessionInfo(file);
   EXPECT_EQ(info.state, SessionState::Ok);
@@ -81,7 +81,7 @@ TEST(SessionInfo, MissingCaptureInfoStillGivesAnOkRow) {
 
 TEST(SessionInfo, PartialTracesAreFlagged) {
   TempDir dir("sess_partial");
-  const fs::path file = dir.path() / "crashed.tachyon";
+  const fs::path file = dir.path() / "crashed.hotvane";
   status_test::writeTrace(file, R"({"sampling_hz":1000})", /*finish=*/false);
   const SessionInfo info = readSessionInfo(file);
   ASSERT_EQ(info.state, SessionState::Ok) << info.error;
@@ -90,19 +90,19 @@ TEST(SessionInfo, PartialTracesAreFlagged) {
 
 TEST(SessionInfo, MissingAndUnreadableFilesAreStatesNotErrors) {
   TempDir dir("sess_bad");
-  EXPECT_EQ(readSessionInfo(dir.path() / "gone.tachyon").state, SessionState::Missing);
-  touch(dir.path() / "garbage.tachyon", "this is not a trace file at all, just text");
-  SessionInfo garbage = readSessionInfo(dir.path() / "garbage.tachyon");
+  EXPECT_EQ(readSessionInfo(dir.path() / "gone.hotvane").state, SessionState::Missing);
+  touch(dir.path() / "garbage.hotvane", "this is not a trace file at all, just text");
+  SessionInfo garbage = readSessionInfo(dir.path() / "garbage.hotvane");
   EXPECT_EQ(garbage.state, SessionState::Unreadable);
   EXPECT_FALSE(garbage.error.empty());
   EXPECT_GT(garbage.sizeBytes, 0u);
-  touch(dir.path() / "empty.tachyon", "");
-  EXPECT_EQ(readSessionInfo(dir.path() / "empty.tachyon").state, SessionState::Unreadable);
-  fs::create_directories(dir.path() / "dir.tachyon");
-  EXPECT_EQ(readSessionInfo(dir.path() / "dir.tachyon").state, SessionState::Unreadable);
+  touch(dir.path() / "empty.hotvane", "");
+  EXPECT_EQ(readSessionInfo(dir.path() / "empty.hotvane").state, SessionState::Unreadable);
+  fs::create_directories(dir.path() / "dir.hotvane");
+  EXPECT_EQ(readSessionInfo(dir.path() / "dir.hotvane").state, SessionState::Unreadable);
   // A truncated copy of a real trace.
-  const fs::path cut = dir.path() / "cut.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), cut);
+  const fs::path cut = dir.path() / "cut.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), cut);
   fs::resize_file(cut, 40);
   EXPECT_EQ(readSessionInfo(cut).state, SessionState::Unreadable);
 }
@@ -113,41 +113,41 @@ TEST(SessionCatalogTest, ListsRecentFilesAndTheCapturesDirectory) {
   const fs::path elsewhere = dir.path() / "elsewhere";
   fs::create_directories(captures);
   fs::create_directories(elsewhere);
-  fs::copy_file(fixture("tiny.tachyon"), captures / "a.tachyon");
-  fs::copy_file(fixture("tiny.tachyon"), captures / "b.TACHYON");
-  fs::copy_file(fixture("tiny.tachyon"), elsewhere / "recent.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), captures / "a.hotvane");
+  fs::copy_file(fixture("tiny.hotvane"), captures / "b.HOTVANE");
+  fs::copy_file(fixture("tiny.hotvane"), elsewhere / "recent.hotvane");
   touch(captures / "notes.txt");
-  touch(captures / "a.tachyon.etl");  // a sibling is not a row
-  touch(captures / "bad.tachyon", "junk");
-  const fs::path stale = elsewhere / "deleted.tachyon";
+  touch(captures / "a.hotvane.etl");  // a sibling is not a row
+  touch(captures / "bad.hotvane", "junk");
+  const fs::path stale = elsewhere / "deleted.hotvane";
 
   SessionCatalog catalog;
   const auto rows =
-      refreshAndWait(catalog, {elsewhere / "recent.tachyon", stale, captures / "a.tachyon"}, captures);
+      refreshAndWait(catalog, {elsewhere / "recent.hotvane", stale, captures / "a.hotvane"}, captures);
   ASSERT_EQ(rows.size(), 5u) << "a, b, bad, recent, stale (a is listed once)";
-  const SessionInfo* a = find(rows, captures / "a.tachyon");
+  const SessionInfo* a = find(rows, captures / "a.hotvane");
   ASSERT_NE(a, nullptr);
   EXPECT_EQ(a->state, SessionState::Ok);
   EXPECT_TRUE(a->recent);
   EXPECT_TRUE(a->inCapturesDir);
-  const SessionInfo* b = find(rows, captures / "b.TACHYON");
+  const SessionInfo* b = find(rows, captures / "b.HOTVANE");
   ASSERT_NE(b, nullptr);
   EXPECT_EQ(b->state, SessionState::Ok);
   EXPECT_FALSE(b->recent);
-  const SessionInfo* recent = find(rows, elsewhere / "recent.tachyon");
+  const SessionInfo* recent = find(rows, elsewhere / "recent.hotvane");
   ASSERT_NE(recent, nullptr);
   EXPECT_TRUE(recent->recent);
   EXPECT_FALSE(recent->inCapturesDir);
   ASSERT_NE(find(rows, stale), nullptr);
   EXPECT_EQ(find(rows, stale)->state, SessionState::Missing);
-  EXPECT_EQ(find(rows, captures / "bad.tachyon")->state, SessionState::Unreadable);
+  EXPECT_EQ(find(rows, captures / "bad.hotvane")->state, SessionState::Unreadable);
   EXPECT_EQ(find(rows, captures / "notes.txt"), nullptr);
 }
 
 TEST(SessionCatalogTest, CachesByPathMtimeAndSize) {
   TempDir dir("sess_cache");
-  fs::copy_file(fixture("tiny.tachyon"), dir.path() / "one.tachyon");
-  fs::copy_file(fixture("tiny.tachyon"), dir.path() / "two.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), dir.path() / "one.hotvane");
+  fs::copy_file(fixture("tiny.hotvane"), dir.path() / "two.hotvane");
   SessionCatalog catalog;
   auto rows = refreshAndWait(catalog, {}, dir.path());
   ASSERT_EQ(rows.size(), 2u);
@@ -159,28 +159,28 @@ TEST(SessionCatalogTest, CachesByPathMtimeAndSize) {
   EXPECT_EQ(rows[0].state, SessionState::Ok);
 
   // A rewritten file (new size) is read again; the other stays cached.
-  status_test::writeTrace(dir.path() / "two.tachyon", R"({"sampling_hz":77})");
+  status_test::writeTrace(dir.path() / "two.hotvane", R"({"sampling_hz":77})");
   rows = refreshAndWait(catalog, {}, dir.path());
   EXPECT_EQ(catalog.metadataReads(), 3u);
-  const SessionInfo* two = find(rows, dir.path() / "two.tachyon");
+  const SessionInfo* two = find(rows, dir.path() / "two.hotvane");
   ASSERT_NE(two, nullptr);
   EXPECT_EQ(two->samplingHz, 77u);
 
   // Same size, new mtime: read again.
-  fs::last_write_time(dir.path() / "one.tachyon", fs::file_time_type::clock::now() - std::chrono::hours(5));
+  fs::last_write_time(dir.path() / "one.hotvane", fs::file_time_type::clock::now() - std::chrono::hours(5));
   refreshAndWait(catalog, {}, dir.path());
   EXPECT_EQ(catalog.metadataReads(), 4u);
 }
 
 TEST(SessionCatalogTest, AFileThatDisappearsBecomesMissingAndAnEmptyDirectoryIsFine) {
   TempDir dir("sess_vanish");
-  fs::copy_file(fixture("tiny.tachyon"), dir.path() / "x.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), dir.path() / "x.hotvane");
   SessionCatalog catalog;
-  auto rows = refreshAndWait(catalog, {dir.path() / "x.tachyon"}, dir.path() / "no-such-dir");
+  auto rows = refreshAndWait(catalog, {dir.path() / "x.hotvane"}, dir.path() / "no-such-dir");
   ASSERT_EQ(rows.size(), 1u);
   EXPECT_EQ(rows[0].state, SessionState::Ok);
-  fs::remove(dir.path() / "x.tachyon");
-  rows = refreshAndWait(catalog, {dir.path() / "x.tachyon"}, {});
+  fs::remove(dir.path() / "x.hotvane");
+  rows = refreshAndWait(catalog, {dir.path() / "x.hotvane"}, {});
   ASSERT_EQ(rows.size(), 1u);
   EXPECT_EQ(rows[0].state, SessionState::Missing);
   rows = refreshAndWait(catalog, {}, {});
@@ -190,7 +190,7 @@ TEST(SessionCatalogTest, AFileThatDisappearsBecomesMissingAndAnEmptyDirectoryIsF
 TEST(SessionCatalogTest, DestroyingWhileScanningIsClean) {
   TempDir dir("sess_destroy");
   for (int i = 0; i < 20; ++i)
-    fs::copy_file(fixture("tiny.tachyon"), dir.path() / ("t" + std::to_string(i) + ".tachyon"));
+    fs::copy_file(fixture("tiny.hotvane"), dir.path() / ("t" + std::to_string(i) + ".hotvane"));
   {
     SessionCatalog catalog;
     catalog.refresh({}, dir.path());
@@ -207,35 +207,35 @@ TEST(SessionSortFilter, SortsByTimeNameAndSize) {
     r.state = state;
     return r;
   };
-  const std::vector<SessionInfo> rows = {row("b.tachyon", 200, 5), row("A.tachyon", 300, 50),
-                                         row("gone.tachyon", 0, 0, SessionState::Missing),
-                                         row("c.tachyon", 100, 500)};
+  const std::vector<SessionInfo> rows = {row("b.hotvane", 200, 5), row("A.hotvane", 300, 50),
+                                         row("gone.hotvane", 0, 0, SessionState::Missing),
+                                         row("c.hotvane", 100, 500)};
   auto names = [](const std::vector<SessionInfo>& v) {
     std::vector<std::string> out;
     for (const SessionInfo& r : v) out.push_back(pathToUtf8(r.path.filename()));
     return out;
   };
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Time, false)),
-            (std::vector<std::string>{"A.tachyon", "b.tachyon", "c.tachyon", "gone.tachyon"}));
+            (std::vector<std::string>{"A.hotvane", "b.hotvane", "c.hotvane", "gone.hotvane"}));
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Time, true)),
-            (std::vector<std::string>{"c.tachyon", "b.tachyon", "A.tachyon", "gone.tachyon"}));
+            (std::vector<std::string>{"c.hotvane", "b.hotvane", "A.hotvane", "gone.hotvane"}));
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Name, true)),
-            (std::vector<std::string>{"A.tachyon", "b.tachyon", "c.tachyon", "gone.tachyon"}));
+            (std::vector<std::string>{"A.hotvane", "b.hotvane", "c.hotvane", "gone.hotvane"}));
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Name, false)),
-            (std::vector<std::string>{"gone.tachyon", "c.tachyon", "b.tachyon", "A.tachyon"}));
+            (std::vector<std::string>{"gone.hotvane", "c.hotvane", "b.hotvane", "A.hotvane"}));
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Size, false)),
-            (std::vector<std::string>{"c.tachyon", "A.tachyon", "b.tachyon", "gone.tachyon"}));
+            (std::vector<std::string>{"c.hotvane", "A.hotvane", "b.hotvane", "gone.hotvane"}));
   EXPECT_EQ(names(sortSessions(rows, SessionSort::Size, true)),
-            (std::vector<std::string>{"b.tachyon", "A.tachyon", "c.tachyon", "gone.tachyon"}));
+            (std::vector<std::string>{"b.hotvane", "A.hotvane", "c.hotvane", "gone.hotvane"}));
 }
 
 TEST(SessionSortFilter, FiltersByNameTargetAndMode) {
   SessionInfo a;
-  a.path = "/c/alpha.tachyon";
+  a.path = "/c/alpha.hotvane";
   a.exe = "/games/Doom";
   a.mode = "launch";
   SessionInfo b;
-  b.path = "/c/beta.tachyon";
+  b.path = "/c/beta.hotvane";
   b.mode = "system";
   b.agentVersion = "9.9";
   const std::vector<SessionInfo> rows = {a, b};
@@ -249,19 +249,19 @@ TEST(SessionSortFilter, FiltersByNameTargetAndMode) {
 
 TEST(SessionDelete, RemovesTheTraceAndExistingSiblingsOnly) {
   TempDir dir("sess_delete");
-  const fs::path trace = dir.path() / "run.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), trace);
-  touch(dir.path() / "run.tachyon.etl");
-  touch(dir.path() / "run.tachyon.perfspool" / "session.json");
-  touch(dir.path() / "run.tachyon.perfspool" / "data-000000.bin");
-  touch(dir.path() / "run.tachyon.inst" / "pid-1.spool");
+  const fs::path trace = dir.path() / "run.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), trace);
+  touch(dir.path() / "run.hotvane.etl");
+  touch(dir.path() / "run.hotvane.perfspool" / "session.json");
+  touch(dir.path() / "run.hotvane.perfspool" / "data-000000.bin");
+  touch(dir.path() / "run.hotvane.inst" / "pid-1.spool");
   // Things that must survive: other traces and look-alikes.
-  fs::copy_file(fixture("tiny.tachyon"), dir.path() / "other.tachyon");
-  touch(dir.path() / "other.tachyon.etl");
-  touch(dir.path() / "run.tachyon.bak");
+  fs::copy_file(fixture("tiny.hotvane"), dir.path() / "other.hotvane");
+  touch(dir.path() / "other.hotvane.etl");
+  touch(dir.path() / "run.hotvane.bak");
   touch(dir.path() / "run.etl");
-  touch(dir.path() / "run.tachyon.2.etl");
-  touch(dir.path() / "sub" / "run.tachyon.etl");
+  touch(dir.path() / "run.hotvane.2.etl");
+  touch(dir.path() / "sub" / "run.hotvane.etl");
 
   const std::vector<fs::path> planned = sessionFilesFor(trace);
   EXPECT_EQ(planned.size(), 4u);
@@ -269,37 +269,37 @@ TEST(SessionDelete, RemovesTheTraceAndExistingSiblingsOnly) {
   ASSERT_TRUE(deleteSession(trace, &removed).ok());
   EXPECT_EQ(removed.size(), 4u);
   EXPECT_FALSE(fs::exists(trace));
-  EXPECT_FALSE(fs::exists(dir.path() / "run.tachyon.etl"));
-  EXPECT_FALSE(fs::exists(dir.path() / "run.tachyon.perfspool"));
-  EXPECT_FALSE(fs::exists(dir.path() / "run.tachyon.inst"));
-  EXPECT_TRUE(fs::exists(dir.path() / "other.tachyon"));
-  EXPECT_TRUE(fs::exists(dir.path() / "other.tachyon.etl"));
-  EXPECT_TRUE(fs::exists(dir.path() / "run.tachyon.bak"));
+  EXPECT_FALSE(fs::exists(dir.path() / "run.hotvane.etl"));
+  EXPECT_FALSE(fs::exists(dir.path() / "run.hotvane.perfspool"));
+  EXPECT_FALSE(fs::exists(dir.path() / "run.hotvane.inst"));
+  EXPECT_TRUE(fs::exists(dir.path() / "other.hotvane"));
+  EXPECT_TRUE(fs::exists(dir.path() / "other.hotvane.etl"));
+  EXPECT_TRUE(fs::exists(dir.path() / "run.hotvane.bak"));
   EXPECT_TRUE(fs::exists(dir.path() / "run.etl"));
-  EXPECT_TRUE(fs::exists(dir.path() / "run.tachyon.2.etl"));
-  EXPECT_TRUE(fs::exists(dir.path() / "sub" / "run.tachyon.etl"));
+  EXPECT_TRUE(fs::exists(dir.path() / "run.hotvane.2.etl"));
+  EXPECT_TRUE(fs::exists(dir.path() / "sub" / "run.hotvane.etl"));
 }
 
 TEST(SessionDelete, OnlyExistingSiblingsAreListedAndOnlyTraceFilesAreDeleted) {
   TempDir dir("sess_delete2");
-  const fs::path trace = dir.path() / "lonely.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), trace);
+  const fs::path trace = dir.path() / "lonely.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), trace);
   EXPECT_EQ(sessionFilesFor(trace), (std::vector<fs::path>{trace}));
   // A stale entry whose trace is gone but whose spool remains still cleans the spool.
-  touch(dir.path() / "orphan.tachyon.inst" / "x");
-  EXPECT_EQ(sessionFilesFor(dir.path() / "orphan.tachyon").size(), 1u);
+  touch(dir.path() / "orphan.hotvane.inst" / "x");
+  EXPECT_EQ(sessionFilesFor(dir.path() / "orphan.hotvane").size(), 1u);
 
   touch(dir.path() / "precious.txt");
   const Result<void> refused = deleteSession(dir.path() / "precious.txt");
   EXPECT_FALSE(refused.ok());
   EXPECT_TRUE(fs::exists(dir.path() / "precious.txt"));
-  EXPECT_TRUE(deleteSession(dir.path() / "never-existed.tachyon").ok())
+  EXPECT_TRUE(deleteSession(dir.path() / "never-existed.hotvane").ok())
       << "nothing to delete is not an error";
 }
 
 TEST(SessionDelete, ADirectoryNamedLikeATraceIsRefused) {
   TempDir dir("sess_delete_dir");
-  const fs::path notATrace = dir.path() / "folder.tachyon";
+  const fs::path notATrace = dir.path() / "folder.hotvane";
   touch(notATrace / "keep.txt");
   EXPECT_FALSE(deleteSession(notATrace).ok());
   EXPECT_TRUE(fs::exists(notATrace / "keep.txt"));
@@ -308,18 +308,18 @@ TEST(SessionDelete, ADirectoryNamedLikeATraceIsRefused) {
 #if !defined(_WIN32)
 TEST(SessionDelete, ASymlinkedSpoolIsUnlinkedNotFollowed) {
   TempDir dir("sess_delete_link");
-  const fs::path trace = dir.path() / "link.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), trace);
+  const fs::path trace = dir.path() / "link.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), trace);
   touch(dir.path() / "precious" / "keep.txt");
-  fs::create_directory_symlink(dir.path() / "precious", dir.path() / "link.tachyon.inst");
+  fs::create_directory_symlink(dir.path() / "precious", dir.path() / "link.hotvane.inst");
   ASSERT_TRUE(deleteSession(trace).ok());
-  EXPECT_FALSE(fs::exists(fs::symlink_status(dir.path() / "link.tachyon.inst")));
+  EXPECT_FALSE(fs::exists(fs::symlink_status(dir.path() / "link.hotvane.inst")));
   EXPECT_TRUE(fs::exists(dir.path() / "precious" / "keep.txt")) << "the link target must survive";
 }
 #endif
 
 TEST(SessionReveal, BuildsThePlatformCommand) {
-  const LaunchSpec spec = revealSpec(fs::path("/data") / "captures" / "a.tachyon");
+  const LaunchSpec spec = revealSpec(fs::path("/data") / "captures" / "a.hotvane");
 #if defined(_WIN32)
   EXPECT_EQ(spec.exe, fs::path("explorer.exe"));
   ASSERT_EQ(spec.args.size(), 1u);

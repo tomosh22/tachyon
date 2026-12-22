@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <system_error>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace fs = std::filesystem;
 
@@ -58,7 +58,7 @@ Result<void> Drain::open() {
   auto meta = SpoolWriter::create(spoolMetaPath(m_config.spoolDir), SpoolKind::Meta, m_config.layout);
   if (!meta.ok()) return meta.error();
   m_meta = std::make_unique<SpoolWriter>(std::move(*meta));
-  TACHYON_TRY(openSegmentLocked());
+  HOTVANE_TRY(openSegmentLocked());
   m_opened = true;
   return ok();
 }
@@ -102,7 +102,7 @@ void Drain::fail(const Error& e) {
   if (!m_stats.ioFailed) {
     m_stats.ioFailed = true;
     m_stats.ioError = e.message;
-    TACHYON_LOG_ERROR("perf: spool write failed, the capture is truncated: {}", e.message);
+    HOTVANE_LOG_ERROR("perf: spool write failed, the capture is truncated: {}", e.message);
   }
 }
 
@@ -153,7 +153,7 @@ Result<std::vector<SealedSegment>> Drain::sealForFlush() {
   if (m_data && m_data->bytesWritten() > sizeof(SpoolFileHeader)) {
     (void)m_data->flush();
     sealCurrentLocked();
-    TACHYON_TRY(openSegmentLocked());
+    HOTVANE_TRY(openSegmentLocked());
   } else if (m_data) {
     (void)m_data->flush();  // empty current segment: nothing to seal
   }
@@ -282,4 +282,4 @@ void Drain::process(uint32_t ringId, const std::vector<uint8_t>& bytes) {
   }
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

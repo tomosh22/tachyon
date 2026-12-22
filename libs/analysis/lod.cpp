@@ -6,7 +6,7 @@
 #include <thread>
 #include <type_traits>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -2023,4 +2023,4 @@ Result<TimelineLod> buildLod(const TraceModel& model, const LodOptions& options,
   return lod;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

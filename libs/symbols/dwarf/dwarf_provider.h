@@ -36,13 +36,13 @@
 // for concurrent use). SymbolService loads one provider per module, so there is no contention across modules.
 #pragma once
 
-#ifndef TACHYON_HAVE_LIBDW
-#define TACHYON_HAVE_LIBDW 0
+#ifndef HOTVANE_HAVE_LIBDW
+#define HOTVANE_HAVE_LIBDW 0
 #endif
 
 #include "symbols/symbol_service.h"
 
-#if TACHYON_HAVE_LIBDW
+#if HOTVANE_HAVE_LIBDW
 
 #include "symbols/dwarf/dwarf_session.h"
 #include "symbols/dwarf/elf_symbol_table.h"
@@ -58,7 +58,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 class DwarfSymbolProvider final : public ISymbolProvider {
  public:
@@ -122,15 +122,15 @@ class DwarfSymbolProvider final : public ISymbolProvider {
 // makeLibdwOpener(). Call before resolveAllAsync(); not thread-safe.
 void registerDwarfProvider(SymbolService& service, std::shared_ptr<IDwarfOpener> opener = nullptr);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols
 
-#else  // !TACHYON_HAVE_LIBDW
+#else  // !HOTVANE_HAVE_LIBDW
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
-// No-op when the libdw provider is not compiled in (non-Linux builds, TACHYON_ENABLE_LIBDW=OFF).
+// No-op when the libdw provider is not compiled in (non-Linux builds, HOTVANE_ENABLE_LIBDW=OFF).
 inline void registerDwarfProvider(SymbolService&) {}
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols
 
 #endif

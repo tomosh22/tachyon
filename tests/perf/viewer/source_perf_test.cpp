@@ -19,8 +19,8 @@
 #include <fstream>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
@@ -37,7 +37,7 @@ double msSince(std::chrono::steady_clock::time_point t0) {
 }
 
 fs::path writeBigSource() {
-  const fs::path dir = fs::path(TACHYON_BINARY_DIR) / "viewer_source_perf_tmp";
+  const fs::path dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_source_perf_tmp";
   std::error_code ec;
   fs::create_directories(dir, ec);
   const fs::path file = dir / "big_source.cpp";
@@ -208,7 +208,7 @@ TEST(SourcePerf, PanelFrameWithAFiftyThousandLineFile) {
   AppOptions options;
   options.persist = false;
   options.pacing = false;
-  options.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_source_perf_no_such_settings.json";
+  options.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_source_perf_no_such_settings.json";
   App app(makeNullRenderer(), options);
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
@@ -217,7 +217,7 @@ TEST(SourcePerf, PanelFrameWithAFiftyThousandLineFile) {
   ASSERT_NE(panel, nullptr);
   for (PanelEntry& e : app.panels().entries()) e.open = e.panel.get() == panel;
 
-  app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   const auto settled = [&] {
     if (!app.document()) return false;
@@ -269,7 +269,7 @@ TEST(SourcePerf, SearchHighlightOnAOneMegabyteLineScrolledFarRight) {
   AppOptions options;
   options.persist = false;
   options.pacing = false;
-  options.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_source_perf_no_such_settings.json";
+  options.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_source_perf_no_such_settings.json";
   App app(makeNullRenderer(), options);
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
@@ -277,7 +277,7 @@ TEST(SourcePerf, SearchHighlightOnAOneMegabyteLineScrolledFarRight) {
   auto* panel = dynamic_cast<SourcePanel*>(app.panels().find(SourcePanel::kName)->panel.get());
   ASSERT_NE(panel, nullptr);
   for (PanelEntry& e : app.panels().entries()) e.open = e.panel.get() == panel;
-  app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   while (!app.document()) {
     ASSERT_LT(std::chrono::steady_clock::now(), deadline);

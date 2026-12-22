@@ -1,11 +1,11 @@
-// WP-69: the symbol-service setup shared by tachyon-report and `tachyon-cli export`.
+// WP-69: the symbol-service setup shared by hotvane-report and `hotvane-cli export`.
 #include "report/symbol_setup.h"
 
 #include "report_test_util.h"
 
 #include <gtest/gtest.h>
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 namespace fs = std::filesystem;
@@ -75,4 +75,4 @@ TEST(SymbolSetup, SidecarFileIsAppliedOnlyWhenItExists) {
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

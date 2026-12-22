@@ -3,7 +3,7 @@
 #include <array>
 #include <cstddef>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 namespace {
 constexpr std::array<std::string_view, 39> kNames = {
@@ -72,4 +72,4 @@ std::string_view waitCategoryName(WaitCategory category) {
   return "Other";
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

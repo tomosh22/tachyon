@@ -11,7 +11,7 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace fs = std::filesystem;
 
@@ -345,7 +345,7 @@ Result<SpoolSet> SpoolSet::openDirectory(const fs::path& dir) {
   if (!in) return makeError(ErrorCode::NotFound, "no session.json in " + dir.string());
   std::stringstream ss;
   ss << in.rdbuf();
-  TACHYON_TRY_ASSIGN(set.info, SessionInfo::fromJson(ss.str()));
+  HOTVANE_TRY_ASSIGN(set.info, SessionInfo::fromJson(ss.str()));
   std::error_code ec;
   if (fs::exists(spoolMetaPath(dir), ec)) set.meta = spoolMetaPath(dir);
   std::vector<fs::path> data;
@@ -399,4 +399,4 @@ bool RecordStream::advance() {
   }
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

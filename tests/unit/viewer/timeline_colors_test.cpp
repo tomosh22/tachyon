@@ -6,9 +6,9 @@
 #include <algorithm>
 #include <set>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 
 namespace {
 // The dark palette's state colours (the light ones are covered by theme_test.cpp).

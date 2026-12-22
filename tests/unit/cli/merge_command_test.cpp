@@ -1,4 +1,4 @@
-// WP-52: `tachyon-cli merge TRACE INST [--out PATH]`. Offline: none of these tests starts an agent.
+// WP-52: `hotvane-cli merge TRACE INST [--out PATH]`. Offline: none of these tests starts an agent.
 #include "../control/test_util.h"
 #include "../inst/trace_builder.h"
 #include "../inst/wire_builder.h"
@@ -14,7 +14,7 @@
 #include <iterator>
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -68,10 +68,10 @@ size_t scopeCount(const fs::path& trace) {
 
 TEST(CliMerge, WithOutKeepsTheInputAndReportsWhatWasMerged) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto before = bytesOf(base.path);
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
-  const fs::path out = dir.path() / "out.tachyon";
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
+  const fs::path out = dir.path() / "out.hotvane";
   const CliResult r = runCli({"merge", base.path.string(), inst.string(), "--out", out.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.out.find("merged 1 instrumentation file(s) into " + out.string()), std::string::npos) << r.out;
@@ -82,8 +82,8 @@ TEST(CliMerge, WithOutKeepsTheInputAndReportsWhatWasMerged) {
 
 TEST(CliMerge, WithoutOutReplacesTheTraceThroughATemporaryFile) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
   const CliResult r = runCli({"merge", base.path.string(), inst.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_EQ(scopeCount(base.path), 2u);
@@ -92,19 +92,19 @@ TEST(CliMerge, WithoutOutReplacesTheTraceThroughATemporaryFile) {
 
 TEST(CliMerge, NumberedSiblingsAreMergedUnlessDisabled) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path stem = dir.path() / "game-9.tachyon-inst";
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path stem = dir.path() / "game-9.hotvane-inst";
   oneThread(5, 2000, "phase0").write(stem);
   oneThread(6, 3000, "phase1").write(inst::numberedSidecarPath(stem, 1));
   oneThread(7, 4000, "phase2").write(inst::numberedSidecarPath(stem, 2));
 
-  const fs::path all = dir.path() / "all.tachyon";
+  const fs::path all = dir.path() / "all.hotvane";
   CliResult r = runCli({"merge", base.path.string(), stem.string(), "--out", all.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.out.find("merged 3 instrumentation file(s)"), std::string::npos) << r.out;
   EXPECT_EQ(scopeCount(all), 6u);
 
-  const fs::path only = dir.path() / "only.tachyon";
+  const fs::path only = dir.path() / "only.hotvane";
   r = runCli({"merge", base.path.string(), stem.string(), "--no-siblings", "--out", only.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.out.find("merged 1 instrumentation file(s)"), std::string::npos) << r.out;
@@ -113,19 +113,19 @@ TEST(CliMerge, NumberedSiblingsAreMergedUnlessDisabled) {
 
 TEST(CliMerge, WorksWithoutAnAgentEvenWithGlobalOptionsBeforeTheCommand) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
   const CliResult r =
       runCli({"--socket", (dir.path() / "no-agent.sock").string(), "--timeout", "1", "merge",
-              base.path.string(), inst.string(), "--out", (dir.path() / "o.tachyon").string()});
+              base.path.string(), inst.string(), "--out", (dir.path() / "o.hotvane").string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
 }
 
 TEST(CliMerge, JsonOutput) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
-  const fs::path out = dir.path() / "o.tachyon";
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
+  const fs::path out = dir.path() / "o.hotvane";
   const CliResult r = runCli({"--json", "merge", base.path.string(), inst.string(), "--out", out.string()});
   ASSERT_EQ(r.code, kExitOk) << r.err;
   const auto j = nlohmann::json::parse(r.out);
@@ -140,16 +140,16 @@ TEST(CliMerge, JsonOutput) {
 
 TEST(CliMerge, UnbalancedScopesAndTruncationAreWarningsNotFailures) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = oneThread(5, 2000, "work", /*close=*/false).write(dir.path() / "app.tachyon-inst");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = oneThread(5, 2000, "work", /*close=*/false).write(dir.path() / "app.hotvane-inst");
   const CliResult r =
-      runCli({"merge", base.path.string(), inst.string(), "--out", (dir.path() / "o.tachyon").string()});
+      runCli({"merge", base.path.string(), inst.string(), "--out", (dir.path() / "o.hotvane").string()});
   EXPECT_EQ(r.code, kExitOk);
   EXPECT_NE(r.err.find("warning:"), std::string::npos) << r.err;
   EXPECT_NE(r.err.find("still open"), std::string::npos) << r.err;
 
   const CliResult j = runCli(
-      {"--json", "merge", base.path.string(), inst.string(), "--out", (dir.path() / "o2.tachyon").string()});
+      {"--json", "merge", base.path.string(), inst.string(), "--out", (dir.path() / "o2.hotvane").string()});
   EXPECT_EQ(j.code, kExitOk);
   const auto doc = nlohmann::json::parse(j.out);
   EXPECT_EQ(doc["unclosed_scopes"], 1);
@@ -158,13 +158,13 @@ TEST(CliMerge, UnbalancedScopesAndTruncationAreWarningsNotFailures) {
 
 TEST(CliMerge, ClipDropsRecordsOutsideTheTraceWindow) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon", 1000, 3000);
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane", 1000, 3000);
   StreamBuilder b = oneThread(5, 500, "early");  // 510..520, before the window
   const uint64_t k = b.string("late");
   b.scopeBegin(2500, 5, k);
   b.scopeEnd(2600, 5);
-  const fs::path inst = b.write(dir.path() / "app.tachyon-inst");
-  const fs::path out = dir.path() / "clipped.tachyon";
+  const fs::path inst = b.write(dir.path() / "app.hotvane-inst");
+  const fs::path out = dir.path() / "clipped.hotvane";
   const CliResult r = runCli({"merge", base.path.string(), inst.string(), "--clip", "--out", out.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_EQ(scopeCount(out), 2u);
@@ -173,11 +173,11 @@ TEST(CliMerge, ClipDropsRecordsOutsideTheTraceWindow) {
 
 TEST(CliMerge, NothingToMergeInPlaceSaysSoAndKeepsTheFile) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto before = bytesOf(base.path);
   StreamBuilder empty;
   empty.header();
-  const fs::path inst = empty.write(dir.path() / "empty.tachyon-inst");
+  const fs::path inst = empty.write(dir.path() / "empty.hotvane-inst");
   const CliResult r = runCli({"merge", base.path.string(), inst.string()});
   EXPECT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.out.find("nothing merged"), std::string::npos) << r.out;
@@ -186,8 +186,8 @@ TEST(CliMerge, NothingToMergeInPlaceSaysSoAndKeepsTheFile) {
 
 TEST(CliMerge, UsageErrors) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
   EXPECT_EQ(runCli({"merge"}).code, kExitUsage);
   EXPECT_EQ(runCli({"merge", base.path.string()}).code, kExitUsage);
   EXPECT_EQ(runCli({"merge", base.path.string(), inst.string(), "extra"}).code, kExitUsage);
@@ -200,19 +200,19 @@ TEST(CliMerge, UsageErrors) {
 
 TEST(CliMerge, MissingOrBrokenInputsFailWithoutDamage) {
   TempDir dir;
-  const auto base = writeBaseTrace(dir.path() / "base.tachyon");
+  const auto base = writeBaseTrace(dir.path() / "base.hotvane");
   const auto before = bytesOf(base.path);
-  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.tachyon-inst");
+  const fs::path inst = oneThread(5, 2000, "work").write(dir.path() / "app.hotvane-inst");
 
-  CliResult r = runCli({"merge", (dir.path() / "gone.tachyon").string(), inst.string()});
+  CliResult r = runCli({"merge", (dir.path() / "gone.hotvane").string(), inst.string()});
   EXPECT_EQ(r.code, kExitProtocolError);
   EXPECT_NE(r.err.find("trace not found"), std::string::npos) << r.err;
 
-  r = runCli({"merge", base.path.string(), (dir.path() / "gone.tachyon-inst").string()});
+  r = runCli({"merge", base.path.string(), (dir.path() / "gone.hotvane-inst").string()});
   EXPECT_EQ(r.code, kExitProtocolError);
   EXPECT_NE(r.err.find("instrumentation file not found"), std::string::npos) << r.err;
 
-  const fs::path junk = dir.path() / "junk.tachyon-inst";
+  const fs::path junk = dir.path() / "junk.hotvane-inst";
   std::ofstream(junk) << "not a stream not a stream not a stream";
   r = runCli({"merge", base.path.string(), junk.string()});
   EXPECT_EQ(r.code, kExitProtocolError);
@@ -221,4 +221,4 @@ TEST(CliMerge, MissingOrBrokenInputsFailWithoutDamage) {
 }
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

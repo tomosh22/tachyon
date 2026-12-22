@@ -12,8 +12,8 @@
 #include <limits>
 #include <random>
 
-using namespace tachyon;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer::timeline;
 
 namespace {
 

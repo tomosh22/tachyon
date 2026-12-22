@@ -5,7 +5,7 @@
 
 #include <unordered_set>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 TEST(FunctionKeyTest, ComparisonAndHashing) {
@@ -103,4 +103,4 @@ TEST(FunctionKeyTest, InlineExpansion) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

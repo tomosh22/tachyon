@@ -15,7 +15,7 @@
 #include <ostream>
 #include <streambuf>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 namespace {
 
 constexpr double kSpeedscopeBudgetSeconds = 5.0;  // target; assert at 2x
@@ -38,8 +38,8 @@ class CountingBuf final : public std::streambuf {
 
 struct Medium {
   Medium() : svc(std::vector<std::string>{}, std::filesystem::path{}) {
-    const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-    auto r = model::TraceModel::load(dir / "medium.tachyon");
+    const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+    auto r = model::TraceModel::load(dir / "medium.hotvane");
     EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
     if (r.ok()) m = std::move(*r);
     EXPECT_TRUE(analysis::buildThreadStates(m).ok());
@@ -99,4 +99,4 @@ TEST(ExportPerf, MediumChromeTrace) {
 }
 
 }  // namespace
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

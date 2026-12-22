@@ -8,7 +8,7 @@
 #include <atomic>
 #include <vector>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 using testing_util::fixturePath;
@@ -210,9 +210,9 @@ TEST(StreamingLoad, CancellingBeforeTheStartReturnsCancelled) {
 }
 
 TEST(StreamingLoad, ErrorsPropagate) {
-  auto r = TraceModel::loadProgressive("/nonexistent/file.tachyon", {}, {0.5}, {});
+  auto r = TraceModel::loadProgressive("/nonexistent/file.hotvane", {}, {0.5}, {});
   EXPECT_FALSE(r.ok());
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

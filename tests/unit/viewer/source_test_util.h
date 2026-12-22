@@ -21,7 +21,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::viewer::source_test {
+namespace hotvane::viewer::source_test {
 
 namespace fs = std::filesystem;
 
@@ -32,7 +32,7 @@ class TempTree {
     // ctest runs the tests of one binary as parallel processes: the clock makes the directory unique.
     static std::atomic<int> counter{0};
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    m_root = fs::path(TACHYON_BINARY_DIR) / "viewer_source_tmp" /
+    m_root = fs::path(HOTVANE_BINARY_DIR) / "viewer_source_tmp" /
              (name + "_" + std::to_string(stamp) + "_" + std::to_string(counter++));
     std::error_code ec;
     fs::remove_all(m_root, ec);
@@ -162,8 +162,8 @@ inline AppOptions headlessOptions(const char* tag = "source") {
   o.persist = false;
   o.pacing = false;
   o.configPath =
-      fs::path(TACHYON_BINARY_DIR) / (std::string("viewer_") + tag + "_test_no_such_settings.json");
+      fs::path(HOTVANE_BINARY_DIR) / (std::string("viewer_") + tag + "_test_no_such_settings.json");
   return o;
 }
 
-}  // namespace tachyon::viewer::source_test
+}  // namespace hotvane::viewer::source_test

@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Thread-safe: pure function. File name component of a Windows or POSIX path ("C:\x\ntdll.dll" ->
 // "ntdll.dll").
@@ -43,4 +43,4 @@ struct SymbolKey {
 // Thread-safe: pure function. The key to look up `module` by; nullopt for kind 0 or malformed ids.
 std::optional<SymbolKey> symbolKeyFor(const model::Module& module);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

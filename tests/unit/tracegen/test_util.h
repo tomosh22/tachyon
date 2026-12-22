@@ -20,7 +20,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::tracegen::testing_util {
+namespace hotvane::tracegen::testing_util {
 
 inline long currentPid() {
 #if defined(_WIN32)
@@ -37,7 +37,7 @@ class TempDir {
     static int counter = 0;
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
     // The pid keeps parallel test processes (other worktrees, ctest -j with shared TMPDIR) apart.
-    std::string name = std::string("tachyon_tracegen_") + std::to_string(currentPid()) + "_" +
+    std::string name = std::string("hotvane_tracegen_") + std::to_string(currentPid()) + "_" +
                        info->test_suite_name() + "_" + info->name() + "_" + std::to_string(counter++);
     for (char& c : name)
       if (!std::isalnum(static_cast<unsigned char>(c)) && c != '_') c = '_';  // parameterized names: '/', '"'
@@ -59,7 +59,7 @@ class TempDir {
 };
 
 inline std::filesystem::path scenarioDir() {
-  return std::filesystem::path(TACHYON_FIXTURE_DIR) / "tracegen";
+  return std::filesystem::path(HOTVANE_FIXTURE_DIR) / "tracegen";
 }
 
 inline nlohmann::json readJson(const std::filesystem::path& p) {
@@ -97,4 +97,4 @@ inline nlohmann::json miniScenario() {
   })");
 }
 
-}  // namespace tachyon::tracegen::testing_util
+}  // namespace hotvane::tracegen::testing_util

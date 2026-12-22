@@ -1,5 +1,5 @@
-// Checks the fixtures generated at build time (target tachyon_fixtures) against their own contract: the
-// committed-to-disk expected.json must equal an independent brute-force recomputation from the .tachyon file,
+// Checks the fixtures generated at build time (target hotvane_fixtures) against their own contract: the
+// committed-to-disk expected.json must equal an independent brute-force recomputation from the .hotvane file,
 // and each fixture must contain the edge cases it promises.
 #include "reference.h"
 #include "test_util.h"
@@ -9,13 +9,13 @@
 
 #include <cstdlib>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 using nlohmann::json;
 
 std::filesystem::path fixture(const std::string& name, const std::string& ext) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + ext);
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + ext);
 }
 
 json expected(const std::string& name) {
@@ -40,14 +40,14 @@ class FixtureTest : public ::testing::TestWithParam<const char*> {};
 
 TEST_P(FixtureTest, ExpectedJsonEqualsBruteForceReference) {
   const std::string name = GetParam();
-  auto ref = computeReference(fixture(name, ".tachyon"), fixture(name, ".symbols.json"));
+  auto ref = computeReference(fixture(name, ".hotvane"), fixture(name, ".symbols.json"));
   ASSERT_TRUE(ref.ok()) << ref.error().toString();
   EXPECT_EQ(compareJson(expected(name), ref->toJson()), "");
 }
 
 TEST_P(FixtureTest, TraceOpensAndMatchesHeaderAndCounts) {
   const std::string name = GetParam();
-  auto reader = trace::TraceReader::open(fixture(name, ".tachyon"));
+  auto reader = trace::TraceReader::open(fixture(name, ".hotvane"));
   ASSERT_TRUE(reader.ok()) << reader.error().toString();
   const json e = expected(name);
   EXPECT_EQ(reader->header().clock_frequency_hz, e["clock_frequency_hz"].get<uint64_t>());
@@ -270,7 +270,7 @@ TEST(FramesFixture, ContainsAPlantedHitchFrame) {
 }
 
 TEST(PartialTornFixture, ReaderRecoversOnlyTheCompleteChunks) {
-  auto reader = trace::TraceReader::open(fixture("partial_torn", ".tachyon"));
+  auto reader = trace::TraceReader::open(fixture("partial_torn", ".hotvane"));
   ASSERT_TRUE(reader.ok());
   EXPECT_TRUE(reader->isPartial());
   EXPECT_EQ(reader->header().footer_offset, 0u);
@@ -282,12 +282,12 @@ TEST(PartialTornFixture, ReaderRecoversOnlyTheCompleteChunks) {
   const trace::FooterRec last = reader->chunks().back();
   EXPECT_NE(last.type, static_cast<uint32_t>(trace::ChunkType::Samples));
   // The file has more bytes than the recovered chunks account for.
-  const uint64_t onDisk = std::filesystem::file_size(fixture("partial_torn", ".tachyon"));
+  const uint64_t onDisk = std::filesystem::file_size(fixture("partial_torn", ".hotvane"));
   EXPECT_GT(onDisk, last.offset);
 }
 
 TEST(PartialFixture, IsUnfinalizedAndRecoverable) {
-  auto reader = trace::TraceReader::open(fixture("partial", ".tachyon"));
+  auto reader = trace::TraceReader::open(fixture("partial", ".hotvane"));
   ASSERT_TRUE(reader.ok());
   EXPECT_TRUE(reader->isPartial());
   EXPECT_EQ(reader->header().footer_offset, 0u);
@@ -304,4 +304,4 @@ TEST(PartialFixture, IsUnfinalizedAndRecoverable) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

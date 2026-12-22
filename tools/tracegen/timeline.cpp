@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 Timeline::Timeline(const Scenario& scenario, const ThreadSpec& thread)
     : m_thread(thread), m_rng(streamSeed(scenario.seed, "timeline", thread.tid)) {
@@ -85,4 +85,4 @@ bool Timeline::next(Segment& out) {
   return true;
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

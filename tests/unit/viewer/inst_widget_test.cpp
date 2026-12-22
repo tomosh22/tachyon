@@ -24,23 +24,23 @@
 #include <set>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 namespace fs = std::filesystem;
 using symbols::FunctionKey;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_inst_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_inst_test_no_such_settings.json";
   return o;
 }
 
@@ -230,7 +230,7 @@ TEST(InstOptions, SettingsPersistTheBlendChoiceAndTheFrameBudget) {
   EXPECT_DOUBLE_EQ(s.frameBudgetMs, 16.67);
   s.blendScopes = false;
   s.frameBudgetMs = 33.3;
-  const fs::path file = fs::path(TACHYON_BINARY_DIR) / "viewer_inst_settings" / "settings.json";
+  const fs::path file = fs::path(HOTVANE_BINARY_DIR) / "viewer_inst_settings" / "settings.json";
   ASSERT_TRUE(s.save(file).ok());
   const Settings back = Settings::load(file);
   EXPECT_FALSE(back.blendScopes);
@@ -284,7 +284,7 @@ TEST(InstOptions, ASelectedScopeForcesBlendingBecauseItOnlyExistsInBlendedStacks
 
 TEST(InstWidget, ScopeLanesAppearUnderTheThreadRowsOfAnInstrumentedTrace) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   EXPECT_EQ(h.widget().effectiveRowMode(h.threadOfTid(301)), RowMode::Both);
   h.waitLanes();
   const TimelineFrameStats& s = h.widget().frameStats();
@@ -312,7 +312,7 @@ TEST(InstWidget, ScopeLanesAppearUnderTheThreadRowsOfAnInstrumentedTrace) {
 
 TEST(InstWidget, ExpandingARowShowsTheNestedDepthsAndZoomingInLabelsTheScopes) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
   h.widget().setExpanded(main_, true);
@@ -342,7 +342,7 @@ TEST(InstWidget, ExpandingARowShowsTheNestedDepthsAndZoomingInLabelsTheScopes) {
 
 TEST(InstWidget, RowModesToggleGloballyAndPerRow) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301), worker = h.threadOfTid(302);
   const float both = h.widget().rowLayoutOf(main_)->height;
@@ -380,7 +380,7 @@ TEST(InstWidget, RowModesToggleGloballyAndPerRow) {
 
 TEST(InstWidget, TracesWithoutInstrumentationStayExactlyAsBefore) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.frames(3);
   EXPECT_EQ(h.widget().effectiveRowMode(ThreadIdx(0)), RowMode::Sampled);
   EXPECT_EQ(h.widget().frameStats().scopeItems, 0u);
@@ -397,7 +397,7 @@ TEST(InstWidget, TracesWithoutInstrumentationStayExactlyAsBefore) {
 
 TEST(InstWidget, HoveringAScopeShowsItsTooltipAndPublishesItOnTheBus) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
   const StringIdx frameId = h.model().strings.find("Frame");
@@ -422,7 +422,7 @@ TEST(InstWidget, HoveringAScopeShowsItsTooltipAndPublishesItOnTheBus) {
 
 TEST(InstWidget, ClickingAScopeSelectsItAndTheAnalysisPanelsFollow) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openBelow({CallGraphPanel::kName, FunctionListPanel::kName, ButterflyPanel::kName});
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
@@ -478,7 +478,7 @@ TEST(InstWidget, ClickingAScopeSelectsItAndTheAnalysisPanelsFollow) {
 
 TEST(InstWidget, FunctionStatisticsWorkOnTheSelectedScope) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openBelow({FunctionStatsPanel::kName});
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
@@ -505,7 +505,7 @@ TEST(InstWidget, FunctionStatisticsWorkOnTheSelectedScope) {
 
 TEST(InstWidget, DisablingTheBlendRemovesTheScopesFromTheCallGraph) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openBelow({CallGraphPanel::kName});
   h.waitLanes();
   const StringIdx frameId = h.model().strings.find("Frame");
@@ -524,7 +524,7 @@ TEST(InstWidget, DisablingTheBlendRemovesTheScopesFromTheCallGraph) {
 
 TEST(InstWidget, LockWaitsAreHatchedAndUnterminatedScopesGetAnOpenEnd) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
   const model::TraceModel& m = h.model();
@@ -571,7 +571,7 @@ TEST(InstWidget, LockWaitsAreHatchedAndUnterminatedScopesGetAnOpenEnd) {
 
 TEST(InstWidget, GroupByFiberSplitsTheLanesPerFiberAndEveryPanelFollows) {
   Harness h;
-  h.open("fibers.tachyon");
+  h.open("fibers.hotvane");
   h.openBelow({CallGraphPanel::kName});
   h.waitLanes();
   EXPECT_FALSE(h.widget().scopeLanes().grouped());
@@ -620,7 +620,7 @@ TEST(InstWidget, GroupByFiberSplitsTheLanesPerFiberAndEveryPanelFollows) {
 
 TEST(InstWidget, GroupByFiberDoesNothingWithoutFiberEvents) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openBelow({CallGraphPanel::kName});
   h.waitLanes();
   h.bus().setGroupByFiber(true);
@@ -635,7 +635,7 @@ TEST(InstWidget, GroupByFiberDoesNothingWithoutFiberEvents) {
 
 TEST(InstWidget, TheFrameGraphDrawsOneBarPerFrameAndHighlightsTheOnesOverBudget) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
   h.frames(3);
   FrameGraphView& g = h.widget().frameGraph();
@@ -673,7 +673,7 @@ TEST(InstWidget, TheFrameGraphDrawsOneBarPerFrameAndHighlightsTheOnesOverBudget)
 
 TEST(InstWidget, ClickingAFrameBarZoomsTheTimelineToThatFrame) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
   h.frames(3);
   FrameGraphView& g = h.widget().frameGraph();
@@ -707,7 +707,7 @@ TEST(InstWidget, ClickingAFrameBarZoomsTheTimelineToThatFrame) {
 
 TEST(InstWidget, JumpToTheSlowestFrameInTheFilter) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
   h.frames(3);
   FrameGraphView& g = h.widget().frameGraph();
@@ -751,7 +751,7 @@ TEST(InstWidget, JumpToTheSlowestFrameInTheFilter) {
 
 TEST(InstWidget, TheFrameSeriesCanBeSwitched) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
   FrameGraphView& g = h.widget().frameGraph();
   const uint64_t issued = g.issuedQueries();
@@ -771,7 +771,7 @@ TEST(InstWidget, TheFrameSeriesCanBeSwitched) {
 
 TEST(InstWidget, TheFrameGraphCanBeHidden) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
   h.frames(2);
   EXPECT_GT(h.widget().frameStats().frameBars, 0u);
@@ -783,7 +783,7 @@ TEST(InstWidget, TheFrameGraphCanBeHidden) {
 
 TEST(InstWidget, PlotLanesAndTheMarkersLaneAreDrawnBelowTheRows) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().plotLanes().ready(); }));
   h.frames(3);
   PlotLanesView& p = h.widget().plotLanes();
@@ -822,7 +822,7 @@ TEST(InstWidget, PlotLanesAndTheMarkersLaneAreDrawnBelowTheRows) {
 
 TEST(InstWidget, ThePlotGroupCollapsesWhenItsHeaderIsClicked) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_TRUE(h.until([&] { return h.widget().plotLanes().ready(); }));
   h.frames(3);
   PlotLanesView& p = h.widget().plotLanes();
@@ -851,7 +851,7 @@ TEST(InstWidget, ThePlotGroupCollapsesWhenItsHeaderIsClicked) {
 TEST(InstLifetime, ClosingTheDocumentWithThePairingInFlightIsSafe) {
   Harness h;
   for (int i = 0; i < 6; ++i) {
-    h.app.openFile(fixture(i % 2 ? "fibers.tachyon" : "scopes.tachyon"));
+    h.app.openFile(fixture(i % 2 ? "fibers.hotvane" : "scopes.hotvane"));
     ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && !h.app.loading(); }));
     h.bus().setGroupByFiber(i % 2 == 1);
     h.frames(1 + i % 3);  // the widget has issued the pairing, perhaps not finished it
@@ -860,28 +860,28 @@ TEST(InstLifetime, ClosingTheDocumentWithThePairingInFlightIsSafe) {
     EXPECT_FALSE(h.widget().hasDocument());
   }
   // And the app is still usable.
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   EXPECT_GT(h.widget().frameStats().scopeItems, 0u);
 }
 
 TEST(InstLifetime, OpeningAnotherDocumentWhileTheFirstOneIsStillPairingDropsTheOldLanes) {
   Harness h;
-  h.app.openFile(fixture("scopes.tachyon"));
+  h.app.openFile(fixture("scopes.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && !h.app.loading(); }));
   h.frames(2);
   const uint64_t generation = h.app.documentGeneration();
-  h.app.openFile(fixture("frames.tachyon"));
+  h.app.openFile(fixture("frames.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.documentGeneration() != generation && !h.app.loading(); }));
   h.frames(3);
-  EXPECT_FALSE(h.widget().scopeLanes().ready());  // frames.tachyon has no scopes: nothing was paired for it
+  EXPECT_FALSE(h.widget().scopeLanes().ready());  // frames.hotvane has no scopes: nothing was paired for it
   EXPECT_EQ(h.widget().frameStats().scopeItems, 0u);
   ASSERT_TRUE(h.until([&] { return h.widget().frameGraph().ready(); }));
 }
 
 TEST(InstLifetime, TheTimelineSurvivesADocumentWithAnIndexingJobStillRunning) {
   Harness h;
-  h.app.openFile(fixture("frames.tachyon"));
+  h.app.openFile(fixture("frames.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && !h.app.loading(); }));
   h.frames(1);  // the plot index job and the frame query were started
   h.app.commands().run("file.close");
@@ -895,7 +895,7 @@ TEST(InstLifetime, TheTimelineSurvivesADocumentWithAnIndexingJobStillRunning) {
 
 TEST(InstWidget, AMergedItemIsMarkedWhenALockWaitOrAnUnterminatedScopeIsInsideTheGroup) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const ThreadIdx main_ = h.threadOfTid(301);
   const model::TraceModel& m = h.model();
@@ -926,7 +926,7 @@ TEST(InstWidget, AMergedItemIsMarkedWhenALockWaitOrAnUnterminatedScopeIsInsideTh
 
 TEST(InstWidget, ThePendingLookOnlyReservesALineForThreadsWithScopeEvents) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.waitLanes();
   const model::TraceModel& m = h.model();
   std::vector<bool> hasEvents(m.threads.size(), false);

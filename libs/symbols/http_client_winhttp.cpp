@@ -18,7 +18,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -106,7 +106,7 @@ Error winError(const char* what, DWORD code) {
 class WinHttpClient final : public RetryingHttpClient {
  public:
   explicit WinHttpClient(const HttpOptions& options) : RetryingHttpClient(options) {
-    m_session.h = WinHttpOpen(L"tachyon-symbols/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    m_session.h = WinHttpOpen(L"hotvane-symbols/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                               WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (m_session.h) {
       const int connect = static_cast<int>(options.connectTimeoutMs);
@@ -232,4 +232,4 @@ std::shared_ptr<IHttpClient> makeWinHttpClient(const HttpOptions& options) {
   return std::make_shared<WinHttpClient>(options);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

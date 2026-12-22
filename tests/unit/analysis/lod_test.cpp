@@ -6,7 +6,7 @@
 
 #include <atomic>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::TraceModel;
@@ -447,4 +447,4 @@ TEST(LodBuild, CorruptNodeCycleIsRejected) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

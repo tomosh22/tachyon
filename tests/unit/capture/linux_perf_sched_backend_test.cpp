@@ -16,7 +16,7 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -32,7 +32,7 @@ uint64_t nowNs() {
 }
 
 std::string readFixture(const std::string& name) {
-  std::ifstream in(fs::path(TACHYON_FIXTURE_DIR) / "perf" / "sched" / name);
+  std::ifstream in(fs::path(HOTVANE_FIXTURE_DIR) / "perf" / "sched" / name);
   EXPECT_TRUE(in.good()) << name;
   std::stringstream ss;
   ss << in.rdbuf();
@@ -106,7 +106,7 @@ class SchedBackendTest : public ::testing::Test {
   CaptureOptions systemOptions() {
     CaptureOptions o;
     o.mode = CaptureMode::System;
-    o.outPath = m_dir.path() / "capture.tachyon";
+    o.outPath = m_dir.path() / "capture.hotvane";
     o.samplingHz = 8000;
     return o;
   }
@@ -203,7 +203,7 @@ TEST_F(SchedBackendTest, PerThreadPlanUsesTaskBoundSwitchRecordsInsteadOfTracepo
   o.mode = CaptureMode::Launch;
   o.exe = "/bin/sleep";
   o.args = {"30"};
-  o.outPath = m_dir.path() / "capture.tachyon";
+  o.outPath = m_dir.path() / "capture.hotvane";
   ASSERT_TRUE(backend.start(o).ok());
   m_toKill.push_back(backend.rootPid());
   EXPECT_EQ(backend.diagnostics().plan, "per-thread");
@@ -234,7 +234,7 @@ TEST_F(SchedBackendTest, SystemWideRefusalDemotesTheSchedPlanToo) {
   o.mode = CaptureMode::Launch;
   o.exe = "/bin/sleep";
   o.args = {"30"};
-  o.outPath = m_dir.path() / "capture.tachyon";
+  o.outPath = m_dir.path() / "capture.hotvane";
   ASSERT_TRUE(backend.start(o).ok());
   m_toKill.push_back(backend.rootPid());
   EXPECT_EQ(backend.diagnostics().plan, "per-thread");
@@ -384,4 +384,4 @@ TEST_F(SchedBackendTest, TheWakeupTracepointAloneMissingKeepsSwitchTracepoints) 
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

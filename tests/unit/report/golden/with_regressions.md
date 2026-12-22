@@ -1,4 +1,4 @@
-## Tachyon performance report
+## Hotvane performance report
 
 **FAIL** - 3 regressions against the baseline (1 improvement).
 
@@ -68,4 +68,4 @@ Trace: 12.35 s on linux, 8000 Hz sampling, 3 threads, 98765 samples, 12 events l
 | `Mutex.Scene` | 17 | 4.500 | 1.250 |
 | (unnamed) | 17 | 4.500 | 1.250 |
 
-_tachyon-report, schema 1_
+_hotvane-report, schema 1_

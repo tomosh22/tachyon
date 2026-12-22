@@ -5,7 +5,7 @@
 // non-Windows platforms start() returns Unsupported.
 //
 // Launch: the kernel session is started FIRST, then the exe is created with CREATE_SUSPENDED (environment =
-// agent environment + options.env, so the agent can inject TACHYON_AGENT_PIPE), then its main thread is
+// agent environment + options.env, so the agent can inject HOTVANE_AGENT_PIPE), then its main thread is
 // resumed, so the loader and static initialisation are inside the capture. (The work package lists
 // CreateProcess before the session; creating the process after the session is deliberate: only then are the
 // process start and the image loads of the exe and ntdll logged live. A process created earlier shows up
@@ -30,7 +30,7 @@
 // later segment.
 //
 // Files: the ETL of a capture is "<outPath>.etl" (see etlSegmentPath); flush restarts on "<outPath>.<n>.etl".
-// A flush writes "<dir of outPath>/<name>.tachyon" (+ "<name>.etl" when keepRawEtl).
+// A flush writes "<dir of outPath>/<name>.hotvane" (+ "<name>.etl" when keepRawEtl).
 //
 // Flush gap: flush() runs ControlTrace(FLUSH), ControlTrace(STOP), then StartTrace + TraceSetInformation for
 // the next segment. Events between the stop completing and the new session being configured are not
@@ -71,13 +71,13 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 struct WindowsEtwBackendConfig {
   etw::BufferOverrides buffers;  // overrides for the buffer sizing formula
   bool keepRawEtl = true;        // keep the ETL next to the output (rawPath) instead of deleting it
-  bool cleanupOrphans = true;    // stop Tachyon sessions of dead agents at start()
-  std::string agentVersion = "tachyon-agent";  // recorded in the trace
+  bool cleanupOrphans = true;    // stop Hotvane sessions of dead agents at start()
+  std::string agentVersion = "hotvane-agent";  // recorded in the trace
 };
 
 // What the last start/stop/flush observed; for tests, logs and the report.
@@ -181,4 +181,4 @@ class WindowsEtwBackend final : public ICaptureBackend, public ITargetWatch {
   WindowsEtwDiagnostics m_diag;
 };
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

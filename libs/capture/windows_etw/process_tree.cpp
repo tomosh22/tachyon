@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 std::string executablePathOf(std::string_view cl) {
   size_t i = 0;
@@ -103,4 +103,4 @@ bool ProcessTreeTracker::onEvent(const etlconvert::EtwEvent& e) {
   return onProcessStart(info, e.timestamp);
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

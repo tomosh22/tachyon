@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace detail {
 
@@ -201,4 +201,4 @@ Result<std::shared_ptr<const std::vector<Instance>>> functionInstances(const Que
       instancesBytes);
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

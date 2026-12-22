@@ -6,17 +6,17 @@
 #include <cxxabi.h>
 
 #include <cstdlib>
-#define TACHYON_HAVE_CXXABI 1
+#define HOTVANE_HAVE_CXXABI 1
 #endif
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 std::string demangleMsvc(std::string_view mangled) {
   return undecorateMsvc(mangled);  // DbgHelp on Windows, pass-through elsewhere
 }
 
 std::string demangleItanium(std::string_view mangled) {
-#ifdef TACHYON_HAVE_CXXABI
+#ifdef HOTVANE_HAVE_CXXABI
   if (mangled.size() >= 2 && mangled[0] == '_' && mangled[1] == 'Z') {
     const std::string copy(mangled);
     int status = 0;
@@ -83,4 +83,4 @@ std::string demangle(std::string_view name) {
   return std::string(name);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

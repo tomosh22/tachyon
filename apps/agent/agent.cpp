@@ -7,7 +7,7 @@
 #include "core/log.h"
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -26,12 +26,12 @@
 #include <system_error>
 #include <vector>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 
 using capture::CaptureState;
 using namespace control;
@@ -67,7 +67,7 @@ std::string sanitizeFileStem(const std::string& in, size_t maxChars = 120) {
   while (lead < out.size() && out[lead] == '.') ++lead;
   out.erase(0, lead);
   while (!out.empty() && out.back() == '.') out.pop_back();
-  // Windows device names stay devices with any extension ("CON.tachyon"): prefix them.
+  // Windows device names stay devices with any extension ("CON.hotvane"): prefix them.
   std::string base = out.substr(0, out.find('.'));
   for (char& c : base) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
   const bool numbered = base.size() == 4 && (base.rfind("COM", 0) == 0 || base.rfind("LPT", 0) == 0) &&
@@ -104,7 +104,7 @@ std::string jsonQuote(const std::string& in) {
 std::string timestampText() {
   const std::time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
   std::tm tm{};
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   localtime_s(&tm, &now);
 #else
   localtime_r(&now, &tm);
@@ -126,13 +126,13 @@ std::string exeStem(const std::string& exe) {
 // Name of the process that asked for a flush: the launched exe, else the OS's name for the pid.
 std::string processNameFor(uint32_t pid, const std::string& launchedExeStem) {
   if (!launchedExeStem.empty()) return launchedExeStem;
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   if (pid != 0) {
     std::ifstream in("/proc/" + std::to_string(pid) + "/comm");
     std::string comm;
     if (in && std::getline(in, comm) && !comm.empty()) return comm;
   }
-#elif TACHYON_PLATFORM_WINDOWS
+#elif HOTVANE_PLATFORM_WINDOWS
   if (pid != 0) {
     HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (process != nullptr) {
@@ -169,7 +169,7 @@ Result<void> checkReserved(const std::filesystem::path& path,
   if (!id) return ok();
   auto now = inspectPath(path);
   if (now.ok() && now->regular && now->identity == *id) return ok();
-  TACHYON_LOG_ERROR("agent: {} is not the file the agent reserved for it (replaced while it was written)",
+  HOTVANE_LOG_ERROR("agent: {} is not the file the agent reserved for it (replaced while it was written)",
                     path.string());
   return makeError(ErrorCode::IoError, "the output file " + path.filename().string() +
                                            " was replaced by another file while it was written; refusing to "
@@ -192,7 +192,7 @@ struct OutputReservation {
 }  // namespace
 
 std::string remoteOutDirProblem(const std::filesystem::path& dir) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   (void)dir;
   return {};
 #else
@@ -206,7 +206,7 @@ std::string remoteOutDirProblem(const std::filesystem::path& dir) {
 }
 
 std::string remoteOutDirWarning(const std::filesystem::path& dir) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   (void)dir;
   return {};
 #else
@@ -376,10 +376,10 @@ Response Agent::handleStart(const StartRequest& req, bool remote) {
         m_config.remoteOutDir.empty() ? std::filesystem::path(".") : m_config.remoteOutDir;
     // The name is reserved with O_CREAT|O_EXCL|O_NOFOLLOW instead of being tested for existence: a link a
     // local user planted in the directory (dangling or not) is "taken", never written through.
-    std::filesystem::path candidate = dir / (stem + ".tachyon");
+    std::filesystem::path candidate = dir / (stem + ".hotvane");
     Result<control::FileIdentity> reserved = createExclusive(candidate);
     for (int n = 1; n < 10000 && !reserved.ok() && reserved.error().code == ErrorCode::Busy; ++n) {
-      candidate = dir / (stem + "-" + std::to_string(n) + ".tachyon");
+      candidate = dir / (stem + "-" + std::to_string(n) + ".hotvane");
       reserved = createExclusive(candidate);
     }
     if (!reserved.ok())
@@ -397,7 +397,7 @@ Response Agent::handleStart(const StartRequest& req, bool remote) {
     const auto now =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
             .count();
-    opts.outPath = "capture-" + std::to_string(now) + ".tachyon";
+    opts.outPath = "capture-" + std::to_string(now) + ".hotvane";
   } else {
     opts.outPath = req.out_path;
   }
@@ -480,7 +480,7 @@ Response Agent::handleStart(const StartRequest& req, bool remote) {
   std::lock_guard lock(m_mutex);
   if (resuming) m_resuming = false;
   if (!started.ok()) {
-    TACHYON_LOG_WARN("agent: start failed: {}", started.error().toString());
+    HOTVANE_LOG_WARN("agent: start failed: {}", started.error().toString());
     // A failed trigger can leave the launch parked (the backend decides); anything else is idle again.
     if (!(resuming && m_watch->launchPending())) {
       setStateLocked(CaptureState::Idle, 0.0);
@@ -492,10 +492,10 @@ Response Agent::handleStart(const StartRequest& req, bool remote) {
   if (!resuming && opts.mode == capture::CaptureMode::Launch && !opts.startImmediately &&
       m_watch != nullptr && m_watch->launchPending()) {
     reservation.active = false;  // parked: the capture still writes there once it is triggered
-    TACHYON_LOG_INFO("agent: launched {} (pid {}) parked; waiting for start", opts.exe, m_watch->rootPid());
+    HOTVANE_LOG_INFO("agent: launched {} (pid {}) parked; waiting for start", opts.exe, m_watch->rootPid());
     return makeOkResponse(std::nullopt);  // state stays `starting`
   }
-  TACHYON_LOG_INFO("agent: capture started ({}) -> {}", capture::captureModeName(opts.mode),
+  HOTVANE_LOG_INFO("agent: capture started ({}) -> {}", capture::captureModeName(opts.mode),
                    opts.outPath.string());
   reservation.active = false;  // the backend owns the file now
   setStateLocked(CaptureState::Capturing, 0.0);
@@ -518,7 +518,7 @@ void Agent::watcherLoop() {
     const bool exited = m_watch->targetExited();  // never under m_mutex: it takes the backend's lock
     lock.lock();
     if (!exited || m_watchStop || m_state.load() != CaptureState::Capturing || m_flushing) continue;
-    TACHYON_LOG_INFO("agent: capture target exited, finishing the capture");
+    HOTVANE_LOG_INFO("agent: capture target exited, finishing the capture");
     beginConversionLocked();
   }
 }
@@ -579,7 +579,7 @@ std::vector<std::string> Agent::mergeSpools(inst::Ingest& ingest, const std::vec
     if (info.stats.prefixOverflows > 0) {
       // Strings and thread names past the per-segment prefix cap are not repeated in later segments: the
       // scopes that use them show up unnamed in the older part of the flight recorder.
-      TACHYON_LOG_WARN("agent: the instrumentation ring of pid {} hit the string prefix cap ({} entries)",
+      HOTVANE_LOG_WARN("agent: the instrumentation ring of pid {} hit the string prefix cap ({} entries)",
                        info.pid, info.stats.prefixOverflows);
       warnings.push_back("instrumentation ring of pid " + std::to_string(info.pid) +
                          " hit the string table cap (8 MiB per segment); " +
@@ -588,7 +588,7 @@ std::vector<std::string> Agent::mergeSpools(inst::Ingest& ingest, const std::vec
                          "scope names may be missing");
     }
     if (info.stats.segmentOpenFailures > 0) {
-      TACHYON_LOG_WARN("agent: the instrumentation ring of pid {} could not create {} segment files: {}",
+      HOTVANE_LOG_WARN("agent: the instrumentation ring of pid {} could not create {} segment files: {}",
                        info.pid, info.stats.segmentOpenFailures, info.stats.lastOpenError);
       warnings.push_back("instrumentation ring of pid " + std::to_string(info.pid) + ": " +
                          std::to_string(info.stats.segmentOpenFailures) +
@@ -596,7 +596,7 @@ std::vector<std::string> Agent::mergeSpools(inst::Ingest& ingest, const std::vec
                          "); the ring kept writing to the current segment and may exceed its size");
     }
     if (info.stats.overflowed) {
-      TACHYON_LOG_WARN("agent: the instrumentation spool of pid {} reached its cap; {} records dropped",
+      HOTVANE_LOG_WARN("agent: the instrumentation spool of pid {} reached its cap; {} records dropped",
                        info.pid, info.stats.recordsDropped);
       warnings.push_back("instrumentation spool of pid " + std::to_string(info.pid) + " hit its size cap; " +
                          std::to_string(info.stats.recordsDropped) + " records dropped");
@@ -608,19 +608,19 @@ std::vector<std::string> Agent::mergeSpools(inst::Ingest& ingest, const std::vec
   options.captureInfoPatch = captureInfoPatch;
   auto merged = inst::mergeInstrumentation(result.tracePath, inputs, options);
   if (!merged.ok()) {
-    TACHYON_LOG_ERROR("agent: merging instrumentation into {} failed: {}; spool files kept in {}",
+    HOTVANE_LOG_ERROR("agent: merging instrumentation into {} failed: {}; spool files kept in {}",
                       result.tracePath.string(), merged.error().toString(), ingest.spoolDir().string());
     warnings.push_back("instrumentation merge failed (" + merged.error().message + "); spool files kept in " +
                        ingest.spoolDir().string());
     return warnings;
   }
-  TACHYON_LOG_INFO(
+  HOTVANE_LOG_INFO(
       "agent: merged instrumentation into {}: {} scope events, {} fiber events, {} frame marks, {} markers, "
       "{} plot samples, {} thread names",
       result.tracePath.string(), merged->scopeEvents, merged->fiberEvents, merged->frameMarks,
       merged->markers, merged->plots, merged->threadNames);
   for (const std::string& warning : merged->warnings) {
-    TACHYON_LOG_WARN("agent: instrumentation: {}", warning);
+    HOTVANE_LOG_WARN("agent: instrumentation: {}", warning);
     warnings.push_back("instrumentation: " + warning);
   }
   if (mergedIdentity != nullptr && merged->wroteOutput && merged->outputIdentity)
@@ -671,12 +671,12 @@ void Agent::conversionWorker() {
   if (result.ok()) noteProduced(result->tracePath, expectedIdentity);
   std::lock_guard lock(m_mutex);
   if (result.ok()) {
-    TACHYON_LOG_INFO("agent: capture done: {} ({} events lost)", result->tracePath.string(),
+    HOTVANE_LOG_INFO("agent: capture done: {} ({} events lost)", result->tracePath.string(),
                      result->eventsLost);
     setStateLocked(CaptureState::Done, 1.0);
     finishCaptureLocked(CaptureDoneEvent{toSummary(*result, std::move(warnings))});
   } else {
-    TACHYON_LOG_ERROR("agent: conversion failed: {}", result.error().toString());
+    HOTVANE_LOG_ERROR("agent: conversion failed: {}", result.error().toString());
     finishCaptureLocked(ErrorEvent{result.error().message});
   }
 }
@@ -696,10 +696,10 @@ Result<std::string> Agent::reserveFlushName(const std::string& requested, contro
   if (stem.empty()) stem = "flush";
   const std::filesystem::path& dir = m_sessionOutDir;  // caller holds m_mutex
   std::string candidate = stem;
-  Result<control::FileIdentity> reserved = createExclusive(dir / (candidate + ".tachyon"));
+  Result<control::FileIdentity> reserved = createExclusive(dir / (candidate + ".hotvane"));
   for (int n = 1; n < 10000 && !reserved.ok() && reserved.error().code == ErrorCode::Busy; ++n) {
     candidate = stem + "-" + std::to_string(n);
-    reserved = createExclusive(dir / (candidate + ".tachyon"));
+    reserved = createExclusive(dir / (candidate + ".hotvane"));
   }
   if (!reserved.ok())
     return makeError(ErrorCode::IoError,
@@ -722,10 +722,10 @@ Result<CaptureSummary> Agent::performFlush(const FlushJob& job) {
   // No lock across the backend call (it may take seconds and may call the progress callback).
   auto result = m_backend->flush(job.name, job.seconds);
   if (!result.ok()) {
-    if (job.reserved) releaseReserved(job.dir / (job.name + ".tachyon"), *job.reserved);
+    if (job.reserved) releaseReserved(job.dir / (job.name + ".hotvane"), *job.reserved);
     return result.error();
   }
-  if (auto checked = checkReserved(job.dir / (job.name + ".tachyon"), job.reserved); !checked.ok())
+  if (auto checked = checkReserved(job.dir / (job.name + ".hotvane"), job.reserved); !checked.ok())
     return checked.error();
   // The flushed trace covers a window of the capture: add what the instrumented processes sent so far,
   // clipped to that window. The spools keep growing for the rest of the capture.
@@ -736,7 +736,7 @@ Result<CaptureSummary> Agent::performFlush(const FlushJob& job) {
   std::vector<std::string> flushWarnings;
   // The file must be the reserved one, or the one the instrumentation merge renamed into place over it.
   std::optional<control::FileIdentity> expectedIdentity;
-  if (result->tracePath == job.dir / (job.name + ".tachyon")) expectedIdentity = job.reserved;
+  if (result->tracePath == job.dir / (job.name + ".hotvane")) expectedIdentity = job.reserved;
   if (std::shared_ptr<inst::Ingest> ingest = currentIngest()) {
     const std::vector<inst::SpoolInfo> spools = ingest->snapshot();
     flushWarnings = mergeSpools(*ingest, spools, *result, true, false, patch, &expectedIdentity);
@@ -760,7 +760,7 @@ Result<CaptureSummary> Agent::performFlush(const FlushJob& job) {
     emit(event);
   }
   m_flushDone.notify_all();
-  TACHYON_LOG_INFO("agent: flushed '{}' ({} s window) -> {}", job.reason, job.seconds, summary.path);
+  HOTVANE_LOG_INFO("agent: flushed '{}' ({} s window) -> {}", job.reason, job.seconds, summary.path);
   return summary;
 }
 
@@ -780,7 +780,7 @@ Response Agent::handleFlush(const FlushRequest& req) {
     if (!m_circular) {
       if (req.trigger && !m_loggedNotCircular) {
         m_loggedNotCircular = true;
-        TACHYON_LOG_WARN(
+        HOTVANE_LOG_WARN(
             "agent: flush requested by pid {} ('{}') but the capture is not circular; start it with "
             "--circular-mb to use the flight recorder",
             req.pid, req.reason.empty() ? req.name : req.reason);
@@ -798,7 +798,7 @@ Response Agent::handleFlush(const FlushRequest& req) {
         ++m_coalesced;
         CaptureSummary previous;
         previous.path = m_lastFlushPath;
-        TACHYON_LOG_DEBUG("agent: flush trigger '{}' coalesced ({} so far)", req.reason, m_coalesced);
+        HOTVANE_LOG_DEBUG("agent: flush trigger '{}' coalesced ({} so far)", req.reason, m_coalesced);
         return makeOkResponse(std::nullopt, previous);
       }
       m_haveTrigger = true;
@@ -830,7 +830,7 @@ Response Agent::handleFlush(const FlushRequest& req) {
     job.coalesced = m_coalesced;
     m_flushing = true;  // stop / cancel / shutdown wait for it instead of interleaving
     // A trigger that is coalesced while this flush runs is answered with this path, whoever asked for it.
-    m_lastFlushPath = (m_sessionOutDir / (job.name + ".tachyon")).string();
+    m_lastFlushPath = (m_sessionOutDir / (job.name + ".hotvane")).string();
     if (req.trigger) {
       // Answer now, flush in the background: the requester is the engine's main thread.
       CaptureSummary planned;
@@ -839,7 +839,7 @@ Response Agent::handleFlush(const FlushRequest& req) {
       m_flushWorker = std::thread([this, job] {
         auto flushed = performFlush(job);
         if (!flushed.ok()) {
-          TACHYON_LOG_ERROR("agent: flush '{}' failed: {}", job.name, flushed.error().toString());
+          HOTVANE_LOG_ERROR("agent: flush '{}' failed: {}", job.name, flushed.error().toString());
           {
             std::lock_guard lock(m_mutex);
             emit(ErrorEvent{"flush '" + job.name + "' failed: " + flushed.error().message});
@@ -888,7 +888,7 @@ Response Agent::handleCancel() {
           endLive();
           lock.lock();
           m_resuming = false;
-          TACHYON_LOG_INFO("agent: parked launch cancelled");
+          HOTVANE_LOG_INFO("agent: parked launch cancelled");
           setStateLocked(CaptureState::Idle, 0.0);
           return makeOkResponse(std::nullopt);
         }
@@ -912,7 +912,7 @@ Response Agent::handleCancel() {
     if (!result->rawPath.empty()) std::filesystem::remove(result->rawPath, ec);
   }
   std::lock_guard lock(m_mutex);
-  TACHYON_LOG_INFO("agent: capture cancelled");
+  HOTVANE_LOG_INFO("agent: capture cancelled");
   setStateLocked(CaptureState::Idle, 0.0);
   if (!result.ok()) return makeErrorResponse(std::nullopt, result.error());
   return makeOkResponse(std::nullopt);
@@ -939,14 +939,14 @@ void Agent::noteProduced(const std::filesystem::path& path,
   auto info = inspectPath(path);
   if (!info.ok() || info->symlink || !info->regular) return;  // not on disk, or not a plain file: not served
   if (reserved && info->identity != *reserved) {
-    TACHYON_LOG_WARN("agent: {} is not the file the agent reserved for it; not served", path.string());
+    HOTVANE_LOG_WARN("agent: {} is not the file the agent reserved for it; not served", path.string());
     return;
   }
   // An agent that records as root for another user leaves files that this user can rename and delete.
   if (m_config.socketOwner.set()) {
     const control::SocketOwner& owner = m_config.socketOwner;
     if (auto given = control::giveFileToUser(path, info->identity, owner.uid, owner.gid); !given.ok())
-      TACHYON_LOG_WARN("agent: {}", given.error().message);
+      HOTVANE_LOG_WARN("agent: {}", given.error().message);
   }
   const std::filesystem::path key = producedKey(path);
   if (key.empty()) return;
@@ -987,7 +987,7 @@ Response Agent::handleFetch(const FetchRequest& req) {
   auto file = SafeFile::openRead(canonical);
   if (!file.ok()) return notFound();
   if (file->identity() != produced) {
-    TACHYON_LOG_WARN("agent: fetch of {} refused: it is not the file the agent produced", canonical.string());
+    HOTVANE_LOG_WARN("agent: fetch of {} refused: it is not the file the agent produced", canonical.string());
     return notFound();
   }
   const uint64_t size = file->size();
@@ -1094,7 +1094,7 @@ Response Agent::handleInstHello(const InstHelloRequest& req) {
   // handed over before the client learns its address (WP-41b).
   if (attached.ok()) attached = applySocketOwner(body.pipe, m_config.socketOwner);
   if (!attached.ok()) {
-    TACHYON_LOG_WARN("agent: inst_hello from pid {}: {}", req.pid, attached.error().toString());
+    HOTVANE_LOG_WARN("agent: inst_hello from pid {}: {}", req.pid, attached.error().toString());
     return makeErrorResponse(std::nullopt, attached.error());
   }
   return makeOkResponse(std::nullopt, body);
@@ -1139,11 +1139,11 @@ void Agent::shutdown() {
     if (result.ok()) noteProduced(result->tracePath, expectedIdentity);
     std::lock_guard lock(m_mutex);
     if (result.ok()) {
-      TACHYON_LOG_INFO("agent: shutdown stopped capture: {}", result->tracePath.string());
+      HOTVANE_LOG_INFO("agent: shutdown stopped capture: {}", result->tracePath.string());
       setStateLocked(CaptureState::Done, 1.0);
       finishCaptureLocked(CaptureDoneEvent{toSummary(*result, std::move(warnings))});
     } else {
-      TACHYON_LOG_ERROR("agent: shutdown stop failed: {}", result.error().toString());
+      HOTVANE_LOG_ERROR("agent: shutdown stop failed: {}", result.error().toString());
       setStateLocked(CaptureState::Idle, 0.0);
     }
   }
@@ -1354,4 +1354,4 @@ void Agent::liveSubscriberBody(LiveSubscriber& sub) {
   }
 }
 
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

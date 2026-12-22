@@ -10,7 +10,7 @@
 #include <fstream>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -35,7 +35,7 @@ class WinHttpCancelTest : public ::testing::Test {
  protected:
   void SetUp() override {
     static std::atomic<int> counter{0};
-    m_root = fs::temp_directory_path() / ("tachyon-winhttp-cancel-" + std::to_string(counter++) + "-" +
+    m_root = fs::temp_directory_path() / ("hotvane-winhttp-cancel-" + std::to_string(counter++) + "-" +
                                           std::to_string(reinterpret_cast<uintptr_t>(this)));
     fs::remove_all(m_root);
     m_serverRoot = m_root / "server";
@@ -112,4 +112,4 @@ TEST_F(WinHttpCancelTest, ServiceDestructorReturnsPromptlyWithStalledTransfers) 
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

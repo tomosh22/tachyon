@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::analysis::detail {
+namespace hotvane::analysis::detail {
 
 // Thread-safe. Runs work(slot) for slot 0 on the calling thread and for slots 1..workers-1 on helpers: tasks
 // of `executor` when it is not null (at the calling task's priority), else new threads. Returns when every
@@ -67,4 +67,4 @@ void runSlots(QueryExecutor* executor, unsigned workers, Fn& work) {
   for (auto& th : pool) th.join();
 }
 
-}  // namespace tachyon::analysis::detail
+}  // namespace hotvane::analysis::detail

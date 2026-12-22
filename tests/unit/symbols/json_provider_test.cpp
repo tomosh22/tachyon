@@ -11,18 +11,18 @@
 #include <fstream>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 std::filesystem::path writeTemp(const std::string& name, const std::string& content) {
-  const auto p = std::filesystem::temp_directory_path() / ("tachyon_symbols_" + name);
+  const auto p = std::filesystem::temp_directory_path() / ("hotvane_symbols_" + name);
   std::ofstream(p, std::ios::binary) << content;
   return p;
 }
 
 // Hand-built module: two functions with a gap in between, an inline range and a line gap.
 constexpr const char* kHandBuilt = R"({
- "schema": "tachyon-symbols-1", "scenario": "hand",
+ "schema": "hotvane-symbols-1", "scenario": "hand",
  "modules": [ { "module_idx": 0, "name": "m.dll", "path": "bin/m.dll", "base": 4096, "size": 65536,
    "id_kind": "gnu-build-id", "id": "00112233445566778899aabbccddeeff00112233", "age": 0,
    "functions": [
@@ -172,7 +172,7 @@ TEST(JsonSymbolProviderTest, ModuleMatchingAndErrors) {
              handModule(),
              writeTemp(
                  "bad3.symbols.json",
-                 R"({"schema":"tachyon-symbols-1","modules":[{"name":"m.dll","functions":[{"name":"x"}]}]})"))
+                 R"({"schema":"hotvane-symbols-1","modules":[{"name":"m.dll","functions":[{"name":"x"}]}]})"))
             .error()
             .code,
         ErrorCode::CorruptData);
@@ -277,4 +277,4 @@ TEST(DemangleTest, DefaultsArePassThroughForPlainNames) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

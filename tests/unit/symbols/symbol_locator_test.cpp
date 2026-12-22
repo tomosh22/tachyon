@@ -11,7 +11,7 @@
 #include <fstream>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -69,7 +69,7 @@ class LocatorTest : public ::testing::Test {
 #endif
     static std::atomic<int> counter{0};
     m_root = fs::temp_directory_path() /
-             ("tachyon-locator-test-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) +
+             ("hotvane-locator-test-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) +
               "-" + std::to_string(counter++) + "-" + std::to_string(reinterpret_cast<uintptr_t>(this)));
     fs::remove_all(m_root);
     fs::create_directories(m_root);
@@ -704,4 +704,4 @@ TEST_F(LocatorTest, CacheHitRefreshesRecency) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

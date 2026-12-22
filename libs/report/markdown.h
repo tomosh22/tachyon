@@ -6,10 +6,10 @@
 
 #include <string>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 // Thread-safe: pure function. Deterministic and free of absolute paths and machine-specific data (lock
 // addresses are left out). `diff` is the comparison with a baseline, or nullptr for a plain report.
 std::string renderMarkdown(const Report& report, const Diff* diff);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

@@ -13,7 +13,7 @@
 #include <filesystem>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -28,9 +28,9 @@ struct Prepared {
 };
 
 bool prepare(Prepared& p, const std::string& name) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  if (!std::filesystem::exists(dir / (name + ".tachyon"))) return false;
-  auto r = model::TraceModel::load(dir / (name + ".tachyon"));
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  if (!std::filesystem::exists(dir / (name + ".hotvane"))) return false;
+  auto r = model::TraceModel::load(dir / (name + ".hotvane"));
   EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
   if (!r.ok()) return false;
   p.m = std::move(*r);
@@ -130,4 +130,4 @@ TEST(QueryCachePerf, MediumTenPercentRangeBottomUp) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

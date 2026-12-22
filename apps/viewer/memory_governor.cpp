@@ -13,7 +13,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 uint64_t physicalMemoryBytes() {
 #if defined(_WIN32)
@@ -90,4 +90,4 @@ bool MemoryGovernor::update(const MemorySources& src, uint64_t ceiling) {
   return st.stage != before;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

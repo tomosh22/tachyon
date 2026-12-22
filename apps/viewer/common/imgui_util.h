@@ -3,7 +3,7 @@
 
 #include <imgui.h>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 // Main-thread only. Right-aligned text in the current table cell.
 void textRight(const char* text);
@@ -28,4 +28,4 @@ float minNameColumnWidth(float available);
 // Main-thread only. A small spinning arc at the cursor (advances the cursor).
 void drawSpinner(float radius, ImU32 color);
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

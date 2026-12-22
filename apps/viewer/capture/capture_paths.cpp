@@ -8,7 +8,7 @@
 #include <cstdlib>
 #include <fstream>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -21,22 +21,22 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 std::filesystem::path dataDirFromEnv(const EnvLookup& env, bool windowsStyle) {
   if (windowsStyle) {
     const std::string base = env("LOCALAPPDATA");
-    return base.empty() ? std::filesystem::path() : pathFromUtf8(base) / "Tachyon";
+    return base.empty() ? std::filesystem::path() : pathFromUtf8(base) / "Hotvane";
   }
   const std::string xdg = env("XDG_DATA_HOME");
-  if (!xdg.empty()) return pathFromUtf8(xdg) / "tachyon";
+  if (!xdg.empty()) return pathFromUtf8(xdg) / "hotvane";
   const std::string home = env("HOME");
-  return home.empty() ? std::filesystem::path() : pathFromUtf8(home) / ".local" / "share" / "tachyon";
+  return home.empty() ? std::filesystem::path() : pathFromUtf8(home) / ".local" / "share" / "hotvane";
 }
 
 std::filesystem::path defaultDataDir() {
   return dataDirFromEnv([](const char* name) { return getEnvironmentVariable(name); },
-                        TACHYON_PLATFORM_WINDOWS != 0);
+                        HOTVANE_PLATFORM_WINDOWS != 0);
 }
 
 std::filesystem::path capturesDir(const CaptureSettings& settings) {
@@ -55,14 +55,14 @@ std::filesystem::path defaultCaptureFile(const std::filesystem::path& dir, std::
   while (!clean.empty() && clean.front() == '.') clean.erase(clean.begin());
   if (clean.empty()) clean = "capture";
   std::tm tm{};
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   localtime_s(&tm, &when);
 #else
   localtime_r(&when, &tm);
 #endif
   char stamp[32];
   std::strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tm);
-  return dir / pathFromUtf8(clean + "-" + stamp + ".tachyon");
+  return dir / pathFromUtf8(clean + "-" + stamp + ".hotvane");
 }
 
 namespace {
@@ -128,7 +128,7 @@ std::vector<std::string> splitArgumentsWindows(std::string_view text, std::strin
 std::vector<std::string> splitArguments(std::string_view text, std::string& error, ArgumentStyle style) {
   error.clear();
   if (style == ArgumentStyle::Native)
-    style = TACHYON_PLATFORM_WINDOWS ? ArgumentStyle::Windows : ArgumentStyle::Posix;
+    style = HOTVANE_PLATFORM_WINDOWS ? ArgumentStyle::Windows : ArgumentStyle::Posix;
   if (style == ArgumentStyle::Windows) return splitArgumentsWindows(text, error);
   std::vector<std::string> out;
   std::string current;
@@ -172,7 +172,7 @@ std::vector<std::string> splitArguments(std::string_view text, std::string& erro
 }
 
 std::filesystem::path currentExecutablePath() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   std::wstring buffer(32768, L'\0');
   const DWORD n = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
   if (n == 0 || n >= buffer.size()) return {};
@@ -186,7 +186,7 @@ std::filesystem::path currentExecutablePath() {
 }
 
 bool currentProcessHasCapturePrivileges() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   HANDLE token = nullptr;
   if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
   TOKEN_ELEVATION elevation{};
@@ -223,7 +223,7 @@ bool fileCapabilitiesAllowCapture(const unsigned char* data, size_t size) {
 }
 
 bool programHasCaptureCapabilities(const std::filesystem::path& program) {
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   if (::access(program.c_str(), X_OK) != 0) return false;
   unsigned char data[64];
   const ssize_t n = ::getxattr(program.c_str(), "security.capability", data, sizeof data);
@@ -234,4 +234,4 @@ bool programHasCaptureCapabilities(const std::filesystem::path& program) {
 #endif
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

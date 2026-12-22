@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 // Thread-safe. Current trace-clock tick count.
 uint64_t nowTicks();
@@ -32,4 +32,4 @@ constexpr double ticksToSeconds(uint64_t ticks, uint64_t frequencyHz) {
   return static_cast<double>(ticks) / static_cast<double>(frequencyHz);
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

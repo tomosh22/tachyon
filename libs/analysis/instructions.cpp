@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace {
 
@@ -61,4 +61,4 @@ Result<std::vector<InstructionAgg>> instructionsForFunction(const QueryContext& 
   return std::vector<InstructionAgg>(**r);
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

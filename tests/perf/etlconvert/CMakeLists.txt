@@ -1,1 +1,1 @@
-tachyon_add_perf_test(etlconvert_perf_tests SOURCES etlconvert_perf_test.cpp DEPS tachyon::etlconvert)
+hotvane_add_perf_test(etlconvert_perf_tests SOURCES etlconvert_perf_test.cpp DEPS hotvane::etlconvert)

@@ -3,7 +3,7 @@
 #include "core/log.h"
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -16,7 +16,7 @@
 #include <string>
 #include <unordered_set>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 
@@ -121,16 +121,16 @@ Result<RundownSnapshot> captureRundown(const std::vector<uint32_t>& detailPids) 
   return out;
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
-#else  // !TACHYON_PLATFORM_WINDOWS
+#else  // !HOTVANE_PLATFORM_WINDOWS
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 Result<RundownSnapshot> captureRundown(const std::vector<uint32_t>&) {
   return makeError(ErrorCode::Unsupported, "the process rundown requires Windows");
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
 #endif

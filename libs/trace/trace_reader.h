@@ -1,4 +1,4 @@
-// Reader for .tachyon trace files, including recovery of unfinalized (partial) files.
+// Reader for .hotvane trace files, including recovery of unfinalized (partial) files.
 #pragma once
 
 #include "core/result.h"
@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 class TraceReader {
  public:
@@ -47,7 +47,7 @@ class TraceReader {
   // Not thread-safe. Modules as naturally aligned ModuleInfo; prefer this over readModules() (see
   // ModuleInfo).
   Result<std::vector<ModuleInfo>> readModuleInfos() {
-    TACHYON_TRY_ASSIGN(std::vector<ModuleRec> recs, readModules());
+    HOTVANE_TRY_ASSIGN(std::vector<ModuleRec> recs, readModules());
     std::vector<ModuleInfo> infos;
     infos.reserve(recs.size());
     for (const ModuleRec& r : recs) infos.push_back(toModuleInfo(r));
@@ -119,8 +119,8 @@ class TraceReader {
     std::vector<std::byte> payload;
     for (const FooterRec& c : m_chunks) {
       if (c.type != static_cast<uint32_t>(type)) continue;
-      TACHYON_TRY(readChunk(c, payload));
-      TACHYON_TRY(decodeRecords<T>(c, payload, out));
+      HOTVANE_TRY(readChunk(c, payload));
+      HOTVANE_TRY(decodeRecords<T>(c, payload, out));
     }
     return out;
   }
@@ -136,4 +136,4 @@ class TraceReader {
   uint64_t m_fileSize = 0;
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

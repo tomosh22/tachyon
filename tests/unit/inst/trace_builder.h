@@ -10,7 +10,7 @@
 #include <span>
 #include <vector>
 
-namespace tachyon::inst::testing_util {
+namespace hotvane::inst::testing_util {
 
 struct BaseTrace {
   std::filesystem::path path;
@@ -104,4 +104,4 @@ inline BaseTrace writeBaseTrace(const std::filesystem::path& path, uint64_t star
   return {path, startTs, endTs, clockHz};
 }
 
-}  // namespace tachyon::inst::testing_util
+}  // namespace hotvane::inst::testing_util

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 void textRight(const char* text) {
   const float w = ImGui::CalcTextSize(text).x;
@@ -62,4 +62,4 @@ float measuredFixedColumnsWidth() {
   return std::max(0.0f, table->WorkRect.GetWidth() - table->Columns[0].WidthGiven);
 }
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

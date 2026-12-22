@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 struct ReportOptions {
   uint32_t topN = 20;  // functions, scopes and locks listed
@@ -35,4 +35,4 @@ uint64_t lowerQuantile(const std::vector<uint64_t>& sorted, uint64_t num, uint64
 Result<Report> buildReport(const model::TraceModel& model, const symbols::SymbolService& symbols,
                            const ReportOptions& options);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

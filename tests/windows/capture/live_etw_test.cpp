@@ -2,7 +2,7 @@
 // one is; every test skips with the reason otherwise).
 //
 //   * AgentSpinLive: the live view's Windows acceptance (docs/specs/live.md section 5) through the real
-//     agent (`tachyon-agent --backend etw`), the client library and a LiveModel: 20 s of the testbed's spin
+//     agent (`hotvane-agent --backend etw`), the client library and a LiveModel: 20 s of the testbed's spin
 //     scenario, sample latency p95 < 3 s, the window never above 30 s, no live_gap, the shares of the hot
 //     functions in the last live snapshot within 5 points of the final trace (symbolised with DIA).
 //   * LiveDoesNotChangeTheFinalTrace: a live capture and a plain one of the same workload write the same
@@ -10,7 +10,7 @@
 //     buffers); also reports the cpu cost of the live consumer and decoder.
 //   * AttachLiveKnowsTheModulesThatWereAlreadyLoaded: an attach starts with a Toolhelp rundown.
 //   * CircularFlushKeepsTheLiveViewRunning: a flush restarts the session; the consumer follows.
-//   * CliLiveAgainstAWindowsAgent: `tachyon-cli live` end to end, with a latency figure.
+//   * CliLiveAgainstAWindowsAgent: `hotvane-cli live` end to end, with a latency figure.
 //
 // ctest hides the output of passing tests, so the numbers go to stderr, the gtest XML (RecordProperty) and
 // <build>/etw_live_summary.txt.
@@ -46,7 +46,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -64,7 +64,7 @@ std::mutex g_summaryMutex;
 void note(const std::string& line) {
   std::lock_guard lock(g_summaryMutex);
   std::fprintf(stderr, "[etw-live] %s\n", line.c_str());
-  std::ofstream f(fs::path(TACHYON_BINARY_DIR) / "etw_live_summary.txt", std::ios::app);
+  std::ofstream f(fs::path(HOTVANE_BINARY_DIR) / "etw_live_summary.txt", std::ios::app);
   f << line << '\n';
 }
 
@@ -100,7 +100,7 @@ class EtwLiveTest : public ::testing::Test {
   void SetUp() override {
     auto priv = etw::EtwSession::enableProfilePrivilege();
     if (!priv.ok()) GTEST_SKIP() << "no SeSystemProfilePrivilege (not elevated): " << priv.error().message;
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "etw_live_tmp" / currentTestName();
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "etw_live_tmp" / currentTestName();
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir);
@@ -120,10 +120,10 @@ class EtwLiveTest : public ::testing::Test {
 
   // A real agent on a named pipe.
   void startAgent() {
-    m_address = "\\\\.\\pipe\\tachyon-liveetw-" + std::to_string(etw::EtwSession::currentPid()) + "-" +
+    m_address = "\\\\.\\pipe\\hotvane-liveetw-" + std::to_string(etw::EtwSession::currentPid()) + "-" +
                 std::to_string(static_cast<unsigned>(Clock::now().time_since_epoch().count() & 0xFFFFFF));
     m_agent =
-        Process::spawn(TACHYON_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
+        Process::spawn(HOTVANE_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
     ASSERT_TRUE(m_agent.valid());
   }
   void stopAgent() {
@@ -139,7 +139,7 @@ class EtwLiveTest : public ::testing::Test {
   StartRequest spinStart(int durationS, const std::string& out) const {
     StartRequest s;
     s.mode = CaptureMode::Launch;
-    s.exe = TACHYON_TESTBED_EXE;
+    s.exe = HOTVANE_TESTBED_EXE;
     s.args = {"--scenario", "spin", "--duration", std::to_string(durationS)};
     s.sampling_hz = 8000;
     s.out_path = (m_dir / out).string();
@@ -160,7 +160,7 @@ class EtwLiveTest : public ::testing::Test {
 // against the testbed's own PDB. Samples in other modules count under the name "".
 std::map<std::string, double> leafShares(model::TraceModel m, uint64_t t0, uint64_t t1,
                                          uint64_t* samplesOut) {
-  const fs::path exe(TACHYON_TESTBED_EXE);
+  const fs::path exe(HOTVANE_TESTBED_EXE);
   fs::path pdb = exe;
   pdb.replace_extension(".pdb");
   symbols::SymbolService svc({}, {});
@@ -389,7 +389,7 @@ TraceCounts countTrace(const fs::path& path) {
 CaptureOptions spinOptions(const fs::path& out, int durationS, bool live) {
   CaptureOptions o;
   o.mode = CaptureMode::Launch;
-  o.exe = TACHYON_TESTBED_EXE;
+  o.exe = HOTVANE_TESTBED_EXE;
   o.args = {"--scenario", "spin", "--duration", std::to_string(durationS)};
   o.samplingHz = 8000;
   o.outPath = out;
@@ -418,7 +418,7 @@ TEST_F(EtwLiveTest, AgentSpinLive) {
   ASSERT_TRUE(c.ok()) << "agent did not start:\n" << agentLog();
   LiveSession session(std::move(*c));
 
-  auto started = session.client.call(spinStart(kSpinSeconds, "spin.tachyon"), 60000);
+  auto started = session.client.call(spinStart(kSpinSeconds, "spin.hotvane"), 60000);
   ASSERT_TRUE(started.ok()) << started.error().toString();
   ASSERT_TRUE(started->ok) << started->error << "\n" << agentLog();
   auto status = session.client.call(StatusRequest{}, 10000);
@@ -532,7 +532,7 @@ TEST_F(EtwLiveTest, LiveDoesNotChangeTheFinalTrace) {
     Run r;
     WindowsEtwBackend backend;
     backend.setLiveSink(r.sink);
-    const fs::path out = dir() / (name + ".tachyon");
+    const fs::path out = dir() / (name + ".hotvane");
     if (auto p = backend.checkPrivileges(); !p.ok()) {
       ADD_FAILURE() << p.error().toString();
       return std::nullopt;
@@ -655,7 +655,7 @@ TEST_F(EtwLiveTest, LiveDoesNotChangeTheFinalTrace) {
 
 TEST_F(EtwLiveTest, AttachLiveKnowsTheModulesThatWereAlreadyLoaded) {
   etw::LaunchSpec spec;
-  spec.exe = TACHYON_TESTBED_EXE;
+  spec.exe = HOTVANE_TESTBED_EXE;
   spec.args = {"--scenario", "spin", "--duration", "25"};
   auto target = etw::TargetProcess::launchSuspended(spec);
   ASSERT_TRUE(target.ok()) << target.error().toString();
@@ -671,7 +671,7 @@ TEST_F(EtwLiveTest, AttachLiveKnowsTheModulesThatWereAlreadyLoaded) {
   o.mode = CaptureMode::Attach;
   o.pid = pid;
   o.samplingHz = 8000;
-  o.outPath = dir() / "attach.tachyon";
+  o.outPath = dir() / "attach.hotvane";
   o.live = true;
   auto s = backend.start(o);
   ASSERT_TRUE(s.ok()) << s.error().toString();
@@ -681,7 +681,7 @@ TEST_F(EtwLiveTest, AttachLiveKnowsTheModulesThatWereAlreadyLoaded) {
   ASSERT_TRUE(stopped.ok()) << stopped.error().toString();
 
   std::lock_guard lock(sink->m);
-  const std::string exeName = lower(fs::path(TACHYON_TESTBED_EXE).filename().string());
+  const std::string exeName = lower(fs::path(HOTVANE_TESTBED_EXE).filename().string());
   const LiveModule* exe = nullptr;
   for (const LiveModule& m : sink->modules)
     if (m.pid == pid && lower(fs::path(m.path).filename().string()) == exeName) exe = &m;
@@ -726,7 +726,7 @@ TEST_F(EtwLiveTest, CircularFlushKeepsTheLiveViewRunning) {
   WindowsEtwBackend backend;
   backend.setLiveSink(sink);
   ASSERT_TRUE(backend.checkPrivileges().ok());
-  CaptureOptions o = spinOptions(dir() / "circ.tachyon", kSeconds, true);
+  CaptureOptions o = spinOptions(dir() / "circ.hotvane", kSeconds, true);
   o.circularMb = 64;
   auto s = backend.start(o);
   ASSERT_TRUE(s.ok()) << s.error().toString();
@@ -764,7 +764,7 @@ TEST_F(EtwLiveTest, CircularFlushKeepsTheLiveViewRunning) {
   {
     WindowsEtwBackend plain;
     ASSERT_TRUE(plain.checkPrivileges().ok());
-    CaptureOptions po = spinOptions(dir() / "circ-plain.tachyon", 7, false);
+    CaptureOptions po = spinOptions(dir() / "circ-plain.hotvane", 7, false);
     po.circularMb = 64;
     auto ps = plain.start(po);
     ASSERT_TRUE(ps.ok()) << ps.error().toString();
@@ -782,7 +782,7 @@ TEST_F(EtwLiveTest, CircularFlushKeepsTheLiveViewRunning) {
   EXPECT_LT(liveGap, plainGap + 0.1) << "the live consumer's drain must not widen the capture gap";
 }
 
-// ---- tachyon-cli live
+// ---- hotvane-cli live
 // ------------------------------------------------------------------------------------------------
 
 TEST_F(EtwLiveTest, CliLiveAgainstAWindowsAgent) {
@@ -793,10 +793,10 @@ TEST_F(EtwLiveTest, CliLiveAgainstAWindowsAgent) {
     ASSERT_TRUE(c.ok()) << "agent did not start:\n" << agentLog();
   }
   const fs::path outFile = dir() / "cli.txt";
-  const int code = runToCompletion(TACHYON_CLI_EXE,
-                                   {"--socket", m_address, "--json", "live", "--launch", TACHYON_TESTBED_EXE,
+  const int code = runToCompletion(HOTVANE_CLI_EXE,
+                                   {"--socket", m_address, "--json", "live", "--launch", HOTVANE_TESTBED_EXE,
                                     "--args", "--scenario spin --duration 10", "--duration", "8",
-                                    "--interval", "1", "--out", (dir() / "cli-live.tachyon").string()},
+                                    "--interval", "1", "--out", (dir() / "cli-live.hotvane").string()},
                                    outFile, 180000);
   const std::string text = readTextFile(outFile);
   ASSERT_EQ(code, 0) << text << "\nagent log:\n" << agentLog();
@@ -831,4 +831,4 @@ TEST_F(EtwLiveTest, CliLiveAgainstAWindowsAgent) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

@@ -14,17 +14,17 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::model::testing_util {
+namespace hotvane::model::testing_util {
 
 inline const char* const kAllFixtures[] = {"tiny",   "medium",    "scopes",  "fibers",
                                            "frames", "recursion", "partial", "partial_torn"};
 
 inline std::filesystem::path fixturePath(const std::string& name) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + ".tachyon");
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + ".hotvane");
 }
 
 inline nlohmann::json loadExpected(const std::string& name) {
-  std::ifstream f(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + ".expected.json"));
+  std::ifstream f(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + ".expected.json"));
   return nlohmann::json::parse(f);
 }
 
@@ -35,7 +35,7 @@ class TempDir {
     static std::atomic<uint32_t> counter{0};
     m_path =
         std::filesystem::temp_directory_path() /
-        ("tachyon_model_test_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
+        ("hotvane_model_test_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
          "_" + std::to_string(counter++));
     std::filesystem::create_directories(m_path);
   }
@@ -141,4 +141,4 @@ inline uint64_t fingerprint(const TraceModel& m) {
   return h;
 }
 
-}  // namespace tachyon::model::testing_util
+}  // namespace hotvane::model::testing_util

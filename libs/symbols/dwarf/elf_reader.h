@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 constexpr uint32_t kElfShtProgbits = 1;
 constexpr uint32_t kElfShtSymtab = 2;
@@ -113,4 +113,4 @@ uint32_t elfCrc32(const uint8_t* data, size_t size, uint32_t crc = 0);
 // Thread-safe. CRC-32 of a whole file (streamed); nullopt when it cannot be read.
 std::optional<uint32_t> elfFileCrc32(const std::filesystem::path& path);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

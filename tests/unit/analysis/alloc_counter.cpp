@@ -26,11 +26,11 @@ void release(void* p) noexcept {
 }
 }  // namespace
 
-namespace tachyon::testutil {
+namespace hotvane::testutil {
 int64_t liveHeapBytes() {
   return g_liveBytes.load(std::memory_order_relaxed);
 }
-}  // namespace tachyon::testutil
+}  // namespace hotvane::testutil
 
 void* operator new(size_t n) {
   return allocate(n);

@@ -14,14 +14,14 @@
 #include <fstream>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 struct Fake {
@@ -119,7 +119,7 @@ TEST(MemoryGovernor, CeilingFromPercentOfPhysicalMemory) {
 }
 
 TEST(MemorySettings, DefaultRoundTripAndClamp) {
-  const fs::path dir = fs::path(TACHYON_BINARY_DIR) / "viewer_memory_settings_test";
+  const fs::path dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_memory_settings_test";
   fs::remove_all(dir);
   fs::create_directories(dir);
   Settings s;
@@ -155,7 +155,7 @@ class AppHarness {
     AppOptions o;
     o.persist = false;
     o.pacing = false;
-    o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_memory_test_no_such_settings.json";
+    o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_memory_test_no_such_settings.json";
     o.streamingLoad = false;
     o.memoryCeilingBytes = ceiling;
     o.memoryCheckMs = 0;  // every frame
@@ -185,7 +185,7 @@ class AppHarness {
 
 TEST(MemoryCeilingApp, NothingIsDegradedWithRoom) {
   AppHarness h(uint64_t{64} << 30);
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   EXPECT_EQ(h.app.memoryStatus().stage, MemoryStage::Normal);
   EXPECT_EQ(h.timeline->lodTrim().droppedLevels, 0u);
   EXPECT_FALSE(h.timeline->lodTrim().fineDropped);
@@ -198,7 +198,7 @@ TEST(MemoryCeilingApp, ARuntimeCeilingBelowTheNeedFreesLodLevelsAndTellsTheUser)
   AppHarness h(
       0);  // no ceiling at first (and the settings default is not used: override 0 = settings percent)
   h.app.setMemoryCeilingPercent(0);
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   ASSERT_EQ(h.app.memoryStatus().stage, MemoryStage::Normal);
   const size_t lodBefore = h.timeline->lodBytes();
   const uint64_t model = h.app.document()->model().residentBytes();
@@ -238,7 +238,7 @@ TEST(MemoryCeilingApp, ARuntimeCeilingBelowTheNeedFreesLodLevelsAndTellsTheUser)
 
 TEST(MemoryCeilingApp, ACeilingKnownAtOpenBuildsTheIndexCoarse) {
   AppHarness h(uint64_t{40} << 20);  // the model of `medium` is ~120 MiB: the index gets the 32 MiB floor
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   EXPECT_GT(h.timeline->lodDegradedBaseLevels(), 0u);
   EXPECT_LE(h.timeline->lodBytes(), uint64_t{40} << 20);
   for (int i = 0; i < 5; ++i) h.app.frame(0);
@@ -249,7 +249,7 @@ TEST(MemoryCeilingApp, ACeilingKnownAtOpenBuildsTheIndexCoarse) {
 TEST(MemoryCeilingApp, TheMenuSettingIsSavedAndAppliedAtOnce) {
   AppHarness h(0);
   h.app.setMemoryCeilingPercent(0);
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   EXPECT_EQ(h.app.memoryCeiling(), 0u);
   h.app.setMemoryCeilingPercent(5);  // below the minimum: clamped
   EXPECT_EQ(h.app.settings().memoryCeilingPercent, Settings::kMinMemoryCeilingPercent);

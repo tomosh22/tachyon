@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 struct AnalyzeOptions {
   ReportOptions report;
@@ -28,4 +28,4 @@ struct AnalyzeOptions {
 // symbol path).
 Result<Report> analyzeTrace(const std::filesystem::path& tracePath, const AnalyzeOptions& options);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

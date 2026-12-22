@@ -21,7 +21,7 @@
 #include <map>
 #include <optional>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -192,7 +192,7 @@ struct LiveHarness {
   std::string tcpAddress;
 
   explicit LiveHarness(uint32_t ms = 400, double speed = 0.0, AgentConfig ac = {}, bool tcp = false) {
-    fixture = writeLiveFixture(dir.path() / "fixture.tachyon", ms);
+    fixture = writeLiveFixture(dir.path() / "fixture.hotvane", ms);
     capture::MockBackendConfig cfg;
     cfg.fixture = fixture;
     cfg.live.speed = speed;
@@ -232,7 +232,7 @@ struct LiveHarness {
     EXPECT_TRUE(c.ok()) << (c.ok() ? "" : c.error().toString());
     return std::move(*c);
   }
-  StartRequest liveStart(const std::string& out = "live.tachyon", uint32_t circularMb = 0) const {
+  StartRequest liveStart(const std::string& out = "live.hotvane", uint32_t circularMb = 0) const {
     StartRequest s;
     s.mode = capture::CaptureMode::System;
     s.out_path = (dir.path() / out).string();
@@ -282,7 +282,7 @@ TEST(LiveAgent, SubscribeWithoutALiveCaptureIsNotFound) {
   EXPECT_FALSE(r->ok);
   EXPECT_EQ(r->code, ErrorCode::NotFound);
   // A capture that is not live has nothing to subscribe to either.
-  StartRequest plain = h.liveStart("plain.tachyon");
+  StartRequest plain = h.liveStart("plain.hotvane");
   plain.live = false;
   ASSERT_TRUE(callOk(c, plain));
   r = c.call(LiveSubscribeRequest{}, 5000);
@@ -309,7 +309,7 @@ TEST(LiveAgent, BackendWithoutALiveSourceRefusesALiveStart) {
   ASSERT_TRUE(c.ok());
   StartRequest s;
   s.live = true;
-  s.out_path = (dir.path() / "x.tachyon").string();
+  s.out_path = (dir.path() / "x.hotvane").string();
   auto r = c->call(s, 5000);
   ASSERT_TRUE(r.ok());
   EXPECT_FALSE(r->ok);
@@ -509,7 +509,7 @@ TEST(LiveAgent, AClientThatDoesNotReadGetsALiveGapAndCanResubscribe) {
 TEST(LiveAgent, InstrumentationFromTheSdkIsForwardedLiveAndStillMergedIntoTheTrace) {
   LiveHarness h(/*ms=*/100);
   Client driver = h.connect();
-  ASSERT_TRUE(callOk(driver, h.liveStart("inst.tachyon")));
+  ASSERT_TRUE(callOk(driver, h.liveStart("inst.hotvane")));
   LiveClient lc(h.connect());
   ASSERT_TRUE(callOk(lc.client, LiveSubscribeRequest{}));
 
@@ -585,17 +585,17 @@ TEST(LiveAgent, AuthenticatedRemoteClientsCanSubscribe) {
 TEST(LiveAgent, TheCaptureStillProducesItsNormalTraceAtStop) {
   LiveHarness h(/*ms=*/100);
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.liveStart("normal.tachyon")));
+  ASSERT_TRUE(callOk(c, h.liveStart("normal.hotvane")));
   h.pumpAll();
   ASSERT_TRUE(callOk(c, StopRequest{}));
   auto done =
       c.waitForEvent([](const Event& e) { return std::holds_alternative<CaptureDoneEvent>(e); }, 10000);
   ASSERT_TRUE(done.ok());
   const auto& summary = std::get<CaptureDoneEvent>(*done).summary;
-  EXPECT_EQ(fs::path(summary.path), h.dir.path() / "normal.tachyon");
+  EXPECT_EQ(fs::path(summary.path), h.dir.path() / "normal.hotvane");
   EXPECT_TRUE(fs::exists(summary.path));
   EXPECT_EQ(summary.events_lost, 0u);
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

@@ -1,4 +1,4 @@
-// CI report (WP-62): the data model of a tachyon-report run. A Report is computed from the analysis queries
+// CI report (WP-62): the data model of a hotvane-report run. A Report is computed from the analysis queries
 // (report_builder.h), serialised as JSON schema version 1 (report_json.h, apps/report/README.md), compared
 // with a baseline Report (baseline.h) and rendered as Markdown (markdown.h).
 //
@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 inline constexpr int kSchemaVersion = 1;
 inline constexpr size_t kMaxFrameSeries = 16;
@@ -121,4 +121,4 @@ struct Report {
   std::vector<LockReportRow> locks;  // top N by total wait
 };
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

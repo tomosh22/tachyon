@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst::testing_util {
+namespace hotvane::inst::testing_util {
 
 class StreamBuilder {
  public:
@@ -131,4 +131,4 @@ class StreamBuilder {
   size_t m_frames = 0;
 };
 
-}  // namespace tachyon::inst::testing_util
+}  // namespace hotvane::inst::testing_util

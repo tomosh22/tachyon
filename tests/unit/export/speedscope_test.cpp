@@ -10,7 +10,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 namespace {
 
 using analysis::Filter;
@@ -325,4 +325,4 @@ TEST(Speedscope, WithoutSymbolsEveryFrameIsAnAddress) {
 }
 
 }  // namespace
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

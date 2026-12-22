@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <mutex>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -140,7 +140,7 @@ class CurlHttpClient final : public RetryingHttpClient {
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, static_cast<long>(options().connectTimeoutMs));
     curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, static_cast<long>(options().totalTimeoutMs));
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "tachyon-symbols/1.0");
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "hotvane-symbols/1.0");
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &st);
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
@@ -183,4 +183,4 @@ std::shared_ptr<IHttpClient> makeCurlHttpClient(const HttpOptions& options) {
   return std::make_shared<CurlHttpClient>(options);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -5,7 +5,7 @@
 #include <system_error>
 #include <thread>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace fs = std::filesystem;
 
@@ -27,7 +27,7 @@ class SpoolSink final : public IStreamSink {
                           }) &&
         !m_reportedCorrupt) {
       m_reportedCorrupt = true;
-      TACHYON_LOG_WARN(
+      HOTVANE_LOG_WARN(
           "inst: corrupt instrumentation stream (implausible frame length); the rest of the connection is "
           "ignored");
     }
@@ -83,11 +83,11 @@ Result<void> Ingest::attach(uint32_t pid, const std::string& address) {
                        "cannot create spool directory " + m_config.spoolDir.string() + ": " + ec.message());
     m_dirCreated = true;
   }
-  const fs::path file = m_config.spoolDir / ("inst-" + std::to_string(pid) + ".tachyon-inst");
+  const fs::path file = m_config.spoolDir / ("inst-" + std::to_string(pid) + ".hotvane-inst");
   SpoolOptions spoolOptions;
   spoolOptions.ringBytes = m_config.ringBytes;
   spoolOptions.segmentBytes = m_config.ringSegmentBytes;
-  TACHYON_TRY_ASSIGN(std::unique_ptr<Spool> spool,
+  HOTVANE_TRY_ASSIGN(std::unique_ptr<Spool> spool,
                      Spool::create(file, m_config.maxSpoolBytes, m_budget, spoolOptions));
   Spool* raw = spool.get();
   std::shared_ptr<LiveForwarder> forwarder;
@@ -95,7 +95,7 @@ Result<void> Ingest::attach(uint32_t pid, const std::string& address) {
   RawServerOptions serverOptions;
   serverOptions.maxConnections = m_config.maxConnectionsPerProcess;
   serverOptions.expectedPeerPid = m_config.verifyPeerPid ? pid : 0;
-  TACHYON_TRY_ASSIGN(std::unique_ptr<RawStreamServer> server,
+  HOTVANE_TRY_ASSIGN(std::unique_ptr<RawStreamServer> server,
                      RawStreamServer::listen(
                          address,
                          [raw, forwarder]() -> std::unique_ptr<IStreamSink> {
@@ -107,7 +107,7 @@ Result<void> Ingest::attach(uint32_t pid, const std::string& address) {
   p.spool = std::move(spool);
   p.server = std::move(server);
   m_processes.emplace(pid, std::move(p));
-  TACHYON_LOG_INFO("inst: listening for pid {} on {} (spool {})", pid, address, file.string());
+  HOTVANE_LOG_INFO("inst: listening for pid {} on {} (spool {})", pid, address, file.string());
   return ok();
 }
 
@@ -159,7 +159,7 @@ std::vector<SpoolInfo> Ingest::finish() {
     info.pid = pid;
     info.path = p.spool->path();
     if (auto closed = p.spool->close(); !closed.ok())
-      TACHYON_LOG_WARN("inst: closing the spool of pid {}: {}", pid, closed.error().toString());
+      HOTVANE_LOG_WARN("inst: closing the spool of pid {}: {}", pid, closed.error().toString());
     info.stats = p.spool->stats();
     info.segments = p.spool->segments();
     info.path = info.segments.back().file;
@@ -189,4 +189,4 @@ void Ingest::discard() {
   removeSpoolDir();
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

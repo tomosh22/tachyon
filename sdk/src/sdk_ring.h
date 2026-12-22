@@ -12,7 +12,7 @@
 #include "inst_wire.h"
 #include "sdk_platform.h"
 
-namespace tachyon::sdk {
+namespace hotvane::sdk {
 
 constexpr uint32_t kStrTableBits = 10;  // per-thread "already defined" string table
 constexpr uint32_t kStrTableSize = 1u << kStrTableBits;
@@ -65,7 +65,7 @@ struct alignas(64) ThreadRing {
 // for the owning thread.
 inline bool ringReserve(ThreadRing* r, uint64_t bytes) {
   const uint64_t head = r->head.load(std::memory_order_relaxed);
-  if (TACHYON_SDK_LIKELY(r->cap - (head - r->cachedTail) >= bytes)) return true;
+  if (HOTVANE_SDK_LIKELY(r->cap - (head - r->cachedTail) >= bytes)) return true;
   r->cachedTail = r->tail.load(std::memory_order_acquire);
   return r->cap - (head - r->cachedTail) >= bytes;
 }
@@ -74,7 +74,7 @@ inline bool ringReserve(ThreadRing* r, uint64_t bytes) {
 inline void ringPut(ThreadRing* r, uint64_t pos, const void* src, size_t n) {
   const size_t off = static_cast<size_t>(pos & r->mask);
   const size_t first = static_cast<size_t>(r->cap) - off;
-  if (TACHYON_SDK_LIKELY(n <= first)) {
+  if (HOTVANE_SDK_LIKELY(n <= first)) {
     memcpy(r->buf + off, src, n);
   } else {
     memcpy(r->buf + off, src, first);
@@ -127,7 +127,7 @@ inline bool strKnown(const ThreadRing* r, uint64_t key) {
 }
 
 inline void strInsert(ThreadRing* r, uint64_t key) {
-  if (TACHYON_SDK_UNLIKELY(r->strCount >= kStrTableMaxLoad)) {
+  if (HOTVANE_SDK_UNLIKELY(r->strCount >= kStrTableMaxLoad)) {
     // Forget everything: strings are simply re-defined on next use, the consumer de-duplicates.
     memset(r->strTable, 0, sizeof(r->strTable));
     r->strCount = 0;
@@ -138,4 +138,4 @@ inline void strInsert(ThreadRing* r, uint64_t key) {
   ++r->strCount;
 }
 
-}  // namespace tachyon::sdk
+}  // namespace hotvane::sdk

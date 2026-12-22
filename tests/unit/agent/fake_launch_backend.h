@@ -10,7 +10,7 @@
 #include <mutex>
 #include <stdexcept>
 
-namespace tachyon::agent::testing_util {
+namespace hotvane::agent::testing_util {
 
 class FakeLaunchBackend final : public capture::ICaptureBackend, public capture::ITargetWatch {
  public:
@@ -112,4 +112,4 @@ class FakeLaunchBackend final : public capture::ICaptureBackend, public capture:
   std::atomic<int> m_stopCalls{0};
 };
 
-}  // namespace tachyon::agent::testing_util
+}  // namespace hotvane::agent::testing_util

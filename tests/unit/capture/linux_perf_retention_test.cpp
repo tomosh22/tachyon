@@ -5,7 +5,7 @@
 
 #include <string>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 constexpr uint64_t kSec = 1'000'000'000ull;
@@ -88,4 +88,4 @@ TEST(Retention, OneHugeWindowDoesNotRaiseTheHorizonForever) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

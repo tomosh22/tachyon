@@ -14,7 +14,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Same read API as trace::StringTable (get / find / size, index 0 is always ""), but safe to read while other
 // threads intern:
@@ -65,4 +65,4 @@ class SymbolStringTable {
   std::atomic<uint32_t> m_count{0};
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

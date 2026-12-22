@@ -9,23 +9,23 @@
 #include <cstdio>
 #include <filesystem>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 constexpr double kBudgetSeconds = 4.0;  // target; assert at 2x
 
 TEST(TracegenPerf, MediumFixtureGenerationAndVerification) {
   auto scenario =
-      loadScenario((std::filesystem::path(TACHYON_FIXTURE_DIR) / "tracegen" / "medium.json").string());
+      loadScenario((std::filesystem::path(HOTVANE_FIXTURE_DIR) / "tracegen" / "medium.json").string());
   ASSERT_TRUE(scenario.ok()) << scenario.error().toString();
-  const auto dir = std::filesystem::temp_directory_path() / "tachyon_tracegen_perf";
+  const auto dir = std::filesystem::temp_directory_path() / "hotvane_tracegen_perf";
   std::error_code ec;
   std::filesystem::remove_all(dir, ec);
   auto report = generateFixture(*scenario, dir, GenerateOptions{});
   ASSERT_TRUE(report.ok()) << report.error().toString();
   std::printf("tracegen medium: %llu samples, %.1f MiB, generate %.2f s (%.1f M samples/s), verify %.2f s\n",
               static_cast<unsigned long long>(report->samples),
-              static_cast<double>(report->tachyonBytes) / (1024.0 * 1024.0), report->generateSeconds,
+              static_cast<double>(report->hotvaneBytes) / (1024.0 * 1024.0), report->generateSeconds,
               static_cast<double>(report->samples) / report->generateSeconds / 1e6, report->verifySeconds);
   EXPECT_LT(report->generateSeconds, 2 * kBudgetSeconds);
   EXPECT_LT(report->verifySeconds, 2 * kBudgetSeconds);
@@ -33,4 +33,4 @@ TEST(TracegenPerf, MediumFixtureGenerationAndVerification) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

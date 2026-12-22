@@ -9,14 +9,14 @@
 #include <sstream>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
@@ -24,7 +24,7 @@ AppOptions headlessOptions() {
   o.persist = false;
   o.pacing = false;
   // Never read the developer's real settings.
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_app_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_app_test_no_such_settings.json";
   // Never connect to an agent another test (run in parallel) has on the default address: its events wake the
   // loop.
   o.autoConnectAgent = false;
@@ -98,7 +98,7 @@ TEST(ViewerApp, OpensTraceAsynchronouslyAndNotifiesPanels) {
   ASSERT_TRUE(app.panels().add(std::move(recorder)));
   app.selection().setSelectedThread(ThreadIdx(2));  // must be cleared by the load
 
-  app.openFile(fixture("tiny.tachyon"));
+  app.openFile(fixture("tiny.hotvane"));
   EXPECT_TRUE(app.loading());
   ASSERT_TRUE(frameUntil(app, [&] { return app.document() != nullptr; }));
   EXPECT_FALSE(app.loading());
@@ -132,7 +132,7 @@ TEST(ViewerApp, MissingFileReportsErrorWithoutDocument) {
   App app(makeNullRenderer(), headlessOptions());
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
-  app.openFile(fixture("does-not-exist.tachyon"));
+  app.openFile(fixture("does-not-exist.hotvane"));
   ASSERT_TRUE(frameUntil(app, [&] { return !app.loading(); }));
   EXPECT_FALSE(app.document());
   EXPECT_FALSE(app.lastError().empty());
@@ -143,11 +143,11 @@ TEST(ViewerApp, NewOpenSupersedesLoadInFlight) {
   App app(makeNullRenderer(), headlessOptions());
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
-  app.openFile(fixture("medium.tachyon"));
-  app.openFile(fixture("tiny.tachyon"));
+  app.openFile(fixture("medium.hotvane"));
+  app.openFile(fixture("tiny.hotvane"));
   ASSERT_TRUE(frameUntil(app, [&] { return !app.loading() && app.jobs().activeCount() == 0; }));
   ASSERT_TRUE(app.document());
-  EXPECT_EQ(app.document()->path().filename(), "tiny.tachyon");
+  EXPECT_EQ(app.document()->path().filename(), "tiny.hotvane");
 }
 
 TEST(ViewerApp, SelfTestPrintsSummary) {
@@ -155,7 +155,7 @@ TEST(ViewerApp, SelfTestPrintsSummary) {
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
   std::ostringstream out;
-  EXPECT_EQ(app.runSelfTest(fixture("tiny.tachyon"), 100, out), 0);
+  EXPECT_EQ(app.runSelfTest(fixture("tiny.hotvane"), 100, out), 0);
   EXPECT_NE(out.str().find("selftest: OK"), std::string::npos) << out.str();
   EXPECT_GE(app.frameCount(), 100u);
 }
@@ -165,7 +165,7 @@ TEST(ViewerApp, SelfTestFailsCleanlyOnMissingFile) {
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
   std::ostringstream out;
-  EXPECT_NE(app.runSelfTest(fixture("does-not-exist.tachyon"), 100, out), 0);
+  EXPECT_NE(app.runSelfTest(fixture("does-not-exist.hotvane"), 100, out), 0);
   EXPECT_NE(out.str().find("selftest: FAILED"), std::string::npos) << out.str();
 }
 
@@ -216,7 +216,7 @@ TEST(ViewerApp, SymbolResolutionWakesTheEventLoop) {
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
   EXPECT_EQ(wakes.load(), 0);
-  app.openFile(fixture("tiny.tachyon"));  // tiny.symbols.json sits next to it
+  app.openFile(fixture("tiny.hotvane"));  // tiny.symbols.json sits next to it
   ASSERT_TRUE(frameUntil(app, [&] { return app.document() != nullptr; }));
   // The workers report the module transitions: each one wakes the (possibly blocked) loop, and the events are
   // then delivered on the main thread, bumping the symbol generation.

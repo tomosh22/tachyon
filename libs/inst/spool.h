@@ -1,11 +1,11 @@
 // Spool of raw instrumentation wire frames for one process. No decoding happens on the ingest path:
 // complete frames are checked for their boundaries and appended as they came. Every file a spool writes is
-// byte for byte a valid `.tachyon-inst` stream (it starts with the client's StreamHeader), so a spool that
-// outlives a failed merge can be merged later with `tachyon-cli merge`.
+// byte for byte a valid `.hotvane-inst` stream (it starts with the client's StreamHeader), so a spool that
+// outlives a failed merge can be merged later with `hotvane-cli merge`.
 //
 // Append-only mode (default): once the file would exceed the cap, the spool becomes `overflowed`: every later
 // frame is dropped (a prefix of the stream keeps StringDefs ahead of their uses) and counted. close() appends
-// one synthetic `Dropped` frame carrying the count, which decoding turns into the usual `tachyon.dropped`
+// one synthetic `Dropped` frame carrying the count, which decoding turns into the usual `hotvane.dropped`
 // marker.
 //
 // Ring mode (WP-60, flight recorder; SpoolOptions::ringBytes > 0): the spool keeps the NEWEST data within a
@@ -39,7 +39,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 constexpr uint64_t kDefaultMaxSpoolBytes = 1ull << 30;       // 1 GiB per process
 constexpr uint64_t kDefaultMaxTotalSpoolBytes = 4ull << 30;  // 4 GiB per capture, all processes together
@@ -209,4 +209,4 @@ class Spool {
   std::shared_ptr<PinState> m_pins;
 };
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

@@ -9,10 +9,10 @@
 
 #include <filesystem>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 // Not thread-safe with respect to changes of the working directory (reads it).
-//   out_path: relative -> absolute; empty -> "<cwd>/capture-<unix time>.tachyon".
+//   out_path: relative -> absolute; empty -> "<cwd>/capture-<unix time>.hotvane".
 //   cwd:      launch only: relative -> absolute; empty -> `here`.
 //   exe:      launch only: a relative path that names an existing file under `here` -> absolute. On POSIX a
 //   bare
@@ -20,4 +20,4 @@ namespace tachyon::cli {
 //             comes first, so a bare name that exists there is resolved too.
 void resolveLocalPaths(control::StartRequest& request, const std::filesystem::path& here);
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

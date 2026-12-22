@@ -1,4 +1,4 @@
-// `tachyon-cli doctor` (WP-73, Windows WP-69): checks whether this machine can run a Tachyon capture and says
+// `hotvane-cli doctor` (WP-73, Windows WP-69): checks whether this machine can run a Hotvane capture and says
 // how to fix what cannot. Linux checks the perf_event_open prerequisites; Windows checks elevation,
 // SeSystemProfilePrivilege, the ETW sessions, the agent pipe and the symbol setup; other platforms print a
 // short note and succeed.
@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 enum class DoctorStatus { Pass, Warn, Fail };
 
@@ -93,7 +93,7 @@ enum class WindowsPipeProbe { Reachable, Busy, NotFound, AccessDenied, Error };
 // callbacks are thread-safe by contract).
 struct WindowsDoctorEnv {
   uint32_t requestedHz = 8000;
-  std::string pipeName;                  // the agent's control pipe, \\.\pipe\tachyon-agent by default
+  std::string pipeName;                  // the agent's control pipe, \\.\pipe\hotvane-agent by default
   uint32_t osBuild = 0;                  // Windows build number; 0: unknown
   std::string ntSymbolPath;              // $_NT_SYMBOL_PATH
   std::filesystem::path symbolCacheDir;  // empty: unknown
@@ -148,7 +148,7 @@ std::string formatDoctorText(const DoctorReport& report, const DoctorEnv& env);
 std::string formatDoctorJson(const DoctorReport& report, const DoctorEnv& env);
 
 // Thread-safe. The environment of this machine (Linux only; elsewhere an empty DoctorEnv). `agentOverride`
-// is the --agent path; empty: tachyon-agent next to tachyon-cli, else on $PATH.
+// is the --agent path; empty: hotvane-agent next to hotvane-cli, else on $PATH.
 DoctorEnv makeSystemDoctorEnv(uint32_t requestedHz, const std::string& socketAddress,
                               const std::string& agentOverride);
 
@@ -160,4 +160,4 @@ int runDoctor(const std::vector<std::string>& args, bool json, std::ostream& out
 // Thread-safe. Prints the report of `env` and returns its exit code. Used by runDoctor and the tests.
 int runDoctorWithEnv(const DoctorEnv& env, bool json, std::ostream& out);
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

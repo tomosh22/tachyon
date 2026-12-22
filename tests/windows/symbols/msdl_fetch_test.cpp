@@ -16,7 +16,7 @@
 #include <cstring>
 #include <fstream>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -41,7 +41,7 @@ TEST(MicrosoftSymbolServer, FetchesNtdllPdb) {
   const auto key = symbolKeyFor(m);
   ASSERT_TRUE(key.has_value());
 
-  const fs::path cache = fs::temp_directory_path() / "tachyon-msdl-test-cache";
+  const fs::path cache = fs::temp_directory_path() / "hotvane-msdl-test-cache";
   std::error_code ec;
   fs::remove_all(cache, ec);
   SymbolLocatorConfig config;
@@ -77,4 +77,4 @@ TEST(MicrosoftSymbolServer, FetchesNtdllPdb) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

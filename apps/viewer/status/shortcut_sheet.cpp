@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 constexpr const char* kTitle = "Keyboard shortcuts";
@@ -129,4 +129,4 @@ void ShortcutSheet::draw(const CommandRegistry& commands, const ShortcutRegistry
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -14,7 +14,7 @@
 #include <windows.h>
 #endif
 
-namespace tachyon::sdk_testing {
+namespace hotvane::sdk_testing {
 
 // Not thread-safe: call from the test thread only.
 inline void setEnv(const char* name, const std::string& value) {
@@ -33,4 +33,4 @@ inline void unsetEnv(const char* name) {
 #endif
 }
 
-}  // namespace tachyon::sdk_testing
+}  // namespace hotvane::sdk_testing

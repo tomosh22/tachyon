@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 // Window title of the panel; the timeline asks the shell to open it by this name.
 inline constexpr const char* kThreadInteractionPanelName = "Thread Interaction";
@@ -125,4 +125,4 @@ std::optional<NavTarget> wakerTarget(const WaitEpisode& episode, double clockHz)
 // Where "Go to woken" shows: the woken thread's row, the whole episode.
 NavTarget wokenTarget(const WaitEpisode& episode, double clockHz);
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

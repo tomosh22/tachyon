@@ -23,7 +23,7 @@
 #include <random>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 constexpr uint64_t kParents = 10'000'000;
@@ -224,7 +224,7 @@ RunResult run(uint64_t parents, bool threaded, const std::filesystem::path& out)
 }
 
 TEST(EtlConvertPerf, PipelineThroughputThreaded) {
-  const auto out = std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_perf.tachyon";
+  const auto out = std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_perf.hotvane";
   const RunResult r = run(kParents, /*threaded=*/true, out);
   ASSERT_GT(r.seconds, 0.0);
   const double rate = static_cast<double>(r.events) / r.seconds;
@@ -250,7 +250,7 @@ TEST(EtlConvertPerf, PipelineThroughputThreaded) {
 }
 
 TEST(EtlConvertPerf, PipelineThroughputInlineForReference) {
-  const auto out = std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_perf_inline.tachyon";
+  const auto out = std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_perf_inline.hotvane";
   const RunResult r = run(kParents / 5, /*threaded=*/false, out);
   ASSERT_GT(r.seconds, 0.0);
   const double rate = static_cast<double>(r.events) / r.seconds;
@@ -261,4 +261,4 @@ TEST(EtlConvertPerf, PipelineThroughputInlineForReference) {
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

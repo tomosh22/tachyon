@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 using LocateFn = std::function<Result<std::filesystem::path>(const Module&)>;
 // Cancellable variant: `cancel` (may be null) flips to true when the owner wants outstanding work to stop;
@@ -83,4 +83,4 @@ LocateFn makeDefaultLocate(SymbolLocatorConfig config);
 // Thread-safe. Cancellable LocateFn backed by a shared SymbolLocator (forwards `cancel` to locate()).
 CancellableLocateFn makeDefaultCancellableLocate(SymbolLocatorConfig config);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

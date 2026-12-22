@@ -6,7 +6,7 @@
 #include <fstream>
 #include <system_error>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace fs = std::filesystem;
 
@@ -327,4 +327,4 @@ Result<std::vector<ElfSymbol>> ElfFile::readCodeSymbols() const {
   return out;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

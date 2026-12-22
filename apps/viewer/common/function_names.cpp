@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 NameParts splitFunctionName(const analysis::QueryContext* context, const symbols::FunctionKey& key,
                             bool rootIsNoStack) {
@@ -35,4 +35,4 @@ NameParts splitFunctionName(const analysis::QueryContext* context, const symbols
   return parts;
 }
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

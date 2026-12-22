@@ -13,7 +13,7 @@
 #include <string>
 #include <tuple>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -696,4 +696,4 @@ TEST(LodDeterminism, SameContentForAnyWorkerCountAndQueriesRepeat) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

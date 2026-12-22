@@ -20,7 +20,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct DwarfAddrRange {
   uint64_t lo = 0;
@@ -103,4 +103,4 @@ constexpr uint64_t kDefaultLineCacheBytes = 64ull * 1024 * 1024;
 // queried is always kept, so a budget smaller than one table still works).
 std::shared_ptr<IDwarfOpener> makeLibdwOpener(uint64_t lineCacheBytes = kDefaultLineCacheBytes);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

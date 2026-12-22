@@ -4,7 +4,7 @@
 
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -121,4 +121,4 @@ std::unique_ptr<IPanel> makeLivePanel(LivePanelHost host) {
   return std::make_unique<LivePanel>(std::move(host));
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

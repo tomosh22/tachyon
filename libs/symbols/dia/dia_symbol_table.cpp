@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 void DiaSymbolTable::build(std::vector<DiaTableEntry> privates, std::vector<DiaTableEntry> publics,
                            std::vector<DiaCodeRange> code) {
@@ -84,4 +84,4 @@ std::optional<DiaRawFunction> DiaSymbolTable::find(uint64_t rva) const {
   return toRaw(*p, true);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

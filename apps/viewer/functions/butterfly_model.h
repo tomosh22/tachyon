@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer::functions {
+namespace hotvane::viewer::functions {
 
 struct Line {
   symbols::FunctionKey key;
@@ -45,4 +45,4 @@ ButterflyView buildButterflyView(const analysis::Butterfly& butterfly, const Nam
 // Thread-safe: pure function. The function a click on `key` selects; nullopt for the synthetic <root> caller.
 std::optional<symbols::FunctionKey> navigationTarget(const symbols::FunctionKey& key);
 
-}  // namespace tachyon::viewer::functions
+}  // namespace hotvane::viewer::functions

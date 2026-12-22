@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct TracepointField {
   std::string name;  // "prev_pid"; for arrays without the "[16]"
@@ -114,4 +114,4 @@ struct SwitchStateEncoding {
 // low byte of prev_state.
 SwitchStateEncoding encodeSwitchState(uint64_t prevState);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

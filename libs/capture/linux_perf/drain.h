@@ -27,7 +27,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 // The pids of the processes started by the target (FORK records). Thread-safe.
 class DescendantTracker {
@@ -146,4 +146,4 @@ class Drain {
   std::vector<uint8_t> m_scratch, m_metaBuf, m_dataBuf;
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

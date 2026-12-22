@@ -2,7 +2,7 @@
 
 #include "testbed/report.h"
 
-using namespace tachyon::testbed;
+using namespace hotvane::testbed;
 using nlohmann::json;
 
 namespace {
@@ -48,8 +48,8 @@ TEST(TestbedReport, ZeroTotalGivesZeroShares) {
 
 TEST(TestbedReport, EmittedJsonMatchesDocumentedSchema) {
   const json j = toJson(sampleReport());
-  EXPECT_EQ(j["schema"], "tachyon-testbed/1");
-  EXPECT_EQ(j["tool"], "tachyon-testbed");
+  EXPECT_EQ(j["schema"], "hotvane-testbed/1");
+  EXPECT_EQ(j["tool"], "hotvane-testbed");
   EXPECT_EQ(j["platform"], "linux");
   EXPECT_EQ(j["pid"], 42u);
   EXPECT_EQ(j["clock_frequency_hz"], 1'000'000'000u);

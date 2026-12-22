@@ -17,7 +17,7 @@
 #include <random>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 constexpr size_t kStacks = 20'000'000;
@@ -146,4 +146,4 @@ TEST(CallstackInternerPerf, TwentyMillionStacksDepth30Uniform) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

@@ -10,7 +10,7 @@
 #include <map>
 #include <string>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -21,7 +21,7 @@ const char* const kFixtures[] = {"tiny",   "medium",    "scopes",  "fibers",
                                  "frames", "recursion", "partial", "partial_torn"};
 
 std::filesystem::path generated(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 nlohmann::json readJson(const std::string& file) {
@@ -90,7 +90,7 @@ class ThreadStatesFixture : public ::testing::TestWithParam<const char*> {};
 TEST_P(ThreadStatesFixture, TotalsMatchExpected) {
   const std::string name = GetParam();
   auto expected = readJson(name + ".expected.json");
-  auto loaded = TraceModel::load(generated(name + ".tachyon"));
+  auto loaded = TraceModel::load(generated(name + ".hotvane"));
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   TraceModel& m = *loaded;
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -113,7 +113,7 @@ TEST_P(ThreadStatesFixture, TotalsMatchExpected) {
 TEST_P(ThreadStatesFixture, IntervalListsMatchExpectedWhenPresent) {
   const std::string name = GetParam();
   auto expected = readJson(name + ".expected.json");
-  auto loaded = TraceModel::load(generated(name + ".tachyon"));
+  auto loaded = TraceModel::load(generated(name + ".hotvane"));
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   TraceModel& m = *loaded;
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -157,8 +157,8 @@ TEST_P(ThreadStatesFixture, IntervalListsMatchExpectedWhenPresent) {
 
 TEST_P(ThreadStatesFixture, DeterministicAcrossThreadCounts) {
   const std::string name = GetParam();
-  auto a = TraceModel::load(generated(name + ".tachyon"));
-  auto b = TraceModel::load(generated(name + ".tachyon"));
+  auto a = TraceModel::load(generated(name + ".hotvane"));
+  auto b = TraceModel::load(generated(name + ".hotvane"));
   ASSERT_TRUE(a.ok() && b.ok());
   BuildOptions one;
   one.threads = 1;
@@ -189,7 +189,7 @@ INSTANTIATE_TEST_SUITE_P(Fixtures, ThreadStatesFixture, ::testing::ValuesIn(kFix
                          [](const auto& info) { return std::string(info.param); });
 
 TEST(ThreadStatesTiny, SpotChecksOfRunningCpuAndReadySplit) {
-  auto loaded = TraceModel::load(generated("tiny.tachyon"));
+  auto loaded = TraceModel::load(generated("tiny.hotvane"));
   ASSERT_TRUE(loaded.ok());
   TraceModel& m = *loaded;
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -220,4 +220,4 @@ TEST(ThreadStatesTiny, SpotChecksOfRunningCpuAndReadySplit) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

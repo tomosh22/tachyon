@@ -1,6 +1,6 @@
 #include "symbols/dwarf/dwarf_provider.h"
 
-#if TACHYON_HAVE_LIBDW
+#if HOTVANE_HAVE_LIBDW
 
 #include "symbols/demangle.h"
 #include "symbols/json_symbol_provider.h"
@@ -11,7 +11,7 @@
 #include <fstream>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -288,6 +288,6 @@ void registerDwarfProvider(SymbolService& service, std::shared_ptr<IDwarfOpener>
       });
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols
 
-#endif  // TACHYON_HAVE_LIBDW
+#endif  // HOTVANE_HAVE_LIBDW

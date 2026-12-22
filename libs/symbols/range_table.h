@@ -8,7 +8,7 @@
 #include <span>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Immutable after construction; all members are thread-safe for concurrent const access.
 class FunctionRangeTable {
@@ -36,4 +36,4 @@ class FunctionRangeTable {
 // nullptr.
 const LineRange* findLineRange(std::span<const LineRange> ranges, uint64_t rva);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

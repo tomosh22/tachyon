@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 class StringTable {
  public:
@@ -44,4 +44,4 @@ class StringTable {
   std::vector<uint32_t> m_table;    // open addressing, kInvalidIdx = empty
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

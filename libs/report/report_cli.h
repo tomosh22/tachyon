@@ -1,6 +1,6 @@
-// tachyon-report command line (WP-62). apps/report/main.cpp is a thin wrapper over run().
+// hotvane-report command line (WP-62). apps/report/main.cpp is a thin wrapper over run().
 //
-//   tachyon-report <trace.tachyon> [--baseline base.json] [--out report.json|report.md]...
+//   hotvane-report <trace.hotvane> [--baseline base.json] [--out report.json|report.md]...
 //                  [--format json|md] [--top N] [--frame-series NAME] [--frame-budget-ms MS]
 //                  [--thresholds thresholds.json] [--symbols PATH...] [--symbol-server URL...]
 //                  [--symbol-cache DIR] [--no-blend] [--fail-on-lost]
@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 inline constexpr int kExitOk = 0;
 inline constexpr int kExitRegression = 1;
@@ -29,4 +29,4 @@ inline constexpr int kExitLostEvents = 4;
 // --format when no --out is given; diagnostics and the usage text go to `err`.
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

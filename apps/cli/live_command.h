@@ -1,7 +1,7 @@
-// `tachyon-cli live` (WP-65a): starts a live capture, subscribes to it and prints a one-line summary of the
+// `hotvane-cli live` (WP-65a): starts a live capture, subscribes to it and prints a one-line summary of the
 // live window once a second, built from LiveModel snapshots (docs/specs/live.md).
 //
-//   tachyon-cli [--agent ADDR | --socket PATH | --pipe NAME] [--token-file F] [--json] [--timeout S]
+//   hotvane-cli [--agent ADDR | --socket PATH | --pipe NAME] [--token-file F] [--json] [--timeout S]
 //       live (--launch EXE [--args "A B" | --arg A]... | --attach PID | --system)
 //            [--duration S] [--window S] [--interval S] [--hz N] [--follow-children] [--child-filter GLOB]
 //            [--cwd D] [--env K=V]... [--circular-mb N] [--out PATH]
@@ -26,10 +26,10 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 // Thread-safe (no shared state). `args` are the global options plus the live options (everything except the
 // word "live").
 int runLive(const std::vector<std::string>& args, bool json, std::ostream& out, std::ostream& err);
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

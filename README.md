@@ -1,33 +1,33 @@
-# Tachyon
+# Hotvane
 
-Tachyon is a CPU profiler for C++ programs, built for a large game engine. It samples at 8 kHz from the kernel,
+Hotvane is a CPU profiler for C++ programs, built for a large game engine. It samples at 8 kHz from the kernel,
 knows when each thread is running, ready or waiting (and why), can blend optional instrumentation scopes into
 the sampled call stacks, and has a timeline-first viewer that stays interactive on multi-gigabyte captures.
 
-![Tachyon viewer: Function Statistics strip, Threads timeline with a frame graph, Call Graph and Source panels](docs/images/viewer-frames.png)
+![Hotvane viewer: Function Statistics strip, Threads timeline with a frame graph, Call Graph and Source panels](docs/images/viewer-frames.png)
 
 ## What it does
 
-- **Capture** with `tachyon-agent`: 8 kHz sampling with call stacks, context switches with wait reasons, wakers
+- **Capture** with `hotvane-agent`: 8 kHz sampling with call stacks, context switches with wait reasons, wakers
   and blocking stacks. Windows uses ETW; Linux uses `perf_event_open` (frame-pointer call stacks) plus the
   `sched` tracepoints. Launch a program, attach to a running process, or sample the whole machine; follow child
   processes.
-- **Control** from `tachyon-cli` (scriptable, `--json` output, exit codes for CI) or from the viewer's Capture
+- **Control** from `hotvane-cli` (scriptable, `--json` output, exit codes for CI) or from the viewer's Capture
   menu. A remote agent on another machine is reachable over an authenticated, unencrypted TCP channel.
 - **Flight recorder:** keep the last seconds in a circular buffer and flush them when a hitch happens, from the
-  CLI, the viewer or the engine (`Tachyon_RequestFlush`).
+  CLI, the viewer or the engine (`Hotvane_RequestFlush`).
 - **Live view:** watch the last 30 seconds of a running capture scroll by in the viewer, or as one text line per
-  second from `tachyon-cli live`.
-- **View** with `tachyon-viewer`: Threads timeline with thread-state bands, sample strips, flame charts,
+  second from `hotvane-cli live`.
+- **View** with `hotvane-viewer`: Threads timeline with thread-state bands, sample strips, flame charts,
   instrumentation lanes, frame graph, plots and markers; Function Statistics (per-instance duration chart,
   histogram, percentiles); Call Graph, Function List, Butterfly (callers and callees), Thread Interaction
   (who woke whom, blocking and unblocking stacks); Source and Disassembly with per-line and per-instruction time.
   See the [viewer guide](docs/viewer-guide.md).
-- **Instrument** with the small C/C++ SDK in `sdk/include/tachyon/` (scopes, frame marks, markers, plots, lock
+- **Instrument** with the small C/C++ SDK in `sdk/include/hotvane/` (scopes, frame marks, markers, plots, lock
   waits, fiber switches, thread names). Overhead is a few tens of nanoseconds per scope; instrumentation is merged
   with the sampled data. See the [engine integration guide](docs/engine-integration.md).
-- **Automate:** `tachyon-report` turns a trace into JSON / Markdown and fails a CI job on a regression against a
-  baseline; `tachyon-cli export` writes speedscope and Chrome / Perfetto trace files.
+- **Automate:** `hotvane-report` turns a trace into JSON / Markdown and fails a CI job on a regression against a
+  baseline; `hotvane-cli export` writes speedscope and Chrome / Perfetto trace files.
 - **Symbols:** PDB through DIA (Windows) and DWARF through libdw (Linux), found next to the module, in a local
   cache, or on a symbol server (symstore layout, debuginfod, local stores).
 
@@ -42,7 +42,7 @@ the sampled call stacks, and has a timeline-first viewer that stays interactive 
 | Viewer | yes | yes (SDL2, OpenGL 3.3) |
 
 The viewer, the CLI, the report tool, the exporters and the trace reader need no privileges. On Linux,
-`tachyon-cli doctor` tells you exactly what is missing on your machine and how to fix it;
+`hotvane-cli doctor` tells you exactly what is missing on your machine and how to fix it;
 [apps/agent/LINUX.md](apps/agent/LINUX.md) explains every item. See
 [apps/agent/README.md](apps/agent/README.md) for the agent in general.
 
@@ -66,7 +66,7 @@ Prerequisites:
   (the names of the Ubuntu packages CI installs; CI also installs `clang-18`, `libclang-rt-18-dev`, `xvfb`).
 - **Windows:** Visual Studio 2022 with the C++ workload and the DIA SDK (installed with it); configure from a
   "x64 Native Tools Command Prompt for VS 2022". If CMake cannot find the DIA SDK, pass
-  `-DTACHYON_DIA_SDK_DIR=<path to the "DIA SDK" folder>`. SDL2 is fetched and built from source on Windows.
+  `-DHOTVANE_DIA_SDK_DIR=<path to the "DIA SDK" folder>`. SDL2 is fetched and built from source on Windows.
 
 ```sh
 cmake --preset linux-release          # or windows-release, linux-debug, linux-asan, windows-debug
@@ -74,18 +74,18 @@ cmake --build --preset linux-release
 ctest --preset linux-release          # unit, integration and perf-budget tests
 ```
 
-Binaries land in `build/<preset>/bin/` (`tachyon-agent`, `tachyon-cli`, `tachyon-viewer`, `tachyon-report`,
-`tachyon-testbed`, `tracegen`, `etlstat`, the SDK examples) and the generated sample traces in
+Binaries land in `build/<preset>/bin/` (`hotvane-agent`, `hotvane-cli`, `hotvane-viewer`, `hotvane-report`,
+`hotvane-testbed`, `tracegen`, `etlstat`, the SDK examples) and the generated sample traces in
 `build/<preset>/fixtures/`. The release presets are `RelWithDebInfo`.
 
 Useful CMake options (`-D<NAME>=ON|OFF`):
 
 | Option | Default | Meaning |
 |---|---|---|
-| `TACHYON_BUILD_VIEWER` | ON | Build `tachyon-viewer` (needs SDL2 and OpenGL). Turn it off on a headless build machine. |
-| `TACHYON_BUILD_TESTS` | ON (presets) | Build the tests and the sample trace fixtures. |
-| `TACHYON_ENABLE_LIBDW` | ON in the Linux presets | The DWARF symbol provider. Needs `libdw`/`libelf`. |
-| `TACHYON_ENABLE_DIA` | ON in the Windows presets | The PDB symbol provider. Windows only. |
+| `HOTVANE_BUILD_VIEWER` | ON | Build `hotvane-viewer` (needs SDL2 and OpenGL). Turn it off on a headless build machine. |
+| `HOTVANE_BUILD_TESTS` | ON (presets) | Build the tests and the sample trace fixtures. |
+| `HOTVANE_ENABLE_LIBDW` | ON in the Linux presets | The DWARF symbol provider. Needs `libdw`/`libelf`. |
+| `HOTVANE_ENABLE_DIA` | ON in the Windows presets | The PDB symbol provider. Windows only. |
 
 `ctest --preset linux-release -LE perf` skips the timing-budget tests. Tests labelled `linux_privileged` run real
 `perf_event_open` captures and skip themselves without privileges.
@@ -120,13 +120,13 @@ Everything below uses the bundled testbed, a program whose hot functions have kn
 ### Linux
 
 ```sh
-./tachyon-cli doctor          # what is missing on this machine?
-sudo ./tachyon-agent          # leave it running, and use a second terminal
-./tachyon-cli capture --launch ./tachyon-testbed --args "--scenario spin --duration 10" --out /tmp/spin.tachyon
-./tachyon-viewer /tmp/spin.tachyon
+./hotvane-cli doctor          # what is missing on this machine?
+sudo ./hotvane-agent          # leave it running, and use a second terminal
+./hotvane-cli capture --launch ./hotvane-testbed --args "--scenario spin --duration 10" --out /tmp/spin.hotvane
+./hotvane-viewer /tmp/spin.hotvane
 ```
 
-The launched program and the trace belong to you, not to root. `setcap` or `tachyon-enable-capture` lets you record
+The launched program and the trace belong to you, not to root. `setcap` or `hotvane-enable-capture` lets you record
 without `sudo` ([Linux notes](apps/agent/LINUX.md)). `capture` prints `capture_done: path=... events_lost=N` and exits
 4 when events were lost.
 
@@ -135,14 +135,14 @@ without `sudo` ([Linux notes](apps/agent/LINUX.md)). `capture` prints `capture_d
 Run the agent in an **elevated** prompt and the rest in any prompt:
 
 ```bat
-tachyon-agent.exe
-tachyon-cli.exe capture --launch tachyon-testbed.exe --args "--scenario spin --duration 20" --out spin.tachyon
-tachyon-viewer.exe spin.tachyon
+hotvane-agent.exe
+hotvane-cli.exe capture --launch hotvane-testbed.exe --args "--scenario spin --duration 20" --out spin.hotvane
+hotvane-viewer.exe spin.hotvane
 ```
 
 ### From the viewer
 
-`tachyon-viewer` can start the agent for you. Open **Capture > Start Agent** (or the Capture window): when the
+`hotvane-viewer` can start the agent for you. Open **Capture > Start Agent** (or the Capture window): when the
 viewer itself cannot capture, the button reads "Start with pkexec" on Linux (a polkit prompt) or "Start agent
 (administrator)" on Windows (a UAC prompt), and "Start without elevation" starts a plain agent. Then use
 **Capture > Run...**, fill in the executable and press **Start capture**; the finished trace opens
@@ -154,14 +154,14 @@ automatically. **Capture > Live...** shows the capture while it records. Details
 The test fixtures are synthetic traces with known contents. They are generated by the build:
 
 ```sh
-build/linux-release/bin/tachyon-viewer build/linux-release/fixtures/medium.tachyon   # 16 threads, 60 s, 7.5 M samples
-build/linux-release/bin/tachyon-viewer build/linux-release/fixtures/frames.tachyon   # frame marks with a planted hitch
+build/linux-release/bin/hotvane-viewer build/linux-release/fixtures/medium.hotvane   # 16 threads, 60 s, 7.5 M samples
+build/linux-release/bin/hotvane-viewer build/linux-release/fixtures/frames.hotvane   # frame marks with a planted hitch
 ```
 
 ### Profile your own program
 
 1. Build it with symbols and frame pointers (`-g -fno-omit-frame-pointer`, or `/Zi /Zo` on MSVC).
-2. Capture it: `tachyon-cli capture --launch <exe> --args "..." --duration 30`, or `--attach <pid>`.
+2. Capture it: `hotvane-cli capture --launch <exe> --args "..." --duration 30`, or `--attach <pid>`.
 3. Optionally add instrumentation scopes with the SDK ([docs/engine-integration.md](docs/engine-integration.md)).
 4. Open the trace in the viewer; point it at your symbols (Symbols panel, or `symbolServers` in the settings).
 
@@ -169,13 +169,13 @@ build/linux-release/bin/tachyon-viewer build/linux-release/fixtures/frames.tachy
 
 | Path | Content |
 |---|---|
-| `apps/agent` | `tachyon-agent`, the capture daemon ([README](apps/agent/README.md), [Linux notes](apps/agent/LINUX.md)) |
-| `apps/cli` | `tachyon-cli` ([README](apps/cli/README.md)) |
-| `apps/viewer` | `tachyon-viewer` ([viewer guide](docs/viewer-guide.md)) |
-| `apps/report` | `tachyon-report`, the CI report tool ([README](apps/report/README.md)) |
-| `apps/testbed` | `tachyon-testbed`, a workload with known answers ([README](apps/testbed/README.md)) |
+| `apps/agent` | `hotvane-agent`, the capture daemon ([README](apps/agent/README.md), [Linux notes](apps/agent/LINUX.md)) |
+| `apps/cli` | `hotvane-cli` ([README](apps/cli/README.md)) |
+| `apps/viewer` | `hotvane-viewer` ([viewer guide](docs/viewer-guide.md)) |
+| `apps/report` | `hotvane-report`, the CI report tool ([README](apps/report/README.md)) |
+| `apps/testbed` | `hotvane-testbed`, a workload with known answers ([README](apps/testbed/README.md)) |
 | `libs/` | trace format and I/O, model, analysis, symbols, capture backends, control protocol, instrumentation merge, report and export libraries |
-| `sdk/` | the public SDK header (`sdk/include/tachyon/`), its runtime, and example "engines" |
+| `sdk/` | the public SDK header (`sdk/include/hotvane/`), its runtime, and example "engines" |
 | `tools/` | `tracegen` (synthetic trace generator) and `etlstat` (ETW spike tool) ([README](tools/README.md)) |
 | `tests/` | unit, integration, perf-budget, Linux-privileged and Windows tests, and fixture inputs ([fixtures](tests/fixtures/README.md), [Windows tests](tests/windows/README.md)) |
 | `cmake/`, `CMakePresets.json` | dependency pins, warning flags, presets, install and package rules |
@@ -190,7 +190,7 @@ User and integrator guides:
 - [docs/viewer-guide.md](docs/viewer-guide.md): the viewer, panel by panel, with keys, settings and command line.
 - [docs/engine-integration.md](docs/engine-integration.md): wiring the SDK into an engine; symbols in CI; hooks for
   jobs, fibers, locks, frames and hitches.
-- [apps/cli/README.md](apps/cli/README.md): every `tachyon-cli` command, remote agents, live mode, `doctor`.
+- [apps/cli/README.md](apps/cli/README.md): every `hotvane-cli` command, remote agents, live mode, `doctor`.
 - [apps/agent/README.md](apps/agent/README.md) and [apps/agent/LINUX.md](apps/agent/LINUX.md): running the agent,
   privileges, the SDK transport, remote capture.
 - [apps/report/README.md](apps/report/README.md): the CI report tool and its baseline thresholds.
@@ -233,7 +233,7 @@ What still needs a human, a real engine or real hardware (it cannot be validated
   latency on a many-core machine (WP-65w), the viewer's UAC "start agent as administrator", the Windows process
   list and "reveal in Explorer", live OS theme switching and DPI scaling.
 - **Linux scheduler tracepoints** are verified on CI's privileged step; on your own machine run
-  `tachyon-cli doctor` to see which mode your kernel allows.
+  `hotvane-cli doctor` to see which mode your kernel allows.
 
 Known limits: the TCP channel for remote capture is not encrypted (use a trusted network or an SSH tunnel);
 the instrumentation API is frozen at version 1 and has no call for GPU clock calibration.

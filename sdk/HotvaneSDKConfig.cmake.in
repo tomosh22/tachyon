@@ -1,0 +1,8 @@
+# find_package(HotvaneSDK) gives:
+#   hotvane::sdk_shared  the shared library (recommended on Windows: independent of your runtime library flags)
+#   hotvane::sdk         the static library (Windows: built with /MD, for release configurations)
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+include("${CMAKE_CURRENT_LIST_DIR}/HotvaneSDKTargets.cmake")
+check_required_components(HotvaneSDK)

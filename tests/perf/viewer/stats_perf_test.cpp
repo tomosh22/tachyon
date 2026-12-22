@@ -22,10 +22,10 @@
 #include <string>
 #include <vector>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
-namespace st = tachyon::viewer::stats;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
+namespace st = hotvane::viewer::stats;
 
 namespace {
 
@@ -203,7 +203,7 @@ SweepResult sweep(TimelineWidget& widget, const PanelContext& context, const mod
 
 TEST(StatsPerf, TimelineFrameWithTheInstanceOverlayOnMedium) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);
   ASSERT_TRUE(analysis::buildThreadStates(m).ok());
@@ -212,7 +212,7 @@ TEST(StatsPerf, TimelineFrameWithTheInstanceOverlayOnMedium) {
   std::shared_ptr<const std::vector<analysis::Instance>> base;
   {
     symbols::SymbolService svc(std::vector<std::string>{}, std::filesystem::path{});
-    ASSERT_TRUE(svc.addSymbolFileOverride(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) /
+    ASSERT_TRUE(svc.addSymbolFileOverride(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) /
                                           "medium.symbols.json")
                     .ok());
     svc.resolveAllAsync(m);
@@ -252,7 +252,7 @@ TEST(StatsPerf, TimelineFrameWithTheInstanceOverlayOnMedium) {
 
   auto model = std::make_shared<const model::TraceModel>(std::move(m));
   ImGuiHeadless imgui;
-  Document doc("perf.tachyon", model);
+  Document doc("perf.hotvane", model);
   SelectionBus bus;
   PanelContext context;
   context.document = &doc;

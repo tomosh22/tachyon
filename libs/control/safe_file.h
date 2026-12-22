@@ -11,7 +11,7 @@
 #include <filesystem>
 #include <string>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Identifies a file on a volume (st_dev/st_ino; volume serial and file index on Windows).
 struct FileIdentity {
@@ -79,4 +79,4 @@ class SafeFile {
   int64_t m_mtimeNs = 0;
 };
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

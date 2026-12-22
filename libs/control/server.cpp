@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 Server::Server(std::unique_ptr<IListener> listener, IRequestHandler& handler) : m_handler(handler) {
   auto entry = std::make_unique<ListenerEntry>();
@@ -79,7 +79,7 @@ bool Server::enqueue(ClientEntry& entry, std::string line) {
       return true;
     }
   }
-  TACHYON_LOG_WARN("control: client {} is not reading (outbound queue over {} bytes); dropping it", entry.id,
+  HOTVANE_LOG_WARN("control: client {} is not reading (outbound queue over {} bytes); dropping it", entry.id,
                    kMaxQueuedBytesPerClient);
   entry.connection->close();
   entry.outCv.notify_all();
@@ -137,7 +137,7 @@ void Server::acceptLoop(ListenerEntry* listener) {
     auto conn = listener->listener->accept();
     if (!conn.ok()) {
       if (conn.error().code != ErrorCode::Cancelled)
-        TACHYON_LOG_ERROR("control: accept failed: {}", conn.error().toString());
+        HOTVANE_LOG_ERROR("control: accept failed: {}", conn.error().toString());
       return;
     }
     reapFinished();
@@ -149,7 +149,7 @@ void Server::acceptLoop(ListenerEntry* listener) {
       entry->authed.store(false);
       // Too many half-open connections (or too many clients): refuse before spending two threads on this one.
       if (m_pending.load() >= listener->policy.maxPending) {
-        TACHYON_LOG_WARN("control: refusing {}: too many unauthenticated connections",
+        HOTVANE_LOG_WARN("control: refusing {}: too many unauthenticated connections",
                          entry->connection->peerAddress());
         entry->connection->close();
         continue;
@@ -223,7 +223,7 @@ bool Server::authenticate(ClientEntry& entry) {
 
   auto reject = [&](const std::string& reason, std::optional<int64_t> id, bool count) {
     if (count) m_limiter.record(host, policy.failureWindowMs);
-    TACHYON_LOG_WARN("control: authentication failed from {}: {}", peer, reason);
+    HOTVANE_LOG_WARN("control: authentication failed from {}: {}", peer, reason);
     // Written directly: nothing else is queued for an unauthenticated client.
     (void)conn.writeLine(encodeResponse(
         makeErrorResponse(id, makeError(ErrorCode::NoPrivilege, "authentication failed: " + reason))));
@@ -249,7 +249,7 @@ bool Server::authenticate(ClientEntry& entry) {
   if (!*got) {
     // Closed without a word (a port probe, or the client gave up): counts, but nothing to answer.
     m_limiter.record(host, policy.failureWindowMs);
-    TACHYON_LOG_WARN("control: authentication failed from {}: connection closed before the auth line", peer);
+    HOTVANE_LOG_WARN("control: authentication failed from {}: connection closed before the auth line", peer);
     return false;
   }
   std::optional<int64_t> id;
@@ -265,7 +265,7 @@ bool Server::authenticate(ClientEntry& entry) {
 
   entry.authed.store(true);
   if (!enqueue(entry, encodeResponse(makeOkResponse(id)))) return false;
-  TACHYON_LOG_INFO("control: client {} authenticated from {}", entry.id, peer);
+  HOTVANE_LOG_INFO("control: client {} authenticated from {}", entry.id, peer);
   return true;
 }
 
@@ -282,7 +282,7 @@ void Server::clientLoop(ClientEntry* entry) {
     auto r = conn.readLine(line, -1);
     if (!r.ok()) {
       if (r.error().code == ErrorCode::InvalidArgument) {
-        TACHYON_LOG_WARN("control: client {} sent an over-long line; disconnecting", entry->id);
+        HOTVANE_LOG_WARN("control: client {} sent an over-long line; disconnecting", entry->id);
         (void)conn.writeLine(encodeResponse(
             makeErrorResponse(std::nullopt, makeError(ErrorCode::Internal, r.error().message))));
       }
@@ -346,4 +346,4 @@ size_t Server::clientCount() const {
   return n;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

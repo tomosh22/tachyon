@@ -7,7 +7,7 @@
 #include <cstring>
 #include <new>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 namespace {
 
@@ -159,19 +159,19 @@ Result<StringTable> TraceReader::readStrings() {
   bool first = true;
   for (const FooterRec& c : m_chunks) {
     if (c.type != static_cast<uint32_t>(ChunkType::Strings)) continue;
-    TACHYON_TRY(readChunk(c, payload));
+    HOTVANE_TRY(readChunk(c, payload));
     if (c.record_count == 0) return makeError(ErrorCode::CorruptData, "empty Strings chunk");
     if (first) {
       // The first Strings chunk starts with the pre-interned "" at ordinal 0; the table already has it.
       core::ByteReader r(payload);
       auto len = r.read<uint32_t>();
       if (!len || *len != 0) return makeError(ErrorCode::CorruptData, "string 0 is not empty");
-      TACHYON_TRY(
+      HOTVANE_TRY(
           table.deserializeAppend(std::span<const std::byte>(payload).subspan(4), c.record_count - 1));
       first = false;
       continue;
     }
-    TACHYON_TRY(table.deserializeAppend(payload, c.record_count));
+    HOTVANE_TRY(table.deserializeAppend(payload, c.record_count));
   }
   return table;
 }
@@ -202,8 +202,8 @@ Result<SampleBatch> TraceReader::readSamples() {
   std::vector<std::byte> payload;
   for (const FooterRec& c : m_chunks) {
     if (c.type != static_cast<uint32_t>(ChunkType::Samples)) continue;
-    TACHYON_TRY(readChunk(c, payload));
-    TACHYON_TRY(decodeSamples(c, payload, out));
+    HOTVANE_TRY(readChunk(c, payload));
+    HOTVANE_TRY(decodeSamples(c, payload, out));
   }
   return out;
 }
@@ -212,10 +212,10 @@ Result<std::string> TraceReader::readCaptureInfo() {
   std::vector<std::byte> payload;
   for (const FooterRec& c : m_chunks) {
     if (c.type != static_cast<uint32_t>(ChunkType::CaptureInfo)) continue;
-    TACHYON_TRY(readChunk(c, payload));
+    HOTVANE_TRY(readChunk(c, payload));
     return std::string(reinterpret_cast<const char*>(payload.data()), payload.size());
   }
   return makeError(ErrorCode::NotFound, "no CaptureInfo chunk");
 }
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

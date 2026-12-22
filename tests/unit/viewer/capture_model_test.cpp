@@ -12,9 +12,9 @@
 #include <unistd.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 TEST(CaptureArgs, SplitsLikeAShell) {
   std::string error;
@@ -53,9 +53,9 @@ TEST(CapturePaths, DefaultCaptureFileIsStemDashTimestamp) {
   const fs::path p = defaultCaptureFile(dir, "my game!.exe", when);
   EXPECT_EQ(p.parent_path(), dir);
   const std::string name = pathToUtf8(p.filename());
-  EXPECT_TRUE(std::regex_match(name, std::regex(R"(my_game_\.exe-\d{8}-\d{6}\.tachyon)"))) << name;
+  EXPECT_TRUE(std::regex_match(name, std::regex(R"(my_game_\.exe-\d{8}-\d{6}\.hotvane)"))) << name;
   EXPECT_TRUE(std::regex_match(pathToUtf8(defaultCaptureFile(dir, "", when).filename()),
-                               std::regex(R"(capture-\d{8}-\d{6}\.tachyon)")));
+                               std::regex(R"(capture-\d{8}-\d{6}\.hotvane)")));
 }
 
 TEST(CapturePaths, CapturesDirPrefersTheSettingThenTheDataDir) {
@@ -64,12 +64,12 @@ TEST(CapturePaths, CapturesDirPrefersTheSettingThenTheDataDir) {
   EXPECT_EQ(capturesDir(s), fs::path("custom"));
   EXPECT_EQ(
       dataDirFromEnv([](const char* n) { return std::string(n) == "XDG_DATA_HOME" ? "/x/data" : ""; }, false),
-      fs::path("/x/data") / "tachyon");
+      fs::path("/x/data") / "hotvane");
   EXPECT_EQ(dataDirFromEnv([](const char* n) { return std::string(n) == "HOME" ? "/home/u" : ""; }, false),
-            fs::path("/home/u") / ".local" / "share" / "tachyon");
+            fs::path("/home/u") / ".local" / "share" / "hotvane");
   EXPECT_EQ(
       dataDirFromEnv([](const char* n) { return std::string(n) == "LOCALAPPDATA" ? "C:/L" : ""; }, true),
-      fs::path("C:/L") / "Tachyon");
+      fs::path("C:/L") / "Hotvane");
   EXPECT_TRUE(dataDirFromEnv([](const char*) { return std::string(); }, false).empty());
   s.capturesDir.clear();
   EXPECT_EQ(capturesDir(s).filename(), fs::path("captures"));
@@ -123,7 +123,7 @@ TEST(CaptureForm, LaunchValidation) {
   EXPECT_TRUE(hasError(validateForm(f), "exe")) << "empty exe";
   f.exe = pathToUtf8(dir.path() / "nope.exe");
   EXPECT_TRUE(hasError(validateForm(f), "exe")) << "missing exe";
-  f.exe = TACHYON_AGENT_EXE;
+  f.exe = HOTVANE_AGENT_EXE;
   EXPECT_TRUE(validateForm(f).empty());
   f.args = "a \"b";
   EXPECT_TRUE(hasError(validateForm(f), "args"));
@@ -173,9 +173,9 @@ TEST(CaptureForm, AttachNeedsAPidAndTheOutputPathMustBeUsable) {
   f.outPath = pathToUtf8(dir.path());
   EXPECT_TRUE(hasError(validateForm(f), "outPath")) << "a directory is not a file name";
   std::ofstream(dir.path() / "afile") << "x";
-  f.outPath = pathToUtf8(dir.path() / "afile" / "x.tachyon");
+  f.outPath = pathToUtf8(dir.path() / "afile" / "x.hotvane");
   EXPECT_TRUE(hasError(validateForm(f), "outPath")) << "the parent is a file";
-  f.outPath = pathToUtf8(dir.path() / "new" / "x.tachyon");
+  f.outPath = pathToUtf8(dir.path() / "new" / "x.hotvane");
   EXPECT_TRUE(validateForm(f).empty()) << "a missing directory is created when the capture starts";
 }
 
@@ -183,7 +183,7 @@ TEST(CaptureForm, BuildsTheStartRequest) {
   TempDir dir("capform_req");
   CaptureForm f;
   f.mode = capture::CaptureMode::Launch;
-  f.exe = TACHYON_AGENT_EXE;
+  f.exe = HOTVANE_AGENT_EXE;
   f.args = "--scene \"My Level\" -v";
   f.cwd = pathToUtf8(dir.path());
   f.env = {"A=1", "B=x=y"};
@@ -196,7 +196,7 @@ TEST(CaptureForm, BuildsTheStartRequest) {
   auto r = buildStartRequest(f, dir.path(), 1'700'000'000);
   ASSERT_TRUE(r.ok()) << r.error().toString();
   EXPECT_EQ(r->mode, capture::CaptureMode::Launch);
-  EXPECT_EQ(r->exe, TACHYON_AGENT_EXE);
+  EXPECT_EQ(r->exe, HOTVANE_AGENT_EXE);
   EXPECT_EQ(r->args, (std::vector<std::string>{"--scene", "My Level", "-v"}));
   EXPECT_EQ(r->cwd, f.cwd);
   EXPECT_EQ(r->env.at("A"), "1");
@@ -211,7 +211,7 @@ TEST(CaptureForm, BuildsTheStartRequest) {
   EXPECT_TRUE(out.is_absolute());
   EXPECT_EQ(out.parent_path(), fs::absolute(dir.path()));
   EXPECT_TRUE(std::regex_match(pathToUtf8(out.filename()),
-                               std::regex(R"(tachyon-agent(\.exe)?-\d{8}-\d{6}\.tachyon)")))
+                               std::regex(R"(hotvane-agent(\.exe)?-\d{8}-\d{6}\.hotvane)")))
       << pathToUtf8(out.filename());
 
   CaptureForm attach;
@@ -229,10 +229,10 @@ TEST(CaptureForm, BuildsTheStartRequest) {
 
   CaptureForm system;
   system.mode = capture::CaptureMode::System;
-  system.outPath = pathToUtf8(dir.path() / "sys.tachyon");
+  system.outPath = pathToUtf8(dir.path() / "sys.hotvane");
   auto s = buildStartRequest(system, dir.path(), 0);
   ASSERT_TRUE(s.ok());
-  EXPECT_EQ(pathFromUtf8(s->out_path).filename(), fs::path("sys.tachyon"));
+  EXPECT_EQ(pathFromUtf8(s->out_path).filename(), fs::path("sys.hotvane"));
   EXPECT_EQ(describeTarget(system), "system");
 
   f.exe.clear();
@@ -339,7 +339,7 @@ TEST(CaptureProcessList, ReadsAProcTreeAndSkipsKernelThreads) {
 
 TEST(CaptureAgentLaunch, PlansTheAgentCommandLine) {
   CaptureSettings s;
-  const fs::path viewer = fs::path("/opt/tachyon") / "tachyon-viewer";
+  const fs::path viewer = fs::path("/opt/hotvane") / "hotvane-viewer";
   AgentLaunchPlan plan = planAgentLaunch(s, viewer, "/tmp/a.sock", false);
 #if defined(_WIN32)
   EXPECT_EQ(plan.backend, "etw");
@@ -358,7 +358,7 @@ TEST(CaptureAgentLaunch, PlansTheAgentCommandLine) {
 
   s.agentBackend = "mock";
   s.agentExe = "/x/my-agent";
-  s.agentArgs = {"--mock-fixture", "f.tachyon"};
+  s.agentArgs = {"--mock-fixture", "f.hotvane"};
   plan = planAgentLaunch(s, viewer, "addr", true);
   EXPECT_EQ(plan.backend, "mock");
   EXPECT_FALSE(plan.backendNeedsPrivileges);
@@ -371,7 +371,7 @@ TEST(CaptureAgentLaunch, PlansTheAgentCommandLine) {
   ASSERT_NE(owner + 1, plan.spec.args.end());
   EXPECT_EQ(*(owner + 1), std::to_string(static_cast<unsigned long>(::getuid())));
 #endif
-  EXPECT_EQ(plan.spec.args.back(), "f.tachyon");
+  EXPECT_EQ(plan.spec.args.back(), "f.hotvane");
   EXPECT_EQ(plan.spec.args[plan.spec.args.size() - 2], "--mock-fixture");
 }
 

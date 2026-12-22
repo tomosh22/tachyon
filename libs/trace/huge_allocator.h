@@ -8,11 +8,11 @@
 #include <new>
 #include <type_traits>
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 #include <sys/mman.h>
 #endif
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 // Stateless; all instances compare equal. Thread-safe.
 template <typename T>
@@ -29,7 +29,7 @@ struct HugePageAllocator {
   // Thread-safe.
   T* allocate(size_t n) {
     const size_t bytes = n * sizeof(T);
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
     if (bytes >= kHugeSize) {
       const size_t rounded = (bytes + kHugeSize - 1) & ~(kHugeSize - 1);
       void* p = std::aligned_alloc(kHugeSize, rounded);
@@ -43,7 +43,7 @@ struct HugePageAllocator {
 
   // Thread-safe.
   void deallocate(T* p, [[maybe_unused]] size_t n) {
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
     if (n * sizeof(T) >= kHugeSize) {
       std::free(p);
       return;
@@ -58,4 +58,4 @@ struct HugePageAllocator {
   }
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

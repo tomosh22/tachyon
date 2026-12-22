@@ -7,7 +7,7 @@
 #include "testbed/calibration.h"
 #include "testbed/scenarios.h"
 
-using namespace tachyon::testbed;
+using namespace hotvane::testbed;
 
 TEST(TestbedCalibration, LoopCountsAreProportionalToShares) {
   const double shares[4] = {0.4, 0.2, 0.1, 0.3};

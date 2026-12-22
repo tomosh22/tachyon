@@ -6,7 +6,7 @@
 #include <system_error>
 #include <utility>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace fs = std::filesystem;
 
@@ -68,4 +68,4 @@ std::vector<fs::path> expandSidecarSiblings(const fs::path& base) {
   return result;
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

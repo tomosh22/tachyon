@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cstddef>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 // Main-thread only. Nothing else may be added to the draw list while a batch is alive.
 class RectBatch {
@@ -47,4 +47,4 @@ class RectBatch {
   size_t m_reserved = 0, m_used = 0;
 };
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

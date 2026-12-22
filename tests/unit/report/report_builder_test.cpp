@@ -14,7 +14,7 @@
 #include <map>
 #include <numeric>
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 using analysis::AggregationOptions;
@@ -420,4 +420,4 @@ TEST(ReportTrace, PartialFlagFromTornFixture) {
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

@@ -1,11 +1,11 @@
 # Developer tools
 
 One subdirectory per tool, each with its own `CMakeLists.txt` (auto-discovered). These are for working on
-Tachyon itself; end users want the programs in [../apps](../apps/README.md).
+Hotvane itself; end users want the programs in [../apps](../apps/README.md).
 
 | Directory | Executable | What it is | Documentation |
 |---|---|---|---|
-| `tracegen/` | `tracegen` | Deterministic synthetic trace generator: turns a scenario JSON into a `.tachyon` trace, fake symbol tables and a ground-truth `expected.json`. The test fixtures (`tiny`, `medium`, `scopes`, `fibers`, `frames`, `recursion`, `partial`, `partial_torn`, and the opt-in `large`) are generated with it at build time. | [tracegen/README.md](tracegen/README.md) |
+| `tracegen/` | `tracegen` | Deterministic synthetic trace generator: turns a scenario JSON into a `.hotvane` trace, fake symbol tables and a ground-truth `expected.json`. The test fixtures (`tiny`, `medium`, `scopes`, `fibers`, `frames`, `recursion`, `partial`, `partial_torn`, and the opt-in `large`) are generated with it at build time. | [tracegen/README.md](tracegen/README.md) |
 | `etlstat/` | `etlstat` | ETW spike tool. `record` captures a kernel session to an `.etl` file (Windows, elevated), `stats` analyses an `.etl` (Windows), `replay` analyses a text file of hex-encoded ETW events (any platform). It validated the ETW event layout that `libs/etlconvert` implements; the findings are in [../docs/etw-notes.md](../docs/etw-notes.md). | `etlstat help` (usage text) |
 
 `etlstat` usage (from `etlstat help`):

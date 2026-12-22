@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::disasm {
+namespace hotvane::disasm {
 
 inline constexpr size_t kMaxInstructionLength = 15;
 // Largest `size` readImageBytes accepts; a larger request is an InvalidArgument error (nothing is allocated).
@@ -61,4 +61,4 @@ Result<std::vector<uint8_t>> readImageBytes(const std::filesystem::path& path, u
 Result<std::vector<uint8_t>> readModuleBytes(const model::Module& module, uint64_t rva, size_t size,
                                              const std::filesystem::path& pathOverride = {});
 
-}  // namespace tachyon::disasm
+}  // namespace hotvane::disasm

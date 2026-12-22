@@ -11,7 +11,7 @@
 #include <cmath>
 #include <system_error>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 namespace fs = std::filesystem;
 using etw::EtwSession;
@@ -42,7 +42,7 @@ WindowsEtwBackend::~WindowsEtwBackend() {
 }
 
 Result<void> WindowsEtwBackend::checkPrivileges() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   return EtwSession::enableProfilePrivilege();
 #else
   return makeError(ErrorCode::Unsupported, "the ETW backend requires Windows");
@@ -127,7 +127,7 @@ Result<void> WindowsEtwBackend::openLive(const CaptureOptions& options, const Se
     return c.error();
   }
   consumer = std::move(*c);
-  TACHYON_LOG_INFO("etw: live consumer attached to session '{}' (clock {} Hz)", cfg.name, freq);
+  HOTVANE_LOG_INFO("etw: live consumer attached to session '{}' (clock {} Hz)", cfg.name, freq);
   return ok();
 }
 
@@ -145,7 +145,7 @@ void WindowsEtwBackend::shutdownLive(std::unique_ptr<etw::RealTimeConsumer>& con
   if (live) {
     live->finish();
     const etw::LiveEtwSourceStats ls = live->stats();
-    TACHYON_LOG_INFO(
+    HOTVANE_LOG_INFO(
         "etw: live: {} events seen, {} samples / {} switches / {} readies decoded, {} dropped, decoder busy "
         "{:.2f} s, consumer callbacks {:.2f} s",
         cs.events, ls.decoder.samples, ls.decoder.switches, ls.decoder.readies, ls.droppedEvents,
@@ -182,7 +182,7 @@ Result<std::unique_ptr<EtwSession>> WindowsEtwBackend::startSegment(const Captur
                                                                     uint32_t segment) {
   Error last = makeError(ErrorCode::Internal, "no attempt made");
   for (int attempt = 0; attempt < kNameRetries; ++attempt) {
-    TACHYON_TRY_ASSIGN(SessionConfig cfg, configureSegment(options, segment));
+    HOTVANE_TRY_ASSIGN(SessionConfig cfg, configureSegment(options, segment));
     auto session = EtwSession::start(cfg);
     if (session.ok()) {
       std::lock_guard lock(m_mutex);
@@ -196,8 +196,8 @@ Result<std::unique_ptr<EtwSession>> WindowsEtwBackend::startSegment(const Captur
 }
 
 Result<void> WindowsEtwBackend::start(const CaptureOptions& options) {
-#if !TACHYON_PLATFORM_WINDOWS
-  TACHYON_TRY(etw::validateCaptureOptions(options));
+#if !HOTVANE_PLATFORM_WINDOWS
+  HOTVANE_TRY(etw::validateCaptureOptions(options));
   return makeError(ErrorCode::Unsupported, "the ETW backend requires Windows");
 #else
   // Second start of a deferred launch: begin recording; everything but the fact of the call is ignored.
@@ -210,18 +210,18 @@ Result<void> WindowsEtwBackend::start(const CaptureOptions& options) {
       std::unique_ptr<etw::TargetProcess> target = std::move(m_target);
       m_pending = false;
       lock.unlock();
-      TACHYON_LOG_INFO("etw: recording starts for deferred launch of pid {}", launchedOptions.pid);
+      HOTVANE_LOG_INFO("etw: recording starts for deferred launch of pid {}", launchedOptions.pid);
       return startRecording(launchedOptions, std::move(target), false);
     }
   }
 
-  TACHYON_TRY(etw::validateCaptureOptions(options));
+  HOTVANE_TRY(etw::validateCaptureOptions(options));
   if (options.mode == CaptureMode::Attach && !EtwSession::processAlive(options.pid))
     return makeError(ErrorCode::NotFound,
                      "attach target pid " + std::to_string(options.pid) + " is not running");
   {
     std::lock_guard lock(m_mutex);
-    TACHYON_TRY(m_lifecycle.beginStart());
+    HOTVANE_TRY(m_lifecycle.beginStart());
     m_state = CaptureState::Starting;
   }
   auto fail = [this](Error e) -> Result<void> {
@@ -237,7 +237,7 @@ Result<void> WindowsEtwBackend::start(const CaptureOptions& options) {
       std::lock_guard lock(m_mutex);
       m_diag.lastOrphanReport = *report;
     } else {
-      TACHYON_LOG_WARN("etw: orphan cleanup failed: {}", report.error().toString());
+      HOTVANE_LOG_WARN("etw: orphan cleanup failed: {}", report.error().toString());
     }
   }
 
@@ -255,7 +255,7 @@ Result<void> WindowsEtwBackend::start(const CaptureOptions& options) {
       if (!proc.ok()) return fail(proc.error());
       target = std::make_unique<etw::TargetProcess>(std::move(*proc));
       effective.pid = target->pid();
-      TACHYON_LOG_INFO("etw: launched '{}' parked as pid {}{}", options.exe, effective.pid,
+      HOTVANE_LOG_INFO("etw: launched '{}' parked as pid {}{}", options.exe, effective.pid,
                        target->tracksDescendants() ? " (job object)" : "");
       std::lock_guard lock(m_mutex);
       m_options = effective;
@@ -330,7 +330,7 @@ Result<void> WindowsEtwBackend::startRecording(const CaptureOptions& requested,
     }
     target = std::make_unique<etw::TargetProcess>(std::move(*proc));
     options.pid = target->pid();
-    TACHYON_LOG_INFO("etw: launched '{}' suspended as pid {}{}", options.exe, options.pid,
+    HOTVANE_LOG_INFO("etw: launched '{}' suspended as pid {}{}", options.exe, options.pid,
                      target->tracksDescendants() ? " (job object)" : "");
   }
   if (live) {
@@ -343,7 +343,7 @@ Result<void> WindowsEtwBackend::startRecording(const CaptureOptions& requested,
       rundown = [roots]() -> etw::RundownSnapshot {
         auto snap = etw::captureRundown(roots);
         if (!snap.ok()) {
-          TACHYON_LOG_WARN("etw: live rundown failed: {}", snap.error().toString());
+          HOTVANE_LOG_WARN("etw: live rundown failed: {}", snap.error().toString());
           return etw::RundownSnapshot{};
         }
         return std::move(*snap);
@@ -384,7 +384,7 @@ Result<void> WindowsEtwBackend::startRecording(const CaptureOptions& requested,
   m_startTime = std::chrono::steady_clock::now();
   m_lifecycle.startSucceeded(m_session->config().circular);
   m_state = CaptureState::Capturing;
-  TACHYON_LOG_INFO("etw: session '{}' started ({} mode, {} Hz, {} buffers x {} KB{})", m_diag.sessionName,
+  HOTVANE_LOG_INFO("etw: session '{}' started ({} mode, {} Hz, {} buffers x {} KB{})", m_diag.sessionName,
                    captureModeName(options.mode),
                    etw::intervalUnitsToHz(m_session->config().profileIntervalUnits),
                    m_session->config().buffers.maximumBuffers, m_session->config().buffers.bufferSizeKb,
@@ -428,13 +428,13 @@ etlconvert::ConvertOptions WindowsEtwBackend::convertOptionsFor(const CaptureOpt
       co.targetIntervals = m_tracker->intervals();
       reported = m_tracker->targets();
       if (options.followChildren)
-        TACHYON_LOG_INFO("etw: following {} child process(es) of pid {} ({} rejected by filter '{}')",
+        HOTVANE_LOG_INFO("etw: following {} child process(es) of pid {} ({} rejected by filter '{}')",
                          m_tracker->children().size(), options.pid, m_tracker->rejectedChildren(),
                          options.childFilter);
       std::lock_guard lock(m_mutex);
       m_diag.followedChildren = m_tracker->children();
     } else {
-      TACHYON_LOG_WARN("etw: process scan failed, converting the root only: {}", scanned.error().toString());
+      HOTVANE_LOG_WARN("etw: process scan failed, converting the root only: {}", scanned.error().toString());
       co.targetPids = {options.pid};
       reported = co.targetPids;
     }
@@ -530,7 +530,7 @@ Result<CaptureResult> WindowsEtwBackend::stop() {
       consumer->waitQuiet(std::chrono::milliseconds(250), std::chrono::milliseconds(1500),
                           std::chrono::seconds(4));
     else
-      TACHYON_LOG_WARN("etw: flush before stop failed: {}", flushed.error().toString());
+      HOTVANE_LOG_WARN("etw: flush before stop failed: {}", flushed.error().toString());
     liveStop.flushWaitSeconds = secondsSince(flushBegan);
     liveStop.eventsAfterFlushWait = consumer->stats().events;
   }
@@ -550,7 +550,7 @@ Result<CaptureResult> WindowsEtwBackend::stop() {
   }
   target.reset();
   if (counters->eventsLost != 0 || counters->logBuffersLost != 0 || counters->realTimeBuffersLost != 0)
-    TACHYON_LOG_WARN("etw: data loss: {} events, {} log buffers, {} real-time buffers", counters->eventsLost,
+    HOTVANE_LOG_WARN("etw: data loss: {} events, {} log buffers, {} real-time buffers", counters->eventsLost,
                      counters->logBuffersLost, counters->realTimeBuffersLost);
 
   notify(CaptureState::Converting, 0.0f);
@@ -602,7 +602,7 @@ Result<CaptureResult> WindowsEtwBackend::flush(std::string name, uint32_t second
     std::lock_guard lock(m_mutex);
     if (m_state != CaptureState::Capturing)
       return makeError(ErrorCode::NotFound, "no ETW capture is running");
-    TACHYON_TRY(m_lifecycle.beginFlush());
+    HOTVANE_TRY(m_lifecycle.beginFlush());
     old = std::move(m_session);
     oldConsumer = std::move(m_consumer);
     live = m_live.get();
@@ -618,7 +618,7 @@ Result<CaptureResult> WindowsEtwBackend::flush(std::string name, uint32_t second
     std::lock_guard ctl(m_ctlMutex);
     flushed = old->flushBuffers();
   }
-  if (!flushed.ok()) TACHYON_LOG_WARN("etw: flush before stop failed: {}", flushed.error().toString());
+  if (!flushed.ok()) HOTVANE_LOG_WARN("etw: flush before stop failed: {}", flushed.error().toString());
   if (flushed.ok() && oldConsumer)
     oldConsumer->waitQuiet(std::chrono::milliseconds(250), std::chrono::milliseconds(1500),
                            std::chrono::seconds(4));
@@ -656,7 +656,7 @@ Result<CaptureResult> WindowsEtwBackend::flush(std::string name, uint32_t second
     } else {
       liveWarning = "the live view lost its real-time consumer when the session restarted after a flush (" +
                     c.error().toString() + "); the live view stops updating, the trace is not affected";
-      TACHYON_LOG_WARN("etw: {}", liveWarning);
+      HOTVANE_LOG_WARN("etw: {}", liveWarning);
       live->addDropped(1);
     }
   }
@@ -674,17 +674,17 @@ Result<CaptureResult> WindowsEtwBackend::flush(std::string name, uint32_t second
       m_diag.lastFlushGapSeconds = gapS;
       ++m_diag.flushCount;
       m_diag.sessionName = m_session->config().name;
-      TACHYON_LOG_INFO("etw: flush '{}' restarted session '{}' after a {:.1f} ms gap", name,
+      HOTVANE_LOG_INFO("etw: flush '{}' restarted session '{}' after a {:.1f} ms gap", name,
                        m_diag.sessionName, gapS * 1000.0);
     } else {
       m_lifecycle.flushRestartFailed();
-      TACHYON_LOG_ERROR("etw: could not restart the session after flush: {}", next.error().toString());
+      HOTVANE_LOG_ERROR("etw: could not restart the session after flush: {}", next.error().toString());
     }
   }
 
   // 3. Convert the stopped segment, keeping the last `seconds`. The new session is already recording.
   const fs::path dir = options.outPath.has_parent_path() ? options.outPath.parent_path() : fs::path(".");
-  const fs::path outTrace = dir / (name + ".tachyon");
+  const fs::path outTrace = dir / (name + ".hotvane");
   etlconvert::ConvertOptions co = convertOptionsFor(options, oldCfg, *counters);
   auto stats = etw::convertEtlLastSeconds(oldEtl, outTrace, co, seconds);
   if (!stats.ok())
@@ -713,4 +713,4 @@ Result<CaptureResult> WindowsEtwBackend::flush(std::string name, uint32_t second
   return result;
 }
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

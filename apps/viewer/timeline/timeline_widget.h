@@ -29,7 +29,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 // WP-67e: what a drag on the graph does (the small navigation toolbar above the thread labels).
 enum class NavMode : uint8_t {
@@ -315,4 +315,4 @@ class TimelineWidget {
   GlobalGeometry m_globalGeometry;
 };
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

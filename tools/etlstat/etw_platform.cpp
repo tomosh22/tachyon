@@ -2,7 +2,7 @@
 
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -20,7 +20,7 @@
 
 #include "session_config.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 // The platform-independent copies of the flag values must match the SDK.
 static_assert(kFlagProcess == EVENT_TRACE_FLAG_PROCESS);
@@ -117,7 +117,7 @@ bool etwSupported() {
 
 Result<RecordSummary> recordEtl(const CliOptions& options) {
   RecordSummary summary;
-  TACHYON_TRY(enableProfilePrivilege());
+  HOTVANE_TRY(enableProfilePrivilege());
 
   summary.logicalCores = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
   const BufferSettings buffers = computeBufferSettings(summary.logicalCores);
@@ -126,7 +126,7 @@ Result<RecordSummary> recordEtl(const CliOptions& options) {
   // A unique name plus EVENT_TRACE_SYSTEM_LOGGER_MODE (Windows 8+) gives a private system logger instead of
   // the single global "NT Kernel Logger", so we do not collide with WPA/xperf/PerfView or a second etlstat
   // (up to 8 system loggers can exist at once).
-  const std::wstring name = L"Tachyon etlstat " + std::to_wstring(GetCurrentProcessId());
+  const std::wstring name = L"Hotvane etlstat " + std::to_wstring(GetCurrentProcessId());
   const std::wstring file = utf8ToWide(options.outPath);
 
   // The session GUID is derived from the pid and time so it is unique per run.
@@ -301,11 +301,11 @@ Result<void> consumeEtl(const std::string& path, StatsAccumulator& accumulator, 
   return ok();
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat
 
-#else  // !TACHYON_PLATFORM_WINDOWS
+#else  // !HOTVANE_PLATFORM_WINDOWS
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 bool etwSupported() {
   return false;
@@ -322,6 +322,6 @@ Result<void> consumeEtl(const std::string&, StatsAccumulator&, TraceFileInfo&, H
       "etlstat stats requires Windows (ETW); use 'etlstat replay <file.hexevents>' on this platform");
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat
 
 #endif

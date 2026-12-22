@@ -11,7 +11,7 @@
 #include <chrono>
 #include <mutex>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 std::atomic<int> g_epochsAlive{0};  // all LiveSymbols objects together (tests run one at a time)
@@ -48,10 +48,10 @@ std::vector<uint8_t> nonLeafFrames(const model::TraceModel& m) {
 }
 
 void registerPlatformProviders(symbols::SymbolService& service) {
-#if TACHYON_PLATFORM_WINDOWS && TACHYON_HAVE_DIA
+#if HOTVANE_PLATFORM_WINDOWS && HOTVANE_HAVE_DIA
   symbols::registerDiaProvider(service);
 #endif
-#if TACHYON_PLATFORM_LINUX && TACHYON_HAVE_LIBDW
+#if HOTVANE_PLATFORM_LINUX && HOTVANE_HAVE_LIBDW
   symbols::registerDwarfProvider(service);
 #endif
   (void)service;
@@ -133,7 +133,7 @@ std::shared_ptr<LiveSymbols::Epoch> LiveSymbols::startEpoch(const model::TraceMo
     const SymbolPathReport report =
         applySymbolSearchPaths(service, m_config.searchPaths, m_config.servers, m_config.cacheDir);
     for (const std::string& problem : report.problems)
-      TACHYON_LOG_WARN("live symbols: search path: {}", problem);
+      HOTVANE_LOG_WARN("live symbols: search path: {}", problem);
   }
   if (m_config.configure) m_config.configure(service);
   if (previous) service.adoptRun(*previous->service);
@@ -173,4 +173,4 @@ std::shared_ptr<symbols::SymbolService> LiveSymbols::serviceFor(const model::Tra
   return std::shared_ptr<symbols::SymbolService>(next, next->service.get());
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

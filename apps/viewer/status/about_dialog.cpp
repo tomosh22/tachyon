@@ -4,11 +4,11 @@
 
 #include <imgui.h>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
-constexpr const char* kTitle = "About Tachyon";
+constexpr const char* kTitle = "About Hotvane";
 
 constexpr ThirdPartyComponent kComponents[] = {
     {"Dear ImGui", "MIT"},
@@ -45,7 +45,7 @@ void AboutDialog::draw() {
   bool keepOpen = true;
   if (ImGui::BeginPopupModal(kTitle, &keepOpen,
                              ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize)) {
-    ImGui::Text("Tachyon %s", core::versionString());
+    ImGui::Text("Hotvane %s", core::versionString());
     ImGui::TextDisabled("Build %s", core::gitRevision());
     ImGui::Spacing();
     ImGui::TextUnformatted("CPU profiler for C++ programs");
@@ -64,7 +64,7 @@ void AboutDialog::draw() {
     ImGui::TextDisabled("Full licence texts: THIRD_PARTY_NOTICES.txt in the installation.");
     ImGui::Spacing();
     if (ImGui::Button("Copy version"))
-      ImGui::SetClipboardText(core::versionLine("Tachyon").c_str());  // for support requests
+      ImGui::SetClipboardText(core::versionLine("Hotvane").c_str());  // for support requests
     ImGui::SameLine();
     if (ImGui::Button("Close") || ImGui::IsKeyPressed(ImGuiKey_Escape)) keepOpen = false;
     if (!keepOpen) {
@@ -77,4 +77,4 @@ void AboutDialog::draw() {
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

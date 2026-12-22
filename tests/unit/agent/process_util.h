@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::agent::testing_util {
+namespace hotvane::agent::testing_util {
 
 class Process {
  public:
@@ -34,7 +34,7 @@ class Process {
 
  private:
   void reset();
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   void* m_handle = nullptr;
   unsigned long m_pid = 0;
 #else
@@ -50,4 +50,4 @@ int runToCompletion(const std::string& exe, const std::vector<std::string>& args
 // Reads a whole text file.
 std::string readTextFile(const std::filesystem::path& path);
 
-}  // namespace tachyon::agent::testing_util
+}  // namespace hotvane::agent::testing_util

@@ -8,20 +8,20 @@
 #include <cstring>
 #include <fstream>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 Result<std::string> loadTokenFile(const std::filesystem::path& path, size_t minChars) {
   // Read the first bytes: a generous cap so a wrong file (a binary, a log) is not slurped; the token is the
   // first line.
   char chunk[kMaxTokenChars + 64];
   size_t got = 0;
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   // One open, every check on the descriptor: nothing is decided by path and then re-opened, so the file
   // that is checked is the file that is read. O_NOFOLLOW refuses a symlink in the last component.
   const int fd = ::open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
@@ -96,17 +96,17 @@ Result<std::string> loadTokenFile(const std::filesystem::path& path, size_t minC
 }
 
 std::filesystem::path tokenFileFromEnvironment() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   char* buffer = nullptr;
   size_t length = 0;
   std::filesystem::path result;
-  if (_dupenv_s(&buffer, &length, "TACHYON_AGENT_TOKEN_FILE") == 0 && buffer != nullptr) result = buffer;
+  if (_dupenv_s(&buffer, &length, "HOTVANE_AGENT_TOKEN_FILE") == 0 && buffer != nullptr) result = buffer;
   std::free(buffer);
   return result;
 #else
-  const char* env = std::getenv("TACHYON_AGENT_TOKEN_FILE");
+  const char* env = std::getenv("HOTVANE_AGENT_TOKEN_FILE");
   return env != nullptr ? std::filesystem::path(env) : std::filesystem::path();
 #endif
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

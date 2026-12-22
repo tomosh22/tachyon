@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 inline constexpr const char* kGeneratorVersion = "1.0.0";
 inline constexpr uint32_t kUnmappedModule = 0xFFFFFFFFu;
@@ -207,4 +207,4 @@ Result<Scenario> loadScenario(const std::string& path);
 // Thread-safe: pure function. Index of the function containing `rva` in `m`, or -1.
 int64_t findFunction(const ModuleSpec& m, uint64_t rva);
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <tuple>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 using json = nlohmann::json;
 
@@ -104,7 +104,7 @@ json namesJson(const std::vector<std::string>& v) {
 
 json Tally::toJson() const {
   json j;
-  j["schema"] = "tachyon-expected-1";
+  j["schema"] = "hotvane-expected-1";
   j["scenario"] = scenario;
   j["seed"] = seed;
   j["generator"] = generator;
@@ -310,4 +310,4 @@ std::string compareJson(const json& a, const json& b) {
   return cmp(a, b, "");
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

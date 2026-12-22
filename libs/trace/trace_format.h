@@ -1,4 +1,4 @@
-// On-disk structures of the .tachyon trace file format v1 (spec: docs/specs/trace-format.md, Part 3.1).
+// On-disk structures of the .hotvane trace file format v1 (spec: docs/specs/trace-format.md, Part 3.1).
 // All structs are little-endian and tightly packed.
 #pragma once
 
@@ -10,9 +10,9 @@
 #include <cstring>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
-inline constexpr char kMagic[8] = {'T', 'A', 'C', 'H', 'Y', 'O', 'N', '\0'};
+inline constexpr char kMagic[8] = {'H', 'O', 'T', 'V', 'A', 'N', 'E', '\0'};
 inline constexpr uint32_t kFormatVersion = 1;
 inline constexpr uint64_t kMaxRecordsPerChunk = 1'048'576;
 inline constexpr uint64_t kFileHeaderSize = 64;
@@ -86,7 +86,7 @@ inline constexpr uint8_t kChunkSchemaVersion = 1;
 #pragma pack(push, 1)
 
 struct FileHeader {
-  char magic[8] = {'T', 'A', 'C', 'H', 'Y', 'O', 'N', '\0'};
+  char magic[8] = {'H', 'O', 'T', 'V', 'A', 'N', 'E', '\0'};
   uint32_t format_version = kFormatVersion;
   uint32_t flags = 0;
   uint64_t clock_frequency_hz = 0;
@@ -330,4 +330,4 @@ struct SampleBatch {
   bool operator==(const SampleBatch&) const = default;
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

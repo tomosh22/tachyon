@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 using etlconvert::opcodes::kProcessDcEnd;
@@ -195,4 +195,4 @@ TEST(ProcessTree, CaseSensitiveModeForPosix) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

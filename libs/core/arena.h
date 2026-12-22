@@ -10,7 +10,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 // Not thread-safe: one Arena per thread or external synchronization.
 class Arena {
@@ -62,4 +62,4 @@ class Arena {
   size_t m_bytesReserved = 0;
 };
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::TraceModel;
@@ -175,4 +175,4 @@ TEST(LodRowColumns, DirectModeAndPendingThreadsFallBack) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -15,10 +15,10 @@
 #include <memory>
 #include <tuple>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 using json = nlohmann::json;
-using namespace tachyon::trace;
+using namespace hotvane::trace;
 
 std::string unmappedDisplayName(uint64_t address) {
   char buf[40];
@@ -92,7 +92,7 @@ json buildSymbolsJson(const Scenario& s) {
                         {"age", m.age},
                         {"functions", std::move(fns)}});
   }
-  return json{{"schema", "tachyon-symbols-1"}, {"scenario", s.name}, {"modules", std::move(mods)}};
+  return json{{"schema", "hotvane-symbols-1"}, {"scenario", s.name}, {"modules", std::move(mods)}};
 }
 
 namespace {
@@ -636,7 +636,7 @@ Result<void> Generator::run(const std::filesystem::path& path, Tally& tally, uin
   if (m_s.tornTail) {
     if (m_tornRows.empty())
       return makeError(ErrorCode::Internal, "torn_tail: the final chunk has no samples");
-    TACHYON_TRY(tearLastChunk(path));
+    HOTVANE_TRY(tearLastChunk(path));
     discardTornRows();
   }
 
@@ -886,24 +886,24 @@ Result<GenerateReport> generateFixture(const Scenario& scenario, const std::file
   std::error_code ec;
   std::filesystem::create_directories(outDir, ec);
   GenerateReport rep;
-  rep.tachyonPath = outDir / (scenario.name + ".tachyon");
+  rep.hotvanePath = outDir / (scenario.name + ".hotvane");
   rep.symbolsPath = outDir / (scenario.name + ".symbols.json");
   rep.expectedPath = outDir / (scenario.name + ".expected.json");
 
   const auto t0 = Clock::now();
-  TACHYON_TRY(writeJsonFile(rep.symbolsPath, buildSymbolsJson(scenario), 1));
+  HOTVANE_TRY(writeJsonFile(rep.symbolsPath, buildSymbolsJson(scenario), 1));
   Tally analytic;
   {
     Generator gen(scenario);
-    TACHYON_TRY(gen.run(rep.tachyonPath, analytic, rep.samples));
+    HOTVANE_TRY(gen.run(rep.hotvanePath, analytic, rep.samples));
   }
   const auto t1 = Clock::now();
   rep.generateSeconds = std::chrono::duration<double>(t1 - t0).count();
-  rep.tachyonBytes = std::filesystem::file_size(rep.tachyonPath, ec);
+  rep.hotvaneBytes = std::filesystem::file_size(rep.hotvanePath, ec);
 
   const json expected = analytic.toJson();
   if (options.verify) {
-    auto ref = computeReference(rep.tachyonPath, rep.symbolsPath);
+    auto ref = computeReference(rep.hotvanePath, rep.symbolsPath);
     if (!ref.ok()) return makeError(ErrorCode::Internal, "reference failed: " + ref.error().toString());
     const std::string diff = compareJson(expected, ref->toJson());
     if (!diff.empty()) {
@@ -917,8 +917,8 @@ Result<GenerateReport> generateFixture(const Scenario& scenario, const std::file
                            "' at " + diff);
     rep.verifySeconds = std::chrono::duration<double>(Clock::now() - t1).count();
   }
-  TACHYON_TRY(writeJsonFile(rep.expectedPath, expected, 2));
+  HOTVANE_TRY(writeJsonFile(rep.expectedPath, expected, 2));
   return rep;
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

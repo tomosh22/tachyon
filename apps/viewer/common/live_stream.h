@@ -13,7 +13,7 @@
 
 #include <cstdint>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 class LiveStreamTracker {
  public:
@@ -38,4 +38,4 @@ class LiveStreamTracker {
   bool m_keepPending = false;
 };
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

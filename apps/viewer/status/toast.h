@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 enum class ToastLevel : uint8_t { Info, Warning, Error };
 
@@ -55,4 +55,4 @@ class ToastQueue {
   std::unordered_map<uint64_t, float> m_heights;  // last drawn window height per toast (stacking)
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

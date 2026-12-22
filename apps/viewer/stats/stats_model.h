@@ -27,7 +27,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 // ---- search index -----------------------------------------------------------------------------------------
 
@@ -180,4 +180,4 @@ struct TickWindow {
 // tick 0. t1 > t0 always.
 TickWindow navigationWindow(const analysis::Instance& instance, uint64_t sampleIntervalTicks);
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

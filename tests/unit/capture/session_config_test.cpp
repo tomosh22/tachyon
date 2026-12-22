@@ -8,7 +8,7 @@
 
 #include <set>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 // ---- buffer sizing ----------------------------------------------------------------------------------------
@@ -118,8 +118,8 @@ TEST(StackEvents, FollowTheStackOptions) {
 // ---- naming and orphan matching ---------------------------------------------------------------------------
 
 TEST(SessionNaming, NameIsPidAndCounter) {
-  EXPECT_EQ(makeSessionName(1234, 0), "Tachyon 1234 0");
-  EXPECT_EQ(makeSessionName(4294967295u, 17), "Tachyon 4294967295 17");
+  EXPECT_EQ(makeSessionName(1234, 0), "Hotvane 1234 0");
+  EXPECT_EQ(makeSessionName(4294967295u, 17), "Hotvane 4294967295 17");
 }
 
 TEST(SessionNaming, GuidsDifferPerPidCounterAndStamp) {
@@ -132,58 +132,58 @@ TEST(SessionNaming, GuidsDifferPerPidCounterAndStamp) {
 }
 
 TEST(SessionNaming, ParsesOurNamesAndTheEtlstatTool) {
-  auto a = parseSessionName("Tachyon 1234 7");
-  EXPECT_TRUE(a.tachyon);
+  auto a = parseSessionName("Hotvane 1234 7");
+  EXPECT_TRUE(a.hotvane);
   EXPECT_EQ(a.pid, 1234u);
   EXPECT_EQ(a.counter, 7u);
 
-  auto b = parseSessionName("Tachyon etlstat 99");
-  EXPECT_TRUE(b.tachyon);
+  auto b = parseSessionName("Hotvane etlstat 99");
+  EXPECT_TRUE(b.hotvane);
   EXPECT_EQ(b.pid, 99u);
   EXPECT_FALSE(b.counter.has_value());
 
-  auto c = parseSessionName("Tachyon 42");
+  auto c = parseSessionName("Hotvane 42");
   EXPECT_EQ(c.pid, 42u);
 
-  auto d = parseSessionName("Tachyon something");
-  EXPECT_TRUE(d.tachyon);
+  auto d = parseSessionName("Hotvane something");
+  EXPECT_TRUE(d.hotvane);
   EXPECT_FALSE(d.pid.has_value());
 
   // pid 0, overflow and junk are not pids.
-  EXPECT_FALSE(parseSessionName("Tachyon 0 1").pid.has_value());
-  EXPECT_FALSE(parseSessionName("Tachyon 99999999999 1").pid.has_value());
-  EXPECT_FALSE(parseSessionName("Tachyon 12x 1").pid.has_value());
+  EXPECT_FALSE(parseSessionName("Hotvane 0 1").pid.has_value());
+  EXPECT_FALSE(parseSessionName("Hotvane 99999999999 1").pid.has_value());
+  EXPECT_FALSE(parseSessionName("Hotvane 12x 1").pid.has_value());
 }
 
 TEST(SessionNaming, OnlyThePrefixFollowedBySpaceIsOurs) {
-  EXPECT_FALSE(parseSessionName("NT Kernel Logger").tachyon);
-  EXPECT_FALSE(parseSessionName("Tachyon").tachyon);  // no pid part at all
-  EXPECT_FALSE(parseSessionName("TachyonX 12 1").tachyon);
-  EXPECT_FALSE(parseSessionName("tachyon 12 1").tachyon);  // case-sensitive
-  EXPECT_FALSE(parseSessionName("My Tachyon 12 1").tachyon);
-  EXPECT_FALSE(parseSessionName("").tachyon);
+  EXPECT_FALSE(parseSessionName("NT Kernel Logger").hotvane);
+  EXPECT_FALSE(parseSessionName("Hotvane").hotvane);  // no pid part at all
+  EXPECT_FALSE(parseSessionName("HotvaneX 12 1").hotvane);
+  EXPECT_FALSE(parseSessionName("hotvane 12 1").hotvane);  // case-sensitive
+  EXPECT_FALSE(parseSessionName("My Hotvane 12 1").hotvane);
+  EXPECT_FALSE(parseSessionName("").hotvane);
 }
 
 TEST(OrphanMatching, ClassifiesByOwnerLiveness) {
   const auto alive = [](uint32_t pid) { return pid == 500 || pid == 600; };
-  EXPECT_EQ(classifySession("Tachyon 400 0", alive), OrphanVerdict::Orphan);
-  EXPECT_EQ(classifySession("Tachyon 500 3", alive), OrphanVerdict::Alive);  // live sibling agent
-  EXPECT_EQ(classifySession("Tachyon etlstat 600", alive), OrphanVerdict::Alive);
-  EXPECT_EQ(classifySession("Tachyon etlstat 601", alive), OrphanVerdict::Orphan);
-  EXPECT_EQ(classifySession("Tachyon mystery", alive), OrphanVerdict::Unparseable);
-  EXPECT_EQ(classifySession("NT Kernel Logger", alive), OrphanVerdict::NotTachyon);
-  EXPECT_EQ(classifySession("EventLog-System", alive), OrphanVerdict::NotTachyon);
-  EXPECT_EQ(classifySession("TachyonCorp 400 1", alive), OrphanVerdict::NotTachyon);
+  EXPECT_EQ(classifySession("Hotvane 400 0", alive), OrphanVerdict::Orphan);
+  EXPECT_EQ(classifySession("Hotvane 500 3", alive), OrphanVerdict::Alive);  // live sibling agent
+  EXPECT_EQ(classifySession("Hotvane etlstat 600", alive), OrphanVerdict::Alive);
+  EXPECT_EQ(classifySession("Hotvane etlstat 601", alive), OrphanVerdict::Orphan);
+  EXPECT_EQ(classifySession("Hotvane mystery", alive), OrphanVerdict::Unparseable);
+  EXPECT_EQ(classifySession("NT Kernel Logger", alive), OrphanVerdict::NotHotvane);
+  EXPECT_EQ(classifySession("EventLog-System", alive), OrphanVerdict::NotHotvane);
+  EXPECT_EQ(classifySession("HotvaneCorp 400 1", alive), OrphanVerdict::NotHotvane);
 }
 
-TEST(OrphanMatching, NeverAsksAboutNonTachyonSessions) {
+TEST(OrphanMatching, NeverAsksAboutNonHotvaneSessions) {
   int calls = 0;
   const auto probe = [&](uint32_t) {
     ++calls;
     return false;
   };
-  EXPECT_EQ(classifySession("Circular Kernel Context Logger", probe), OrphanVerdict::NotTachyon);
-  EXPECT_EQ(classifySession("Tachyon nothing", probe), OrphanVerdict::Unparseable);
+  EXPECT_EQ(classifySession("Circular Kernel Context Logger", probe), OrphanVerdict::NotHotvane);
+  EXPECT_EQ(classifySession("Hotvane nothing", probe), OrphanVerdict::Unparseable);
   EXPECT_EQ(calls, 0);
 }
 
@@ -192,16 +192,16 @@ TEST(OrphanMatching, NeverAsksAboutNonTachyonSessions) {
 CaptureOptions systemOptions() {
   CaptureOptions o;
   o.mode = CaptureMode::System;
-  o.outPath = "capture.tachyon";
+  o.outPath = "capture.hotvane";
   return o;
 }
 
 TEST(SessionConfigTest, SequentialByDefault) {
-  auto cfg = makeSessionConfig(systemOptions(), "Tachyon 1 0", makeSessionGuid(1, 0, 0), "a.etl", 8);
+  auto cfg = makeSessionConfig(systemOptions(), "Hotvane 1 0", makeSessionGuid(1, 0, 0), "a.etl", 8);
   ASSERT_TRUE(cfg.ok()) << cfg.error().toString();
   EXPECT_FALSE(cfg->circular);
   EXPECT_EQ(cfg->maxFileMb, 0u);
-  EXPECT_EQ(cfg->name, "Tachyon 1 0");
+  EXPECT_EQ(cfg->name, "Hotvane 1 0");
   EXPECT_EQ(cfg->etlPath, "a.etl");
   EXPECT_EQ(cfg->enableFlags, 0x01000817u);
   EXPECT_EQ(cfg->profileIntervalUnits, kMinProfileIntervalUnits);
@@ -268,9 +268,9 @@ TEST(ValidateOptions, ModesAndRequiredFields) {
 }
 
 TEST(Paths, SegmentNamesAndFlushNames) {
-  EXPECT_EQ(etlSegmentPath("dir/capture.tachyon", 0), std::filesystem::path("dir/capture.tachyon.etl"));
-  EXPECT_EQ(etlSegmentPath("dir/capture.tachyon", 1), std::filesystem::path("dir/capture.tachyon.1.etl"));
-  EXPECT_EQ(etlSegmentPath("c.tachyon", 12), std::filesystem::path("c.tachyon.12.etl"));
+  EXPECT_EQ(etlSegmentPath("dir/capture.hotvane", 0), std::filesystem::path("dir/capture.hotvane.etl"));
+  EXPECT_EQ(etlSegmentPath("dir/capture.hotvane", 1), std::filesystem::path("dir/capture.hotvane.1.etl"));
+  EXPECT_EQ(etlSegmentPath("c.hotvane", 12), std::filesystem::path("c.hotvane.12.etl"));
   EXPECT_TRUE(isValidFlushName("hitch-0042"));
   EXPECT_FALSE(isValidFlushName(""));
   EXPECT_FALSE(isValidFlushName("."));
@@ -285,7 +285,7 @@ TEST(CaptureOptionsJsonTest, IsValidJsonWithTheEffectiveSettings) {
   o.pid = 77;
   o.circularMb = 64;
   o.stackReady = false;
-  auto cfg = makeSessionConfig(o, "Tachyon 5 2", makeSessionGuid(5, 2, 0), "a.etl", 8);
+  auto cfg = makeSessionConfig(o, "Hotvane 5 2", makeSessionGuid(5, 2, 0), "a.etl", 8);
   ASSERT_TRUE(cfg.ok());
   const auto j = nlohmann::json::parse(captureOptionsJson(o, *cfg));
   EXPECT_EQ(j["backend"], "etw");
@@ -293,10 +293,10 @@ TEST(CaptureOptionsJsonTest, IsValidJsonWithTheEffectiveSettings) {
   EXPECT_EQ(j["pid"], 77);
   EXPECT_EQ(j["circular_mb"], 64);
   EXPECT_EQ(j["stackwalk"]["readythread"], false);
-  EXPECT_EQ(j["session"], "Tachyon 5 2");
+  EXPECT_EQ(j["session"], "Hotvane 5 2");
   EXPECT_NEAR(j["sampling_hz_effective"].get<double>(), 8190.0, 1.0);
   EXPECT_EQ(j["buffers"]["max"], 256);
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

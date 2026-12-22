@@ -9,7 +9,7 @@
 #include <numeric>
 #include <unordered_map>
 
-namespace tachyon::model {
+namespace hotvane::model {
 
 namespace {
 
@@ -745,4 +745,4 @@ std::shared_ptr<const TraceModel> LiveModel::Impl::buildSnapshot() const {
   return out;
 }
 
-}  // namespace tachyon::model
+}  // namespace hotvane::model

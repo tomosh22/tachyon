@@ -11,10 +11,10 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
-// Thread-safe: pure function. %LOCALAPPDATA%/Tachyon when `windowsStyle`, otherwise $XDG_DATA_HOME/tachyon
-// falling back to ~/.local/share/tachyon. Empty path if no base directory is known.
+// Thread-safe: pure function. %LOCALAPPDATA%/Hotvane when `windowsStyle`, otherwise $XDG_DATA_HOME/hotvane
+// falling back to ~/.local/share/hotvane. Empty path if no base directory is known.
 std::filesystem::path dataDirFromEnv(const EnvLookup& env, bool windowsStyle);
 // Thread-safe: reads the process environment.
 std::filesystem::path defaultDataDir();
@@ -22,7 +22,7 @@ std::filesystem::path defaultDataDir();
 // ./captures.
 std::filesystem::path capturesDir(const CaptureSettings& settings);
 
-// Thread-safe: pure function. "<stem>-YYYYMMDD-HHMMSS.tachyon" inside `dir`; `stem` is reduced to characters
+// Thread-safe: pure function. "<stem>-YYYYMMDD-HHMMSS.hotvane" inside `dir`; `stem` is reduced to characters
 // that are safe in file names (empty -> "capture").
 std::filesystem::path defaultCaptureFile(const std::filesystem::path& dir, std::string_view stem,
                                          std::time_t when);
@@ -56,11 +56,11 @@ std::filesystem::path currentExecutablePath();
 bool currentProcessHasCapturePrivileges();
 
 // Thread-safe: reads the OS. Linux: this user may run `program` and its file capabilities let it record
-// (CAP_PERFMON or CAP_SYS_ADMIN, effective; set by tachyon-enable-capture or setcap), so that it needs no
+// (CAP_PERFMON or CAP_SYS_ADMIN, effective; set by hotvane-enable-capture or setcap), so that it needs no
 // pkexec. Always false on Windows.
 bool programHasCaptureCapabilities(const std::filesystem::path& program);
 
 // Thread-safe: pure function. The same for the raw value of a "security.capability" extended attribute.
 bool fileCapabilitiesAllowCapture(const unsigned char* data, size_t size);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

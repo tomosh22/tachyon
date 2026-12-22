@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -42,4 +42,4 @@ std::vector<size_t> filterProcesses(const std::vector<ProcessInfo>& list, std::s
   return out;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

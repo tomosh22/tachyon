@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 struct TcpEndpoint {
   std::string host;  // a host name, an IPv4 literal or an IPv6 literal (without brackets)
@@ -45,4 +45,4 @@ Result<std::unique_ptr<IConnection>> connectTcp(const TcpEndpoint& endpoint, int
 // Thread-safe: pure function. True when the literal is a loopback address (127.0.0.0/8, ::1).
 bool isLoopbackHost(std::string_view host);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

@@ -7,7 +7,7 @@
 #include <fstream>
 #include <sstream>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -26,11 +26,11 @@
 #include <unordered_map>
 #endif
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 std::string narrow(const std::wstring& w) {
   if (w.empty()) return {};
@@ -75,7 +75,7 @@ void queryProcess(DWORD pid, std::string& imagePath, std::string& user) {
 
 Result<std::vector<ProcessEntry>> listProcesses(const std::filesystem::path& procRoot) {
   std::vector<ProcessEntry> out;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   (void)procRoot;
   HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
   if (snapshot == INVALID_HANDLE_VALUE) return makeError(ErrorCode::IoError, "cannot snapshot the processes");
@@ -148,4 +148,4 @@ Result<std::vector<ProcessEntry>> listProcesses(const std::filesystem::path& pro
   return out;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

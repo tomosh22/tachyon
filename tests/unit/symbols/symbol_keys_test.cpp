@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 model::Module pdbModule(const std::string& path, uint32_t age) {
@@ -36,7 +36,7 @@ TEST(SymbolKeys, AgeIsUpperHexWithoutLeadingZeros) {
 }
 
 TEST(SymbolKeys, PdbNameIsImageStemPlusPdb) {
-  EXPECT_EQ(pdbFileName(pdbModule("C:\\Games\\engine\\Tachyon.Engine.exe", 1)), "Tachyon.Engine.pdb");
+  EXPECT_EQ(pdbFileName(pdbModule("C:\\Games\\engine\\Hotvane.Engine.exe", 1)), "Hotvane.Engine.pdb");
   EXPECT_EQ(pdbFileName(pdbModule("/opt/game/libfoo.so", 1)), "libfoo.pdb");
   EXPECT_EQ(pdbFileName(pdbModule("noext", 1)), "noext.pdb");
 }
@@ -96,4 +96,4 @@ TEST(SymbolKeys, RedactUrlStripsCredentials) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -12,8 +12,8 @@
 #include <fstream>
 #include <vector>
 
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::stats;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::stats;
 namespace fs = std::filesystem;
 
 TEST(StatsScale, PercentileOfSmallAndDegenerateLists) {
@@ -165,7 +165,7 @@ TEST(StatsScale, PreferencesRoundTripAndDefaults) {
   EXPECT_TRUE(Settings{}.statsClipOutliers);
   EXPECT_FALSE(Settings{}.statsLogScale);
   EXPECT_EQ(Settings{}.statsThresholdUs, 0.0);
-  const fs::path dir = fs::path(TACHYON_BINARY_DIR) / "viewer_stats_chart_test";
+  const fs::path dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_stats_chart_test";
   fs::remove_all(dir);
   fs::create_directories(dir);
   Settings s;

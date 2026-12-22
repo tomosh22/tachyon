@@ -6,7 +6,7 @@
 
 #include <memory>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 struct Fn {
@@ -149,4 +149,4 @@ TEST(LookupCallerTest, ConcurrentReadersSeeEitherUnresolvedOrFinalValues) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

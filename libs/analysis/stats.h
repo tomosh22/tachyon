@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Thread-safe (no shared state). Builds the Stats of `durations` (ticks): count, min, quartiles (linear
 // interpolation, see Stats), max, mean and the log2 histogram (bucket scheme in query.h). Reorders
@@ -17,4 +17,4 @@ Stats makeStats(std::vector<uint64_t>& durations);
 // Thread-safe: pure function. Approximate heap bytes of a cached Stats (capacity-based).
 size_t statsBytes(const Stats& s);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

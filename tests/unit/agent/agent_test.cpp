@@ -11,7 +11,7 @@
 
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -31,7 +31,7 @@ struct Harness {
   std::unique_ptr<Server> server;
 
   explicit Harness(int mockDurationMs = 0, uint32_t steps = 4) {
-    fixture = writeFixtureTrace(dir.path() / "fixture.tachyon");
+    fixture = writeFixtureTrace(dir.path() / "fixture.hotvane");
     capture::MockBackendConfig cfg;
     cfg.fixture = fixture;
     cfg.captureDuration = std::chrono::milliseconds(mockDurationMs);
@@ -83,7 +83,7 @@ TEST(AgentStateMachine, FullLifecycleEmitsOrderedStateEventsAndCaptureDone) {
   EXPECT_EQ(sb->state, CaptureState::Idle);
   EXPECT_EQ(sb->backend, "mock");
 
-  auto start = callOk(c, h.startRequest("x.tachyon"));
+  auto start = callOk(c, h.startRequest("x.hotvane"));
   ASSERT_TRUE(start.ok());
   EXPECT_TRUE(start->ok) << start->error;
   EXPECT_EQ(h.agent->state(), CaptureState::Capturing);
@@ -96,7 +96,7 @@ TEST(AgentStateMachine, FullLifecycleEmitsOrderedStateEventsAndCaptureDone) {
       c.waitForEvent([](const Event& e) { return std::holds_alternative<CaptureDoneEvent>(e); }, 10000);
   ASSERT_TRUE(done.ok());
   const auto& summary = std::get<CaptureDoneEvent>(*done).summary;
-  EXPECT_EQ(fs::path(summary.path), h.dir.path() / "x.tachyon");
+  EXPECT_EQ(fs::path(summary.path), h.dir.path() / "x.hotvane");
   EXPECT_EQ(summary.events_lost, 0u);
   EXPECT_GE(summary.duration_s, 0.0);
 
@@ -119,7 +119,7 @@ TEST(AgentStateMachine, FullLifecycleEmitsOrderedStateEventsAndCaptureDone) {
 TEST(AgentStateMachine, StateEventSequence) {
   Harness h(/*mockDurationMs=*/20, /*steps=*/2);
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("seq.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("seq.hotvane"))->ok);
   ASSERT_TRUE(callOk(c, StopRequest{})->ok);
 
   std::vector<CaptureState> states;
@@ -142,8 +142,8 @@ TEST(AgentStateMachine, StateEventSequence) {
 TEST(AgentStateMachine, SecondStartWhileBusyIsEbusy) {
   Harness h;
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("a.tachyon"))->ok);
-  auto second = callOk(c, h.startRequest("b.tachyon"));
+  ASSERT_TRUE(callOk(c, h.startRequest("a.hotvane"))->ok);
+  auto second = callOk(c, h.startRequest("b.hotvane"));
   ASSERT_TRUE(second.ok());
   EXPECT_FALSE(second->ok);
   EXPECT_EQ(second->code, ErrorCode::Busy);
@@ -151,20 +151,20 @@ TEST(AgentStateMachine, SecondStartWhileBusyIsEbusy) {
 
   // A different client is also rejected.
   Client c2 = h.connect();
-  auto third = callOk(c2, h.startRequest("c.tachyon"));
+  auto third = callOk(c2, h.startRequest("c.hotvane"));
   EXPECT_EQ(third->code, ErrorCode::Busy);
 
   ASSERT_TRUE(callOk(c, StopRequest{})->ok);
   ASSERT_TRUE(
       c.waitForEvent([](const Event& e) { return std::holds_alternative<CaptureDoneEvent>(e); }, 10000).ok());
-  EXPECT_FALSE(fs::exists(h.dir.path() / "b.tachyon"));
+  EXPECT_FALSE(fs::exists(h.dir.path() / "b.hotvane"));
 }
 
 TEST(AgentStateMachine, StartAgainAfterDone) {
   Harness h;
   Client c = h.connect();
   for (int i = 0; i < 2; ++i) {
-    const std::string name = "run" + std::to_string(i) + ".tachyon";
+    const std::string name = "run" + std::to_string(i) + ".hotvane";
     ASSERT_TRUE(callOk(c, h.startRequest(name))->ok);
     ASSERT_TRUE(callOk(c, StopRequest{})->ok);
     auto done =
@@ -185,13 +185,13 @@ TEST(AgentStateMachine, StartAgainAfterDone) {
 TEST(AgentStateMachine, StopWhileConvertingIsBusy) {
   Harness h(/*mockDurationMs=*/300, /*steps=*/3);
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("slow.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("slow.hotvane"))->ok);
   ASSERT_TRUE(callOk(c, StopRequest{})->ok);
   auto st = callOk(c, StatusRequest{});
   EXPECT_EQ(std::get<StatusBody>(st->body).state, CaptureState::Converting);
   auto again = callOk(c, StopRequest{});
   EXPECT_EQ(again->code, ErrorCode::Busy);
-  auto startAgain = callOk(c, h.startRequest("other.tachyon"));
+  auto startAgain = callOk(c, h.startRequest("other.hotvane"));
   EXPECT_EQ(startAgain->code, ErrorCode::Busy);
   ASSERT_TRUE(
       c.waitForEvent([](const Event& e) { return std::holds_alternative<CaptureDoneEvent>(e); }, 10000).ok());
@@ -200,7 +200,7 @@ TEST(AgentStateMachine, StopWhileConvertingIsBusy) {
 TEST(AgentStateMachine, ConvertingProgressEventsAreMonotonic) {
   Harness h(/*mockDurationMs=*/40, /*steps=*/4);
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("p.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("p.hotvane"))->ok);
   ASSERT_TRUE(callOk(c, StopRequest{})->ok);
   double last = -1.0;
   int convertingEvents = 0;
@@ -231,19 +231,19 @@ TEST(AgentStateMachine, FailedStartReturnsToIdle) {
   Harness h;
   Client c = h.connect();
   fs::remove(h.fixture);  // the mock backend cannot start without its fixture
-  auto r = callOk(c, h.startRequest("f.tachyon"));
+  auto r = callOk(c, h.startRequest("f.hotvane"));
   ASSERT_TRUE(r.ok());
   EXPECT_FALSE(r->ok);
   EXPECT_EQ(r->code, ErrorCode::NotFound);
   EXPECT_EQ(h.agent->state(), CaptureState::Idle);
   writeFixtureTrace(h.fixture);
-  EXPECT_TRUE(callOk(c, h.startRequest("f.tachyon"))->ok);
+  EXPECT_TRUE(callOk(c, h.startRequest("f.hotvane"))->ok);
 }
 
 TEST(AgentStateMachine, FlushRequiresCircularMode) {
   Harness h;
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("plain.tachyon", 0))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("plain.hotvane", 0))->ok);
   auto bad = callOk(c, FlushRequest{"hitch", 5});
   EXPECT_FALSE(bad->ok);
   EXPECT_EQ(bad->code, ErrorCode::Internal);
@@ -258,12 +258,12 @@ TEST(AgentStateMachine, FlushRequiresCircularMode) {
                    10000)
                   .ok());
 
-  ASSERT_TRUE(callOk(c, h.startRequest("circ.tachyon", 128))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("circ.hotvane", 128))->ok);
   auto good = callOk(c, FlushRequest{"hitch-frame-12345", 10});
   ASSERT_TRUE(good->ok) << good->error;
   const auto* summary = std::get_if<CaptureSummary>(&good->body);
   ASSERT_NE(summary, nullptr);
-  EXPECT_EQ(fs::path(summary->path), h.dir.path() / "hitch-frame-12345.tachyon");
+  EXPECT_EQ(fs::path(summary->path), h.dir.path() / "hitch-frame-12345.hotvane");
   // The flushed trace is the backend's, plus the flush_reason entry of its CaptureInfo (WP-60).
   auto flushed = trace::TraceReader::open(summary->path);
   auto fixture = trace::TraceReader::open(h.fixture);
@@ -280,12 +280,12 @@ TEST(AgentStateMachine, FlushRequiresCircularMode) {
 TEST(AgentStateMachine, CancelDiscardsOutput) {
   Harness h;
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("cancelled.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("cancelled.hotvane"))->ok);
   auto r = callOk(c, CancelRequest{});
   EXPECT_TRUE(r->ok) << r->error;
   EXPECT_EQ(h.agent->state(), CaptureState::Idle);
-  EXPECT_FALSE(fs::exists(h.dir.path() / "cancelled.tachyon"));
-  EXPECT_TRUE(callOk(c, h.startRequest("again.tachyon"))->ok);
+  EXPECT_FALSE(fs::exists(h.dir.path() / "cancelled.hotvane"));
+  EXPECT_TRUE(callOk(c, h.startRequest("again.hotvane"))->ok);
 }
 
 TEST(AgentStateMachine, EventsBroadcastToAllClients) {
@@ -294,7 +294,7 @@ TEST(AgentStateMachine, EventsBroadcastToAllClients) {
   Client b = h.connect();
   Client observer = h.connect();
   // The observer never sends a request; it must still see everything.
-  ASSERT_TRUE(callOk(a, h.startRequest("bc.tachyon"))->ok);
+  ASSERT_TRUE(callOk(a, h.startRequest("bc.hotvane"))->ok);
   ASSERT_TRUE(callOk(b, StopRequest{})->ok);
   for (Client* c : {&a, &b, &observer}) {
     auto done =
@@ -307,7 +307,7 @@ TEST(AgentStateMachine, ClientDisconnectDuringCaptureDoesNotStopIt) {
   Harness h;
   {
     Client a = h.connect();
-    ASSERT_TRUE(callOk(a, h.startRequest("persist.tachyon"))->ok);
+    ASSERT_TRUE(callOk(a, h.startRequest("persist.hotvane"))->ok);
   }
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   EXPECT_EQ(h.agent->state(), CaptureState::Capturing);
@@ -320,11 +320,11 @@ TEST(AgentStateMachine, ClientDisconnectDuringCaptureDoesNotStopIt) {
 TEST(AgentStateMachine, ShutdownStopsRunningCapture) {
   Harness h;
   Client c = h.connect();
-  ASSERT_TRUE(callOk(c, h.startRequest("shutdown.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("shutdown.hotvane"))->ok);
   h.server->stop();
   h.agent->shutdown();
   EXPECT_EQ(h.agent->state(), CaptureState::Idle);
-  EXPECT_TRUE(fs::exists(h.dir.path() / "shutdown.tachyon"));
+  EXPECT_TRUE(fs::exists(h.dir.path() / "shutdown.hotvane"));
 }
 
 TEST(AgentStateMachine, InstHelloReturnsPipeName) {
@@ -335,12 +335,12 @@ TEST(AgentStateMachine, InstHelloReturnsPipeName) {
   EXPECT_FALSE(idle->ok);
   EXPECT_EQ(idle->code, ErrorCode::NotFound);
 
-  ASSERT_TRUE(callOk(c, h.startRequest("hello.tachyon"))->ok);
+  ASSERT_TRUE(callOk(c, h.startRequest("hello.hotvane"))->ok);
   auto r = callOk(c, InstHelloRequest{1234, kProtocolApiVersion});
   ASSERT_TRUE(r->ok) << r->error;
   const auto* body = std::get_if<InstHelloBody>(&r->body);
   ASSERT_NE(body, nullptr);
-  EXPECT_NE(body->pipe.find("tachyon-inst-1234"), std::string::npos);
+  EXPECT_NE(body->pipe.find("hotvane-inst-1234"), std::string::npos);
   auto bad = callOk(c, InstHelloRequest{1234, 7});
   EXPECT_FALSE(bad->ok);
 }
@@ -353,7 +353,7 @@ TEST(AgentStateMachine, ConcurrentClientsRaceToStartExactlyOneWins) {
   for (int i = 0; i < kClients; ++i) {
     threads.emplace_back([&, i] {
       Client c = h.connect();
-      auto r = c.call(h.startRequest("race" + std::to_string(i) + ".tachyon"), 10000);
+      auto r = c.call(h.startRequest("race" + std::to_string(i) + ".hotvane"), 10000);
       ASSERT_TRUE(r.ok());
       if (r->ok) ++winners;
       if (!r->ok && r->code == ErrorCode::Busy) ++busy;
@@ -365,4 +365,4 @@ TEST(AgentStateMachine, ConcurrentClientsRaceToStartExactlyOneWins) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

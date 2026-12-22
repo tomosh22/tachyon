@@ -11,7 +11,7 @@
 #include <string_view>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 using namespace detail;
 
@@ -466,4 +466,4 @@ std::string functionKeyName(const QueryContext& ctx, FunctionKey key) {
   return mod + "!" + hex(key.value);
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

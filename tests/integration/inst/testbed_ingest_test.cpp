@@ -1,5 +1,5 @@
 // WP-52 integration (Linux with the mock backend; the same flow runs against real ETW in tests/windows/inst):
-// `tachyon-testbed --instrument` streams scopes to an in-process agent or a real tachyon-agent process, and
+// `hotvane-testbed --instrument` streams scopes to an in-process agent or a real hotvane-agent process, and
 // the finished trace holds them with balanced, ordered scopes per thread.
 #include "../../unit/agent/process_util.h"
 #include "../../unit/control/test_util.h"
@@ -21,7 +21,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 namespace fs = std::filesystem;
@@ -34,7 +34,7 @@ using inst::testing_util::pv;
 using namespace trace;
 
 void setEnv(const char* key, const std::string& value) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   _putenv_s(key, value.c_str());
 #else
   if (value.empty()) {
@@ -71,9 +71,9 @@ constexpr const char* kRingKb = "16384";
 // a scenario that got no cpu on a machine so busy that it measured nothing is only a warning of the testbed
 // (stderr, WP-66), so the report is always there; the checks that depend on measured shares skip themselves.
 nlohmann::json runTestbed(const fs::path& log, const std::string& duration = "3") {
-  ScopedEnv ring(std::map<std::string, std::string>{{"TACHYON_RING_KB", kRingKb}});
+  ScopedEnv ring(std::map<std::string, std::string>{{"HOTVANE_RING_KB", kRingKb}});
   const int code = runToCompletion(
-      TACHYON_TESTBED_EXE, {"--instrument", "--scenario", kScenarios, "--duration", duration}, log, 120000);
+      HOTVANE_TESTBED_EXE, {"--instrument", "--scenario", kScenarios, "--duration", duration}, log, 120000);
   EXPECT_EQ(code, 0) << readTextFile(log);
   std::istringstream lines(readTextFile(log));
   std::string line;
@@ -230,7 +230,7 @@ struct InProcessAgent {
   std::unique_ptr<control::Server> server;
 
   InProcessAgent() {
-    fixture = dir.path() / "fixture.tachyon";
+    fixture = dir.path() / "fixture.hotvane";
     inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
     capture::MockBackendConfig cfg;
     cfg.fixture = fixture;
@@ -254,7 +254,7 @@ TEST(InstIntegration, InstrumentedTestbedAgainstAnInProcessAgentWithTheMockBacke
   InProcessAgent a;
   auto client = control::Client::connectWithRetry(a.address, 5000);
   ASSERT_TRUE(client.ok());
-  const fs::path expectedPath = a.dir.path() / "tb.tachyon";
+  const fs::path expectedPath = a.dir.path() / "tb.hotvane";
   control::StartRequest start;
   start.mode = capture::CaptureMode::System;
   start.out_path = expectedPath.string();
@@ -264,7 +264,7 @@ TEST(InstIntegration, InstrumentedTestbedAgainstAnInProcessAgentWithTheMockBacke
 
   nlohmann::json report;
   {
-    ScopedEnv env({{"TACHYON_AGENT_PIPE", a.address}, {"TACHYON_SIDECAR", "off"}});
+    ScopedEnv env({{"HOTVANE_AGENT_PIPE", a.address}, {"HOTVANE_SIDECAR", "off"}});
     report = runTestbed(a.dir.path() / "testbed.log");
   }
   ASSERT_TRUE(report.is_object()) << readTextFile(a.dir.path() / "testbed.log");
@@ -282,29 +282,29 @@ TEST(InstIntegration, InstrumentedTestbedAgainstAnInProcessAgentWithTheMockBacke
 
 TEST(InstIntegration, RealAgentProcessAndCliWithTheMockBackend) {
   TempDir dir;
-  const fs::path fixture = dir.path() / "fixture.tachyon";
+  const fs::path fixture = dir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   const std::string address = testAddress("tbproc");
   Process agentProc = Process::spawn(
-      TACHYON_AGENT_EXE, {"--backend", "mock", "--socket", address, "--mock-fixture", fixture.string()},
+      HOTVANE_AGENT_EXE, {"--backend", "mock", "--socket", address, "--mock-fixture", fixture.string()},
       dir.path() / "agent.log");
   ASSERT_TRUE(agentProc.valid());
   auto c = control::Client::connectWithRetry(address, 15000);
   ASSERT_TRUE(c.ok()) << readTextFile(dir.path() / "agent.log");
 
-  const fs::path out = dir.path() / "cli.tachyon";
+  const fs::path out = dir.path() / "cli.hotvane";
   ASSERT_EQ(
-      runToCompletion(TACHYON_CLI_EXE, {"--socket", address, "start", "--system", "--out", out.string()},
+      runToCompletion(HOTVANE_CLI_EXE, {"--socket", address, "start", "--system", "--out", out.string()},
                       dir.path() / "start.log"),
       0)
       << readTextFile(dir.path() / "start.log");
   nlohmann::json report;
   {
-    ScopedEnv env({{"TACHYON_AGENT_PIPE", address}, {"TACHYON_SIDECAR", "off"}});
+    ScopedEnv env({{"HOTVANE_AGENT_PIPE", address}, {"HOTVANE_SIDECAR", "off"}});
     report = runTestbed(dir.path() / "testbed.log");
   }
   ASSERT_EQ(
-      runToCompletion(TACHYON_CLI_EXE, {"--socket", address, "stop", "--wait"}, dir.path() / "stop.log"), 0)
+      runToCompletion(HOTVANE_CLI_EXE, {"--socket", address, "stop", "--wait"}, dir.path() / "stop.log"), 0)
       << readTextFile(dir.path() / "stop.log");
   ASSERT_TRUE(report.is_object()) << readTextFile(dir.path() / "testbed.log");
   expectTestbedInstrumentation(out, report);
@@ -316,17 +316,17 @@ TEST(InstIntegration, RealAgentProcessAndCliWithTheMockBackend) {
 
 TEST(InstIntegration, SidecarFileMergedOfflineWithTheCliMergeCommand) {
   TempDir dir;
-  const fs::path fixture = dir.path() / "fixture.tachyon";
+  const fs::path fixture = dir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
-  const fs::path sidecar = dir.path() / "testbed.tachyon-inst";
+  const fs::path sidecar = dir.path() / "testbed.hotvane-inst";
   nlohmann::json report;
   {
     // No agent behind this address: the SDK falls back to the sidecar file.
-    ScopedEnv env({{"TACHYON_AGENT_PIPE", testAddress("nobody")}, {"TACHYON_SIDECAR", sidecar.string()}});
+    ScopedEnv env({{"HOTVANE_AGENT_PIPE", testAddress("nobody")}, {"HOTVANE_SIDECAR", sidecar.string()}});
     report = runTestbed(dir.path() / "testbed.log");
   }
   ASSERT_TRUE(fs::exists(sidecar));
-  const fs::path merged = dir.path() / "merged.tachyon";
+  const fs::path merged = dir.path() / "merged.hotvane";
   std::ostringstream out, err;
   ASSERT_EQ(cli::run({"merge", fixture.string(), sidecar.string(), "--out", merged.string()}, out, err),
             cli::kExitOk)
@@ -336,4 +336,4 @@ TEST(InstIntegration, SidecarFileMergedOfflineWithTheCliMergeCommand) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

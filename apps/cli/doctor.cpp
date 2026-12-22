@@ -23,7 +23,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 namespace fs = std::filesystem;
 
@@ -219,7 +219,7 @@ void checkKernel(Context& c) {
   if (!v.known) {
     c.add("kernel_version", "Kernel version", DoctorStatus::Warn,
           "unknown: cannot read /proc/sys/kernel/osrelease",
-          "Tachyon needs Linux 5.8 or newer (CAP_PERFMON); 4.3 or newer works with CAP_SYS_ADMIN");
+          "Hotvane needs Linux 5.8 or newer (CAP_PERFMON); 4.3 or newer works with CAP_SYS_ADMIN");
     return;
   }
   const std::string detail = "Linux " + v.text;
@@ -233,7 +233,7 @@ void checkKernel(Context& c) {
         detail +
             ": works, but CAP_PERFMON does not exist before 5.8 (the agent needs CAP_SYS_ADMIN or root) "
             "and build ids in mmap records need 5.12",
-        "use `setcap cap_sys_admin,cap_sys_ptrace+ep tachyon-agent` or run the agent as root, or upgrade the "
+        "use `setcap cap_sys_admin,cap_sys_ptrace+ep hotvane-agent` or run the agent as root, or upgrade the "
         "kernel");
   } else {
     c.add("kernel_version", "Kernel version", DoctorStatus::Pass, detail);
@@ -271,7 +271,7 @@ void checkParanoid(Context& c) {
   }
   const std::string fix =
       "run `sudo sysctl kernel.perf_event_paranoid=-1` (persist in /etc/sysctl.d/), or give the agent "
-      "CAP_PERFMON: `sudo setcap cap_perfmon,cap_sys_ptrace+ep tachyon-agent`";
+      "CAP_PERFMON: `sudo setcap cap_perfmon,cap_sys_ptrace+ep hotvane-agent`";
   if (v <= -1) {
     c.add("perf_event_paranoid", title, DoctorStatus::Pass, detail);
   } else if (v == 0) {
@@ -374,7 +374,7 @@ void checkProcessCaps(Context& c) {
     c.add(
         "process_capabilities", title, DoctorStatus::Warn,
         detail + ": no CAP_PERFMON or CAP_SYS_ADMIN, so a capture started from this user's shell is limited",
-        "run the agent as root, or `sudo setcap cap_perfmon,cap_sys_ptrace+ep tachyon-agent` (kernels before "
+        "run the agent as root, or `sudo setcap cap_perfmon,cap_sys_ptrace+ep hotvane-agent` (kernels before "
         "5.8: "
         "cap_sys_admin instead of cap_perfmon)");
   }
@@ -385,7 +385,7 @@ void checkAgentCaps(Context& c) {
   const DoctorAgentFile& a = c.env.agent;
   if (!a.found) {
     c.add("agent_capabilities", title, DoctorStatus::Warn,
-          "tachyon-agent was not found next to tachyon-cli or on $PATH",
+          "hotvane-agent was not found next to hotvane-cli or on $PATH",
           "pass its location with `doctor --agent PATH`");
     return;
   }
@@ -494,7 +494,7 @@ std::string errnoHint(int err, bool systemWide, const Context& c) {
     case EACCES:
     case EPERM:
       return systemWide
-                 ? "grant CAP_PERFMON (`sudo setcap cap_perfmon,cap_sys_ptrace+ep tachyon-agent`), run as "
+                 ? "grant CAP_PERFMON (`sudo setcap cap_perfmon,cap_sys_ptrace+ep hotvane-agent`), run as "
                    "root, "
                    "or set kernel.perf_event_paranoid=-1 (system-wide sampling needs it or a capability)"
                  : "set kernel.perf_event_paranoid to 2 or lower, or grant CAP_PERFMON; in a container "
@@ -535,7 +535,7 @@ void checkTrial(Context& c) {
           "fails for this process: " + describe(sysErr) +
               "; the agent binary has capabilities, so the agent itself "
               "may still succeed",
-          "run the doctor as root (`sudo tachyon-cli doctor`) to test with the agent's privileges");
+          "run the doctor as root (`sudo hotvane-cli doctor`) to test with the agent's privileges");
   } else if (pidErr != 0 && havePid) {
     c.add("perf_open_system", titleSys, DoctorStatus::Fail, "fails: " + describe(sysErr),
           errnoHint(sysErr, true, c));
@@ -653,7 +653,7 @@ void checkPtraceScope(Context& c) {
           v >= 3 ? "ptrace_scope 3 cannot be lowered without a reboot: use launch captures or reboot with a "
                    "lower value"
                  : "grant the agent CAP_SYS_PTRACE (`sudo setcap cap_perfmon,cap_sys_ptrace+ep "
-                   "tachyon-agent`) or run "
+                   "hotvane-agent`) or run "
                    "`sudo sysctl kernel.yama.ptrace_scope=1`");
   }
 }
@@ -670,8 +670,8 @@ void checkSocketDir(Context& c) {
   if (absEc) socketPath = c.env.socketAddress;
   const fs::path dir = socketPath.parent_path();
   const std::string fix =
-      "set $TACHYON_AGENT_PIPE (or --socket) to a socket path in a directory you can write, e.g. "
-      "/run/user/<uid>/tachyon-agent.sock";
+      "set $HOTVANE_AGENT_PIPE (or --socket) to a socket path in a directory you can write, e.g. "
+      "/run/user/<uid>/hotvane-agent.sock";
   if (c.env.socketAddress.size() > kSunPathMax) {
     c.add("socket_dir", title, DoctorStatus::Fail,
           c.env.socketAddress + ": longer than " + std::to_string(kSunPathMax) +
@@ -699,8 +699,8 @@ void checkSocketDir(Context& c) {
           wrongOwner ? ", not by you (uid " + std::to_string(c.env.uid) + ")" : ": other users can access it";
       c.add("socket_dir", title, DoctorStatus::Warn,
             what + "; the socket is " + socketPath.string() + " (directory writable)",
-            "use a private directory: `mkdir -m 700 -p $XDG_RUNTIME_DIR/tachyon` and pass --socket "
-            "$XDG_RUNTIME_DIR/tachyon/agent.sock, or `chmod 700 " +
+            "use a private directory: `mkdir -m 700 -p $XDG_RUNTIME_DIR/hotvane` and pass --socket "
+            "$XDG_RUNTIME_DIR/hotvane/agent.sock, or `chmod 700 " +
                 dir.string() + "` if you own it");
       return;
     }
@@ -725,7 +725,7 @@ void checkSymbols(Context& c) {
           "names",
           "install the -dbgsym/-debuginfo packages (they populate /usr/lib/debug/.build-id) or set "
           "$DEBUGINFOD_URLS (e.g. https://debuginfod.elfutils.org/) and add the same URL to the viewer's "
-          "symbolServers (Tachyon does not read $DEBUGINFOD_URLS); your own binaries need debug info or a "
+          "symbolServers (Hotvane does not read $DEBUGINFOD_URLS); your own binaries need debug info or a "
           "symbol path");
   }
 }
@@ -832,7 +832,7 @@ std::string formatDoctorText(const DoctorReport& report, const DoctorEnv& env) {
 
 std::string formatDoctorText(const DoctorReport& report, uint32_t requestedHz) {
   std::ostringstream os;
-  os << "tachyon-cli doctor: " << (report.platform == "windows" ? "Windows" : "Linux")
+  os << "hotvane-cli doctor: " << (report.platform == "windows" ? "Windows" : "Linux")
      << " capture prerequisites (sampling " << requestedHz << " Hz)\n\n";
   for (const DoctorCheck& c : report.checks) {
     os << "[" << doctorStatusName(c.status) << "] " << c.title << "\n       " << c.detail << "\n";
@@ -913,28 +913,28 @@ int parseDoctorArgs(const std::vector<std::string>& args, std::ostream& err, Doc
       continue;
     } else if (a == "--socket" || a == "--pipe") {
       if (!value(d.address)) {
-        err << "tachyon-cli: missing value for " << a << "\n";
+        err << "hotvane-cli: missing value for " << a << "\n";
         return kDoctorUsage;
       }
     } else if (a == "--timeout" || a == "--connect-timeout-ms") {
       if (!value(v)) {
-        err << "tachyon-cli: missing value for " << a << "\n";
+        err << "hotvane-cli: missing value for " << a << "\n";
         return kDoctorUsage;
       }
     } else if (a == "--hz" || a == "--sampling-hz") {
       int64_t n = 0;
       if (!value(v) || !parseInt(v, n) || n <= 0 || n > 1'000'000) {
-        err << "tachyon-cli: --hz expects a positive number\n";
+        err << "hotvane-cli: --hz expects a positive number\n";
         return kDoctorUsage;
       }
       d.hz = static_cast<uint32_t>(n);
     } else if (a == "--agent") {
       if (!value(d.agent)) {
-        err << "tachyon-cli: missing value for --agent\n";
+        err << "hotvane-cli: missing value for --agent\n";
         return kDoctorUsage;
       }
     } else {
-      err << "tachyon-cli: unknown argument for doctor: " << a << "\n";
+      err << "hotvane-cli: unknown argument for doctor: " << a << "\n";
       return kDoctorUsage;
     }
   }
@@ -959,14 +959,14 @@ DoctorEnv makeSystemDoctorEnv(uint32_t requestedHz, const std::string& socketAdd
     agent = agentOverride;
   } else {
     const fs::path self = fs::read_symlink("/proc/self/exe", ec);
-    if (!ec && fs::is_regular_file(self.parent_path() / "tachyon-agent", ec)) {
-      agent = self.parent_path() / "tachyon-agent";
+    if (!ec && fs::is_regular_file(self.parent_path() / "hotvane-agent", ec)) {
+      agent = self.parent_path() / "hotvane-agent";
     } else if (const char* path = std::getenv("PATH")) {
       std::istringstream dirs(path);
       std::string dir;
       while (std::getline(dirs, dir, ':')) {
-        if (!dir.empty() && fs::is_regular_file(fs::path(dir) / "tachyon-agent", ec)) {
-          agent = fs::path(dir) / "tachyon-agent";
+        if (!dir.empty() && fs::is_regular_file(fs::path(dir) / "hotvane-agent", ec)) {
+          agent = fs::path(dir) / "hotvane-agent";
           break;
         }
       }
@@ -1078,4 +1078,4 @@ int runDoctor(const std::vector<std::string>& args, bool json, std::ostream& out
 
 #endif
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

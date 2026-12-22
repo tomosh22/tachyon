@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 TEST(QuoteArgument, PlainEmptyAndSpecial) {
@@ -56,9 +56,9 @@ TEST(MergeEnvironment, OverridesWinCaseInsensitivelyAndResultIsSorted) {
   const std::vector<EnvVar> parent = {
       {"Path", "C:\\bin"}, {"TEMP", "C:\\tmp"}, {"=C:", "C:\\work"}, {"A", "1"}};
   const auto merged =
-      mergeEnvironment(parent, {{"path", "D:\\other"}, {"TACHYON_AGENT_PIPE", "pipe0"}, {"B", "2"}});
+      mergeEnvironment(parent, {{"path", "D:\\other"}, {"HOTVANE_AGENT_PIPE", "pipe0"}, {"B", "2"}});
   const std::vector<EnvVar> expected = {
-      {"=C:", "C:\\work"}, {"A", "1"}, {"B", "2"}, {"path", "D:\\other"}, {"TACHYON_AGENT_PIPE", "pipe0"},
+      {"=C:", "C:\\work"}, {"A", "1"}, {"B", "2"}, {"path", "D:\\other"}, {"HOTVANE_AGENT_PIPE", "pipe0"},
       {"TEMP", "C:\\tmp"}};
   EXPECT_EQ(merged, expected);
 }
@@ -78,7 +78,7 @@ TEST(MergeEnvironment, DropsEmptyNamesAndKeepsEmptyValues) {
 
 TEST(MergeEnvironment, AgentPipeIsAlwaysLastWord) {
   // The injected variable replaces a user-supplied one of the same name: the caller merges it last.
-  std::map<std::string, std::string> env = {{"TACHYON_AGENT_PIPE", "user"}};
+  std::map<std::string, std::string> env = {{"HOTVANE_AGENT_PIPE", "user"}};
   env[std::string(kAgentPipeEnvVar)] = "agent";
   const auto merged = mergeEnvironment({}, env);
   ASSERT_EQ(merged.size(), 1u);
@@ -86,4 +86,4 @@ TEST(MergeEnvironment, AgentPipeIsAlwaysLastWord) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

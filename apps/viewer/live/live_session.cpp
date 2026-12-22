@@ -21,7 +21,7 @@
 #include <time.h>
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -269,7 +269,7 @@ void LiveSession::workerMain(std::shared_ptr<model::LiveModel> model,
       analysis::BuildOptions options;
       options.threads = m_options.buildThreads;
       const Result<void> states = analysis::buildThreadStates(*mutableModel, options);
-      if (!states.ok()) TACHYON_LOG_WARN("live: thread states: {}", states.error().toString());
+      if (!states.ok()) HOTVANE_LOG_WARN("live: thread states: {}", states.error().toString());
     }
     bundle->statesMs = msSince(t);
     // 3. Symbols (never blocks on loading).
@@ -323,4 +323,4 @@ void LiveSession::workerMain(std::shared_ptr<model::LiveModel> model,
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

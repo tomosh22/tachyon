@@ -1,4 +1,4 @@
-// AgentSession (WP-41): the viewer's connection to tachyon-agent. One control::Client lives on a dedicated
+// AgentSession (WP-41): the viewer's connection to hotvane-agent. One control::Client lives on a dedicated
 // worker thread (the Client is not thread-safe); the UI thread posts commands, reads a snapshot and drains an
 // event mailbox. Nothing here ever blocks the caller on the socket.
 //
@@ -27,7 +27,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 enum class ConnectionState : uint8_t { Disconnected, Connecting, Connected, Lost };
 enum class AgentPhase : uint8_t { Unknown, Idle, Starting, Armed, Capturing, Stopping };
@@ -133,7 +133,7 @@ class AgentSession {
   void resume();
   void stop();
   void cancel();
-  // Flight recorder: asks the agent to write the last `seconds` of the circular capture to <name>.tachyon.
+  // Flight recorder: asks the agent to write the last `seconds` of the circular capture to <name>.hotvane.
   // The result arrives as a Flushed event (or CommandFailed).
   void flush(std::string name, uint32_t seconds, std::string reason);
   // Asks the agent for its status now.
@@ -252,4 +252,4 @@ class AgentSession {
   std::thread m_worker;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

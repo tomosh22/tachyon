@@ -8,7 +8,7 @@
 #include <fstream>
 #include <unordered_set>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace {
 
@@ -486,4 +486,4 @@ DecodedInstrumentation InstDecoder::finish() {
   return out;
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

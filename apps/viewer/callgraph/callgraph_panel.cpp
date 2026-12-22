@@ -14,7 +14,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace cg = callgraph;
 using analysis::NodeAgg;
@@ -825,4 +825,4 @@ std::unique_ptr<IPanel> makeCallGraphPanel() {
   return std::make_unique<CallGraphPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

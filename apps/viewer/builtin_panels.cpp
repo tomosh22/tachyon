@@ -6,7 +6,7 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -32,7 +32,7 @@ class TraceInfoPanel final : public IPanel {
     }
     const Document* doc = context.document;
     if (!doc) {
-      ImGui::TextDisabled("No trace open. Use File > Open, Ctrl+O, or drop a .tachyon file here.");
+      ImGui::TextDisabled("No trace open. Use File > Open, Ctrl+O, or drop a .hotvane file here.");
       ImGui::End();
       return;
     }
@@ -116,4 +116,4 @@ std::unique_ptr<IPanel> makeTraceInfoPanel() {
   return std::make_unique<TraceInfoPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

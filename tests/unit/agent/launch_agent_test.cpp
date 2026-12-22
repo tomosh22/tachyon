@@ -14,7 +14,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -25,7 +25,7 @@ using namespace control;
 
 struct Rig {
   TempDir dir;
-  fs::path fixture = testing_util::writeFixtureTrace(dir.path() / "fixture.tachyon");
+  fs::path fixture = testing_util::writeFixtureTrace(dir.path() / "fixture.hotvane");
   FakeLaunchBackend* backend = nullptr;
   std::unique_ptr<Agent> agent;
   std::mutex eventMutex;
@@ -55,7 +55,7 @@ struct Rig {
     StartRequest s;
     s.mode = capture::CaptureMode::Launch;
     s.exe = "game.exe";
-    s.out_path = (dir.path() / "out.tachyon").string();
+    s.out_path = (dir.path() / "out.hotvane").string();
     s.start_immediately = immediately;
     return s;
   }
@@ -83,7 +83,7 @@ struct Rig {
 TEST(AgentLaunch, InjectsAgentPipeAndKeepsUserEnvironment) {
   Rig rig;
   StartRequest s = rig.launch();
-  s.env = {{"USER_VAR", "1"}, {"TACHYON_AGENT_PIPE", "should-be-replaced"}};
+  s.env = {{"USER_VAR", "1"}, {"HOTVANE_AGENT_PIPE", "should-be-replaced"}};
   s.args = {"--scenario", "spin"};
   s.cwd = "somewhere";
   ASSERT_TRUE(rig.call(s).ok);
@@ -101,7 +101,7 @@ TEST(AgentLaunch, OtherModesGetNoInjectedVariable) {
   Rig rig;
   StartRequest s;
   s.mode = capture::CaptureMode::System;
-  s.out_path = (rig.dir.path() / "sys.tachyon").string();
+  s.out_path = (rig.dir.path() / "sys.hotvane").string();
   ASSERT_TRUE(rig.call(s).ok);
   EXPECT_TRUE(rig.backend->lastStart().env.empty());
 }
@@ -197,7 +197,7 @@ TEST(AgentLaunch, TargetExitFinishesTheCaptureByItself) {
   rig.backend->targetHasExited = true;
   ASSERT_TRUE(rig.waitForState(CaptureState::Idle)) << "the watcher should convert and return to idle";
   EXPECT_EQ(rig.countEvents([](const Event& e) { return std::holds_alternative<CaptureDoneEvent>(e); }), 1u);
-  EXPECT_TRUE(fs::exists(rig.dir.path() / "out.tachyon"));
+  EXPECT_TRUE(fs::exists(rig.dir.path() / "out.hotvane"));
   // A later explicit stop reports "no capture" rather than doing anything.
   EXPECT_EQ(rig.call(StopRequest{}).code, ErrorCode::NotFound);
 }
@@ -239,4 +239,4 @@ TEST(AgentFlushGuard, ErrorReturnOfFlushAlsoClearsTheFlag) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

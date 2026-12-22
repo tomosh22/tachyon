@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 using nlohmann::json;
@@ -27,18 +27,18 @@ void expectEntryMatches(const std::string& name, const json& expectedEntry,
 
 TEST(FixtureManifest, ListsEveryScenarioExceptLarge) {
   const json m = loadManifest();
-  EXPECT_EQ(m["schema"], "tachyon-fixture-manifest-1");
+  EXPECT_EQ(m["schema"], "hotvane-fixture-manifest-1");
   std::vector<std::string> names;
   for (const auto& item : m["scenarios"].items()) names.push_back(item.key());
   EXPECT_EQ(names, (std::vector<std::string>{"fibers", "frames", "medium", "partial", "partial_torn",
                                              "recursion", "scopes", "tiny"}));
 }
 
-// The fixtures built by the tachyon_fixtures target (the tracegen executable) match the manifest.
+// The fixtures built by the hotvane_fixtures target (the tracegen executable) match the manifest.
 TEST(FixtureManifest, BuiltFixturesMatchManifest) {
   const json m = loadManifest();
   for (const auto& [name, entry] : m["scenarios"].items())
-    expectEntryMatches(name, entry, TACHYON_GENERATED_FIXTURE_DIR);
+    expectEntryMatches(name, entry, HOTVANE_GENERATED_FIXTURE_DIR);
 }
 
 // Regenerating in-process (fresh process state, different directory) reproduces the same bytes.
@@ -64,4 +64,4 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, RegenerateTest,
                                            "partial_torn", "medium"));
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

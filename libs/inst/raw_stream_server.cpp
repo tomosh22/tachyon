@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -32,7 +32,7 @@
 #include <system_error>
 #endif
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace {
 
@@ -47,7 +47,7 @@ int64_t nowMs() {
 
 enum class ReadStatus { Data, Timeout, Closed };
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 using ConnHandle = HANDLE;
 constexpr DWORD kPipeBufferBytes = 64 * 1024;
@@ -153,7 +153,7 @@ struct RawStreamServer::Impl {
   bool shutDown = false;
   std::thread acceptThread;
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   std::unique_ptr<PipeSecurity> security;
   HANDLE pending = INVALID_HANDLE_VALUE;  // accept thread / shutdown only
   HANDLE stopEvent = nullptr;
@@ -177,7 +177,7 @@ struct RawStreamServer::Impl {
   void readLoop(ConnHandle conn);
 };
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 ReadStatus RawStreamServer::Impl::readSome(ConnHandle conn, uint8_t* buffer, size_t capacity, size_t& got) {
   got = 0;
@@ -431,7 +431,7 @@ Result<std::unique_ptr<RawStreamServer>> RawStreamServer::listen(const std::stri
   impl->address = address;
   impl->factory = std::move(factory);
   impl->options = options;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   impl->security = std::make_unique<PipeSecurity>();
   if (!impl->security->init()) return winError(ErrorCode::IoError, "building the pipe security descriptor");
   impl->stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
@@ -468,7 +468,7 @@ Result<std::unique_ptr<RawStreamServer>> RawStreamServer::listen(const std::stri
   namespace stdfs = std::filesystem;
   stdfs::path parent = stdfs::path(address).parent_path();
   if (parent.empty()) parent = ".";
-  std::string dirTemplate = (parent / ".tachyon-sock-XXXXXX").string();
+  std::string dirTemplate = (parent / ".hotvane-sock-XXXXXX").string();
   if (::mkdtemp(dirTemplate.data()) == nullptr) {
     Error e = sysError(ErrorCode::IoError, "mkdtemp in " + parent.string());
     ::close(impl->listenFd);
@@ -570,4 +570,4 @@ uint32_t RawStreamServer::rejectedCount() const {
   return m_impl->rejected.load();
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

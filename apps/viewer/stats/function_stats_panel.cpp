@@ -15,7 +15,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace st = stats;
 using symbols::FunctionKey;
@@ -1138,4 +1138,4 @@ std::unique_ptr<IPanel> makeFunctionStatsPanel() {
   return std::make_unique<FunctionStatsPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

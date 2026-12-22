@@ -1,4 +1,4 @@
-// Writes a small valid .tachyon trace used as the mock backend's fixture.
+// Writes a small valid .hotvane trace used as the mock backend's fixture.
 #pragma once
 
 #include "trace/trace_writer.h"
@@ -7,7 +7,7 @@
 
 #include <filesystem>
 
-namespace tachyon::agent::testing_util {
+namespace hotvane::agent::testing_util {
 
 inline std::filesystem::path writeFixtureTrace(const std::filesystem::path& path) {
   trace::FileHeader h;
@@ -28,4 +28,4 @@ inline std::filesystem::path writeFixtureTrace(const std::filesystem::path& path
   return path;
 }
 
-}  // namespace tachyon::agent::testing_util
+}  // namespace hotvane::agent::testing_util

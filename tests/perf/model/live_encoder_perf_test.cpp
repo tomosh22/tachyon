@@ -12,7 +12,7 @@
 #include <cstdio>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 constexpr uint64_t kNs = 1'000'000'000ull;
@@ -85,4 +85,4 @@ TEST(LiveEncoderPerf, EncodesThirtySecondsOf16ThreadsAt8kHz) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

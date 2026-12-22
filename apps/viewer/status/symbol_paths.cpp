@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace fs = std::filesystem;
 
@@ -132,4 +132,4 @@ Result<void> validateSymbolPath(const fs::path& path) {
   return ok();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

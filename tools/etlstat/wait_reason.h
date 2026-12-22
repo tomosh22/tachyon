@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 enum class WaitCategory : uint8_t { Synchronization, Io, Memory, Preempted, Other };
 
@@ -15,4 +15,4 @@ WaitCategory waitCategory(int8_t reason);
 // Thread-safe: pure function.
 std::string_view waitCategoryName(WaitCategory category);
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

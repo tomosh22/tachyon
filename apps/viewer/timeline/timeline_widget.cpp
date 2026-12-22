@@ -16,7 +16,7 @@
 #include <limits>
 #include <map>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -2091,4 +2091,4 @@ void TimelineWidget::drawSection(ImDrawList* dl, const PanelContext& context, fl
   m_stats.markerTicks = ps.markerTicks;
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

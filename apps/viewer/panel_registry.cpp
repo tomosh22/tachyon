@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 bool PanelRegistry::add(std::unique_ptr<IPanel> panel, bool openByDefault) {
   if (!panel || find(panel->name()) != nullptr) return false;
@@ -17,4 +17,4 @@ PanelEntry* PanelRegistry::find(const std::string& name) {
   return nullptr;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

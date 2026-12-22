@@ -14,7 +14,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -37,7 +37,7 @@ class BlockingFlushBackend final : public capture::ICaptureBackend {
     ++stops;
     m_state = CaptureState::Done;
     capture::CaptureResult r;
-    r.tracePath = "stopped.tachyon";
+    r.tracePath = "stopped.hotvane";
     return r;
   }
   Result<capture::CaptureResult> flush(std::string name, uint32_t) override {
@@ -50,7 +50,7 @@ class BlockingFlushBackend final : public capture::ICaptureBackend {
     std::unique_lock lock(m_mutex);
     m_released.wait(lock, [&] { return m_open; });
     capture::CaptureResult r;
-    r.tracePath = name + ".tachyon";
+    r.tracePath = name + ".hotvane";
     return r;
   }
   CaptureState state() const override { return m_state; }
@@ -130,7 +130,7 @@ TEST(AgentConcurrency, OtherClientsAreServedWhileAFlushIsInFlight) {
 
   Client a = h.connect();
   Client b = h.connect();
-  auto start = a.call(h.startRequest("flush.tachyon", 64));
+  auto start = a.call(h.startRequest("flush.hotvane", 64));
   ASSERT_TRUE(start.ok() && start->ok);
 
   std::atomic<bool> flushOk{false};
@@ -148,7 +148,7 @@ TEST(AgentConcurrency, OtherClientsAreServedWhileAFlushIsInFlight) {
   auto status = b.call(StatusRequest{}, 3000);
   ASSERT_TRUE(status.ok());
   EXPECT_EQ(std::get<StatusBody>(status->body).state, CaptureState::Capturing);
-  auto second = b.call(h.startRequest("again.tachyon"), 3000);
+  auto second = b.call(h.startRequest("again.hotvane"), 3000);
   ASSERT_TRUE(second.ok());
   EXPECT_EQ(second->code, ErrorCode::Busy);
   FlushRequest other;
@@ -175,7 +175,7 @@ TEST(AgentConcurrency, StopWaitsForAFlushInsteadOfInterleavingWithIt) {
 
   Client a = h.connect();
   Client b = h.connect();
-  ASSERT_TRUE(a.call(h.startRequest("flush2.tachyon", 64))->ok);
+  ASSERT_TRUE(a.call(h.startRequest("flush2.hotvane", 64))->ok);
   std::thread flusher([&] {
     FlushRequest f;
     f.name = "hitch";
@@ -204,7 +204,7 @@ TEST(AgentConcurrency, StopWaitsForAFlushInsteadOfInterleavingWithIt) {
 
 TEST(AgentConcurrency, AClientThatFloodsRequestsAndNeverReadsDoesNotBlockStartAndStop) {
   TempDir fixtureDir;
-  const fs::path fixture = testing_util::writeFixtureTrace(fixtureDir.path() / "fixture.tachyon");
+  const fs::path fixture = testing_util::writeFixtureTrace(fixtureDir.path() / "fixture.hotvane");
   capture::MockBackendConfig cfg;
   cfg.fixture = fixture;
   cfg.captureDuration = std::chrono::milliseconds(60);
@@ -224,7 +224,7 @@ TEST(AgentConcurrency, AClientThatFloodsRequestsAndNeverReadsDoesNotBlockStartAn
   Client c = h.connect();
   for (int round = 0; round < 3; ++round) {
     const auto t0 = Clock::now();
-    auto start = c.call(h.startRequest("stall" + std::to_string(round) + ".tachyon"), 8000);
+    auto start = c.call(h.startRequest("stall" + std::to_string(round) + ".hotvane"), 8000);
     ASSERT_TRUE(start.ok()) << "start stalled in round " << round;
     ASSERT_TRUE(start->ok) << start->error;
     auto stop = c.call(StopRequest{}, 8000);
@@ -241,7 +241,7 @@ TEST(AgentConcurrency, AClientThatFloodsRequestsAndNeverReadsDoesNotBlockStartAn
                      8000)
                     .ok());
     EXPECT_LT(secondsSince(t0), 6.0);
-    EXPECT_TRUE(fs::exists(h.dir.path() / ("stall" + std::to_string(round) + ".tachyon")));
+    EXPECT_TRUE(fs::exists(h.dir.path() / ("stall" + std::to_string(round) + ".hotvane")));
   }
   stopFlood = true;
   (*flooder)->close();
@@ -249,4 +249,4 @@ TEST(AgentConcurrency, AClientThatFloodsRequestsAndNeverReadsDoesNotBlockStartAn
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

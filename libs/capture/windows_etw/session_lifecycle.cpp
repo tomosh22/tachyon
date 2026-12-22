@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 Error wrongPhase(ErrorCode code, const char* what, SessionPhase phase) {
@@ -69,4 +69,4 @@ void SessionLifecycle::stopFinished() {
   if (m_phase == SessionPhase::Stopping) m_phase = SessionPhase::Idle;
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

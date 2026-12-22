@@ -1,9 +1,9 @@
-// Help > About Tachyon: product version, build revision, and the third-party components with their licences.
+// Help > About Hotvane: product version, build revision, and the third-party components with their licences.
 #pragma once
 
 #include <span>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct ThirdPartyComponent {
   const char* name;
@@ -30,4 +30,4 @@ class AboutDialog {
   bool m_requestOpen = false;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -1,4 +1,4 @@
-// Runs the real binary end to end: `tachyon-testbed --scenario all --duration 5`.
+// Runs the real binary end to end: `hotvane-testbed --scenario all --duration 5`.
 #include <gtest/gtest.h>
 
 #include <chrono>
@@ -16,7 +16,7 @@
 #endif
 
 TEST(TestbedRunAll, AllScenariosForFiveSecondsExitCleanlyWithValidJson) {
-  const std::string command = std::string("\"") + TACHYON_TESTBED_EXE + "\" --scenario all --duration 5";
+  const std::string command = std::string("\"") + HOTVANE_TESTBED_EXE + "\" --scenario all --duration 5";
   const auto start = std::chrono::steady_clock::now();
   FILE* pipe = TB_POPEN(command.c_str(), "r");
   ASSERT_NE(pipe, nullptr);
@@ -31,7 +31,7 @@ TEST(TestbedRunAll, AllScenariosForFiveSecondsExitCleanlyWithValidJson) {
   EXPECT_LT(seconds, 10.0);
   const nlohmann::json j = nlohmann::json::parse(output, nullptr, /*allow_exceptions=*/false);
   ASSERT_FALSE(j.is_discarded()) << "stdout is not JSON: " << output.substr(0, 200);
-  const auto valid = tachyon::testbed::validateReportJson(j);
+  const auto valid = hotvane::testbed::validateReportJson(j);
   EXPECT_TRUE(valid.ok()) << (valid.ok() ? "" : valid.error().toString());
   EXPECT_EQ(j["scenarios"].size(), 9u);
 }

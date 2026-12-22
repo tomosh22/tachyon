@@ -5,7 +5,7 @@
 
 #include <cstring>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -123,7 +123,7 @@ TEST(ElfSymbolTable, RvasAreRelativeToTheLoadBias) {
 TEST(ElfFileOpen, ReportsMissingNonElfAndTruncatedFiles) {
   EXPECT_EQ(ElfFile::open("/nonexistent/definitely/not/here").error().code, ErrorCode::NotFound);
 
-  const auto dir = std::filesystem::temp_directory_path() / "tachyon-elf-open-test";
+  const auto dir = std::filesystem::temp_directory_path() / "hotvane-elf-open-test";
   std::filesystem::create_directories(dir);
   const auto text = dir / "text.bin";
   {
@@ -187,4 +187,4 @@ TEST(ElfFileOpen, CodeSymbolsCarrySizesAndSectionEnds) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

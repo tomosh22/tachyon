@@ -12,27 +12,27 @@
 
 #include <fstream>
 
-using namespace tachyon::viewer;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 TEST(CliArgs, ParsesPositionalConfigAndSelftest) {
-  const CliArgs a = parseCliArgs({"--config", "c.json", "trace.tachyon"});
+  const CliArgs a = parseCliArgs({"--config", "c.json", "trace.hotvane"});
   EXPECT_TRUE(a.error.empty());
-  EXPECT_EQ(a.openPath, fs::path("trace.tachyon"));
+  EXPECT_EQ(a.openPath, fs::path("trace.hotvane"));
   EXPECT_EQ(a.configPath, fs::path("c.json"));
   EXPECT_FALSE(a.selftestPath);
 
-  const CliArgs b = parseCliArgs({"--selftest", "t.tachyon"});
-  EXPECT_EQ(b.selftestPath, fs::path("t.tachyon"));
+  const CliArgs b = parseCliArgs({"--selftest", "t.hotvane"});
+  EXPECT_EQ(b.selftestPath, fs::path("t.hotvane"));
   EXPECT_TRUE(parseCliArgs({"-h"}).help);
 }
 
 TEST(CliArgs, DemoSelectIsAFlagForScreenshots) {  // WP-67e
-  EXPECT_FALSE(parseCliArgs({"t.tachyon"}).demoSelect);
-  const CliArgs a = parseCliArgs({"--demo-select", "t.tachyon"});
+  EXPECT_FALSE(parseCliArgs({"t.hotvane"}).demoSelect);
+  const CliArgs a = parseCliArgs({"--demo-select", "t.hotvane"});
   EXPECT_TRUE(a.error.empty());
   EXPECT_TRUE(a.demoSelect);
-  EXPECT_EQ(a.openPath, fs::path("t.tachyon"));
+  EXPECT_EQ(a.openPath, fs::path("t.hotvane"));
 }
 
 TEST(CliArgs, RejectsBadInput) {
@@ -68,22 +68,22 @@ TEST(CommandRegistry, MatchesAndRuns) {
 }
 
 TEST(FileBrowser, ListsDirectoriesFirstAndFiltersByExtension) {
-  const fs::path dir = fs::path(TACHYON_BINARY_DIR) / "viewer_listing_test";
+  const fs::path dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_listing_test";
   fs::remove_all(dir);
   fs::create_directories(dir / "zdir");
   fs::create_directories(dir / "Adir");
-  std::ofstream(dir / "b.tachyon") << "x";
-  std::ofstream(dir / "A.TACHYON") << "xy";
+  std::ofstream(dir / "b.hotvane") << "x";
+  std::ofstream(dir / "A.HOTVANE") << "xy";
   std::ofstream(dir / "c.txt") << "x";
 
-  const DirListing filtered = listDirectory(dir, ".tachyon");
+  const DirListing filtered = listDirectory(dir, ".hotvane");
   ASSERT_TRUE(filtered.error.empty());
   ASSERT_EQ(filtered.entries.size(), 4u);
   EXPECT_EQ(filtered.entries[0].name, "Adir");
   EXPECT_EQ(filtered.entries[1].name, "zdir");
-  EXPECT_EQ(filtered.entries[2].name, "A.TACHYON");
+  EXPECT_EQ(filtered.entries[2].name, "A.HOTVANE");
   EXPECT_EQ(filtered.entries[2].size, 2u);
-  EXPECT_EQ(filtered.entries[3].name, "b.tachyon");
+  EXPECT_EQ(filtered.entries[3].name, "b.hotvane");
 
   EXPECT_EQ(listDirectory(dir, "").entries.size(), 5u);
   EXPECT_FALSE(listDirectory(dir / "nope", "").error.empty());
@@ -105,11 +105,11 @@ TEST(ViewerPaths, SymbolCacheDirFollowsPlatformConventions) {
     };
   };
   EXPECT_EQ(symbolCacheDirFromEnv(env({{"XDG_CACHE_HOME", "/x"}, {"HOME", "/h"}}), false),
-            std::filesystem::path("/x/tachyon/symbols"));
+            std::filesystem::path("/x/hotvane/symbols"));
   EXPECT_EQ(symbolCacheDirFromEnv(env({{"HOME", "/h"}}), false),
-            std::filesystem::path("/h/.cache/tachyon/symbols"));
+            std::filesystem::path("/h/.cache/hotvane/symbols"));
   EXPECT_EQ(symbolCacheDirFromEnv(env({{"LOCALAPPDATA", "C:/L"}}), true),
-            std::filesystem::path("C:/L/Tachyon/symbols"));
+            std::filesystem::path("C:/L/Hotvane/symbols"));
   EXPECT_TRUE(symbolCacheDirFromEnv(env({}), false).empty());
   EXPECT_TRUE(symbolCacheDirFromEnv(env({}), true).empty());
   // No symbol servers unless configured.
@@ -117,21 +117,21 @@ TEST(ViewerPaths, SymbolCacheDirFollowsPlatformConventions) {
 }
 
 TEST(InstalledFiles, AreFoundBesideTheProgramDirectoryOnlyWhenTheyExist) {
-  const fs::path prefix = fs::path(::testing::TempDir()) / "tachyon_installed_files";
+  const fs::path prefix = fs::path(::testing::TempDir()) / "hotvane_installed_files";
   fs::remove_all(prefix);
   fs::create_directories(prefix / "bin");
   EXPECT_TRUE(installedSampleTrace(prefix / "bin").empty());
   EXPECT_TRUE(installedUserGuide({}).empty());
   fs::create_directories(prefix / "samples");
   fs::create_directories(prefix / "docs");
-  std::ofstream(prefix / "samples" / "frame-hitch.tachyon") << "x";
+  std::ofstream(prefix / "samples" / "frame-hitch.hotvane") << "x";
   std::ofstream(prefix / "docs" / "index.html") << "x";
-  EXPECT_EQ(installedSampleTrace(prefix / "bin"), prefix / "samples" / "frame-hitch.tachyon");
+  EXPECT_EQ(installedSampleTrace(prefix / "bin"), prefix / "samples" / "frame-hitch.hotvane");
   EXPECT_EQ(installedUserGuide(prefix / "bin"), prefix / "docs" / "index.html");
   fs::remove_all(prefix);
 }
 
 TEST(CliArgs, VersionIsAFlag) {
-  EXPECT_FALSE(parseCliArgs({"t.tachyon"}).version);
+  EXPECT_FALSE(parseCliArgs({"t.hotvane"}).version);
   EXPECT_TRUE(parseCliArgs({"--version"}).version);
 }

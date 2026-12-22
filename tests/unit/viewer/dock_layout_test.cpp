@@ -20,8 +20,8 @@
 #include <thread>
 #include <vector>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
@@ -35,13 +35,13 @@ AppOptions headless() {
   o.persist = false;
   o.pacing = false;
   o.autoConnectAgent = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "dock_layout_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "dock_layout_test_no_such_settings.json";
   return o;
 }
 
 // A fresh config directory (no settings.json, no imgui.ini) that is removed on scope exit.
 struct TempDir {
-  explicit TempDir(const char* name) : path(fs::path(TACHYON_BINARY_DIR) / name) {
+  explicit TempDir(const char* name) : path(fs::path(HOTVANE_BINARY_DIR) / name) {
     fs::remove_all(path);
     fs::create_directories(path);
   }
@@ -323,7 +323,7 @@ void expectReadableNameColumns(float w, float h) {
   App app(makeNullRenderer(w, h), headless());
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
-  app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   while (app.document() == nullptr || app.loading()) {
     ASSERT_LT(std::chrono::steady_clock::now(), deadline);
@@ -436,7 +436,7 @@ TEST(DockLayout, SessionTabStripSitsBetweenTheMenuBarAndTheDockspace) {
   App app(makeNullRenderer(1600.0f, 900.0f), headless());
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
-  app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   while (app.document() == nullptr || app.loading()) {
     ASSERT_LT(std::chrono::steady_clock::now(), deadline);
@@ -490,7 +490,7 @@ bool hasChildWindow(const char* parent, const char* childPart) {
 }
 
 void openTiny(App& app) {
-  app.openFile(fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   while (app.document() == nullptr || app.loading()) {
     ASSERT_LT(std::chrono::steady_clock::now(), deadline);

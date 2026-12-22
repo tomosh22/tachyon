@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace tachyon::analysis::detail {
+namespace hotvane::analysis::detail {
 
 struct EnumeratedInstances {
   // Per selected thread (ascending ThreadIdx), each thread's instances in time order.
@@ -27,4 +27,4 @@ Result<EnumeratedInstances> enumerateFunctionInstances(const QueryContext& ctx, 
 Result<EnumeratedInstances> enumerateScopeInstances(const QueryContext& ctx, const ResolvedFilter& rf,
                                                     StringIdx scopeId, Cancel cancel);
 
-}  // namespace tachyon::analysis::detail
+}  // namespace hotvane::analysis::detail

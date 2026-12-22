@@ -15,7 +15,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -37,7 +37,7 @@ struct Rig {
     cfg.drainInterval = std::chrono::milliseconds(2);
     AgentConfig ac;
     ac.backendName = "perf";
-    ac.agentAddress = "/run/user/1000/tachyon-agent.sock";
+    ac.agentAddress = "/run/user/1000/hotvane-agent.sock";
     ac.elevated = true;
     agent = std::make_unique<Agent>(std::make_unique<capture::LinuxPerfBackend>(cfg), ac);
     agent->setEventSink([this](const Event& e) {
@@ -84,15 +84,15 @@ struct Rig {
     s.exe = "/bin/sh";
     s.args = {"-c", script};
     s.cwd = dir.path().string();
-    s.out_path = (dir.path() / "out.tachyon").string();
+    s.out_path = (dir.path() / "out.hotvane").string();
     return s;
   }
 };
 
 TEST(AgentPerf, LaunchInjectsTheAgentAddressAndTheFinishedTargetEndsTheCapture) {
   Rig rig;
-  StartRequest s = rig.shell("printf '%s|%s' \"$TACHYON_AGENT_PIPE\" \"$USER_VAR\" > env.txt");
-  s.env = {{"USER_VAR", "hello"}, {"TACHYON_AGENT_PIPE", "to-be-overridden"}};
+  StartRequest s = rig.shell("printf '%s|%s' \"$HOTVANE_AGENT_PIPE\" \"$USER_VAR\" > env.txt");
+  s.env = {{"USER_VAR", "hello"}, {"HOTVANE_AGENT_PIPE", "to-be-overridden"}};
   const Response started = rig.call(s);
   ASSERT_TRUE(started.ok) << started.error;
 
@@ -106,7 +106,7 @@ TEST(AgentPerf, LaunchInjectsTheAgentAddressAndTheFinishedTargetEndsTheCapture) 
 
   std::ifstream in(rig.dir.path() / "env.txt");
   std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-  EXPECT_EQ(text, "/run/user/1000/tachyon-agent.sock|hello") << "the agent address replaces the user's value";
+  EXPECT_EQ(text, "/run/user/1000/hotvane-agent.sock|hello") << "the agent address replaces the user's value";
 }
 
 TEST(AgentPerf, DeferredLaunchStartsOnTheSecondStartAndStopEndsIt) {
@@ -166,7 +166,7 @@ TEST(AgentPerf, StartFailuresMapToProtocolCodes) {
   rig.fake->sys.paranoid = 4;
   StartRequest sys;
   sys.mode = capture::CaptureMode::System;
-  sys.out_path = (rig.dir.path() / "sys.tachyon").string();
+  sys.out_path = (rig.dir.path() / "sys.hotvane").string();
   const Response denied = rig.call(sys);
   EXPECT_FALSE(denied.ok);
   EXPECT_EQ(denied.code, ErrorCode::NoPrivilege) << "the agent's checkPrivileges probe reports ENOPRIV";
@@ -195,4 +195,4 @@ TEST(AgentPerf, CancelStopsAndDeletesTheOutput) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

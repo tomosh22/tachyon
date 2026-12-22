@@ -5,7 +5,7 @@
 #include <cerrno>
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -23,7 +23,7 @@
 #include <string>
 #endif
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 
 bool parseSocketOwnerUid(const std::string& text, uint32_t& uid) {
   if (text.empty() || text.size() > 10) return false;
@@ -45,7 +45,7 @@ bool socketOwnerFromEnvironment(bool isRoot, const char* pkexecUid, const char* 
   return false;
 }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 bool hasCapturePrivileges() {
   HANDLE token = nullptr;
@@ -95,4 +95,4 @@ control::SocketOwner socketOwnerForUid(uint32_t uid) {
 
 #endif
 
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

@@ -5,7 +5,7 @@
 #include <fstream>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -218,4 +218,4 @@ bool constantTimeEquals(std::string_view a, std::string_view b) {
   return diff == 0;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

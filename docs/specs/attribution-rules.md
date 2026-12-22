@@ -37,7 +37,7 @@
 
 ## Fibers and locks (WP-53)
 - A fiber starts running at `switch_end`. Register only creates its lane. Unregister ends the fiber's open scopes, which are flagged unterminated. At an equal ts, End events at the head of the tie group go first, then fiber events, then the other scope events. With no fiber running, scope events go to the thread's own lane. Pieces exclude switched-out time. `scopeStats` and `lockSummary` report wall time (end − begin).
-- A lock wait is a scope with colour `0x4C4F43FF` (`TACHYON_LOCK_COLOR_SENTINEL`). Its address is parsed from the scope data as hex; unparsable data is counted in `unparsedWaits`. The name is the scope id unless the id is the reserved `"Tachyon.LockAcquire"`. `contentionCount` counts every acquire, including zero-length ones.
+- A lock wait is a scope with colour `0x4C4F43FF` (`HOTVANE_LOCK_COLOR_SENTINEL`). Its address is parsed from the scope data as hex; unparsable data is counted in `unparsedWaits`. The name is the scope id unless the id is the reserved `"Hotvane.LockAcquire"`. `contentionCount` counts every acquire, including zero-length ones.
 
 ## Changelog
 - 2026-10-25 (WP-04 review, WP-31, WP-53): Unknown-before-first-event rule, rule-4 metadata, rule-5 monotonic placement, thread-state edge cases, fiber and lock rules.

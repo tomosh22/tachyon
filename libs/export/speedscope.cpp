@@ -11,7 +11,7 @@
 #include <string_view>
 #include <unordered_map>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 
 namespace {
 
@@ -275,9 +275,9 @@ Result<ExportStats> exportSpeedscope(const QueryContext& ctx, const analysis::Fi
   w.key("$schema");
   w.value("https://www.speedscope.app/file-format-schema.json");
   w.key("name");
-  w.value("Tachyon trace");
+  w.value("Hotvane trace");
   w.key("exporter");
-  w.value("tachyon-cli export (WP-63)");
+  w.value("hotvane-cli export (WP-63)");
   w.key("profiles");
   w.beginArray();
 
@@ -355,4 +355,4 @@ Result<ExportStats> exportSpeedscope(const QueryContext& ctx, const analysis::Fi
   return stats;
 }
 
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

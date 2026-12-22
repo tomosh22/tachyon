@@ -22,7 +22,7 @@
 #include <random>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 using namespace etlconvert;
@@ -174,4 +174,4 @@ TEST(EtwLivePerf, DecodePathSustainsASixteenCoreCaptureOnAQuarterOfACore) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

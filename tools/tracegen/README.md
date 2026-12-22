@@ -4,17 +4,17 @@
 
 | file | content |
 |---|---|
-| `<name>.tachyon` | the trace, written through `TraceWriter` (streaming, bounded memory) |
+| `<name>.hotvane` | the trace, written through `TraceWriter` (streaming, bounded memory) |
 | `<name>.symbols.json` | fake symbol tables for every module (consumed by `JsonSymbolProvider`, WP-20) |
-| `<name>.expected.json` | expected analysis results (`tachyon-expected-1`), used by WP-30..36 and WP-53 tests |
+| `<name>.expected.json` | expected analysis results (`hotvane-expected-1`), used by WP-30..36 and WP-53 tests |
 
 ```
 tracegen [--out-dir DIR] [--no-verify] [--manifest FILE] scenario.json...
 ```
 
-The outputs are ordinary traces. Open `<name>.tachyon` in the viewer
-(`tachyon-viewer build/linux-release/fixtures/medium.tachyon`) or run `tachyon-report` on it; the viewer and the
-report tool pick up a `<name>.symbols.json` next to the trace for function names, while `tachyon-cli export` needs
+The outputs are ordinary traces. Open `<name>.hotvane` in the viewer
+(`hotvane-viewer build/linux-release/fixtures/medium.hotvane`) or run `hotvane-report` on it; the viewer and the
+report tool pick up a `<name>.symbols.json` next to the trace for function names, while `hotvane-cli export` needs
 `--symbols <name>.symbols.json`. The fixtures: `tiny` (2 threads, 1 s), `medium` (16 threads, 60 s, 7.5 M samples),
 `scopes` (instrumentation scopes), `fibers`, `frames` (frame marks with a planted hitch), `recursion`, `partial` and
 `partial_torn` (unfinalized traces); `large` (64 threads x 10 min) is opt-in. To make your own, write a scenario and
@@ -22,7 +22,7 @@ run `tracegen --out-dir /tmp/out my-scenario.json`.
 
 Every run computes the expected results two ways and **fails** if they disagree (integers exact, floats 1e-9
 relative): (a) *analytically*, from the scenario and generation bookkeeping; (b) by a *brute-force reference*
-(`reference.cpp`) that re-reads the emitted `.tachyon` with `TraceReader` plus the `.symbols.json`, and applies
+(`reference.cpp`) that re-reads the emitted `.hotvane` with `TraceReader` plus the `.symbols.json`, and applies
 the Part 3.8 rules naively. On a mismatch both documents are kept as `<name>.analytic.json` and
 `<name>.reference.json` for diffing. `--no-verify` skips (b).
 
@@ -32,13 +32,13 @@ the Part 3.8 rules naively. On a mismatch both documents are kept as `<name>.ana
   PRNG (splitmix64 seeding xoshiro256**) with integer-only range mapping, no `std::*_distribution`, no
   floating-point accumulation, and no unordered-container iteration in anything written to disk.
 * Fixture binaries are not committed (no Git LFS). `tests/fixtures/tracegen/` holds the scenario JSON files and
-  `manifest.json` with the SHA-256 of each generated `.tachyon`, `.expected.json` and `.symbols.json`.
+  `manifest.json` with the SHA-256 of each generated `.hotvane`, `.expected.json` and `.symbols.json`.
   `tests/unit/tracegen/manifest_test.cpp` regenerates every scenario and checks the hashes (also on Windows CI).
 * After an intentional change to the generator or a scenario, refresh the manifest:
   `tracegen --out-dir <dir> --manifest tests/fixtures/tracegen/manifest.json tests/fixtures/tracegen/{tiny,medium,scopes,fibers,frames,recursion,partial,partial_torn}.json`
   (the manifest lists exactly those eight; `large` has none).
-* CMake: target `tachyon_fixtures` (part of ALL when tests are enabled) writes `tiny medium scopes fibers frames
-  recursion partial partial_torn` to `${TACHYON_GENERATED_FIXTURE_DIR}` (`<build>/fixtures`). `tachyon_fixtures_large`
+* CMake: target `hotvane_fixtures` (part of ALL when tests are enabled) writes `tiny medium scopes fibers frames
+  recursion partial partial_torn` to `${HOTVANE_GENERATED_FIXTURE_DIR}` (`<build>/fixtures`). `hotvane_fixtures_large`
   (opt-in) writes `large` (64 threads x 600 s, about 300 M samples, about 650 MiB).
 
 ## Scenario JSON
@@ -201,7 +201,7 @@ records of the complete chunks only (all context switches and ready events, minu
   are emitted per continuous run, and empty segments are dropped.
 * **Frames.** Frame `i` of a (thread, name) series is `[mark_i, mark_{i+1})`; the last mark starts no frame.
 
-## expected.json (`tachyon-expected-1`)
+## expected.json (`hotvane-expected-1`)
 
 Keys are sorted; all times are absolute trace-clock ticks; all counts and ticks are integers.
 
@@ -233,7 +233,7 @@ Function names are `"<module>!<function>"` or `"<unmapped>!0x<addr>"`. Inclusive
 when a function repeats in the stack (rule 2); exclusive time goes to the leaf frame (rule 3, physical function; inline
 expansion is not part of `functions`).
 
-## symbols.json (`tachyon-symbols-1`)
+## symbols.json (`hotvane-symbols-1`)
 
 ```
 { schema, scenario,

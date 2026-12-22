@@ -15,11 +15,11 @@
 #include <filesystem>
 #include <vector>
 
-#ifndef TACHYON_TESTBED_EXE
-#error "TACHYON_TESTBED_EXE must be defined by the build"
+#ifndef HOTVANE_TESTBED_EXE
+#error "HOTVANE_TESTBED_EXE must be defined by the build"
 #endif
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -79,7 +79,7 @@ double resolveAll(DwarfSymbolProvider& p, Subject& s) {
 
 TEST(DwarfPerf, ResolveOneMillionRvasAcrossTestbedAndLibc) {
   std::vector<Subject> subjects;
-  subjects.push_back(Subject{fs::path(TACHYON_TESTBED_EXE), 0, {}, 0});
+  subjects.push_back(Subject{fs::path(HOTVANE_TESTBED_EXE), 0, {}, 0});
   for (const char* libc :
        {"/lib/x86_64-linux-gnu/libc.so.6", "/usr/lib/x86_64-linux-gnu/libc.so.6", "/lib64/libc.so.6"}) {
     std::error_code ec;
@@ -136,4 +136,4 @@ TEST(DwarfPerf, ResolveOneMillionRvasAcrossTestbedAndLibc) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

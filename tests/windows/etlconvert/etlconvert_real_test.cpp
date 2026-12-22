@@ -1,5 +1,5 @@
-// Windows-only: records ~3 s of a real kernel ETW session while tachyon-testbed runs its "spin" scenario,
-// converts the ETL with EtlConverter::convert and checks the resulting .tachyon file. Skipped when the
+// Windows-only: records ~3 s of a real kernel ETW session while hotvane-testbed runs its "spin" scenario,
+// converts the ETL with EtlConverter::convert and checks the resulting .hotvane file. Skipped when the
 // process cannot start a kernel session (not elevated).
 //
 // hot_a / hot_b / hot_c ranking: the testbed exe is mapped through DbgHelp (SymFromAddr on the PDB that sits
@@ -9,7 +9,7 @@
 // package.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -41,7 +41,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 std::string lower(std::string s) {
@@ -111,10 +111,10 @@ class Tee {
 
 TEST(EtlConvertWindows, ConvertsRealTestbedEtl) {
   Tee out;
-  const std::filesystem::path exe = TACHYON_TESTBED_EXE;
+  const std::filesystem::path exe = HOTVANE_TESTBED_EXE;
   ASSERT_TRUE(std::filesystem::exists(exe)) << exe;
-  const std::filesystem::path etl = std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_real.etl";
-  const std::filesystem::path outFile = std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_real.tachyon";
+  const std::filesystem::path etl = std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_real.etl";
+  const std::filesystem::path outFile = std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_real.hotvane";
   std::error_code ec;
   std::filesystem::remove(etl, ec);
   std::filesystem::remove(outFile, ec);
@@ -230,7 +230,7 @@ TEST(EtlConvertWindows, ConvertsRealTestbedEtl) {
   for (size_t i = 0; i < modules->size(); ++i) {
     const trace::ModuleInfo& m = (*modules)[i];
     if (m.id_kind == trace::kModuleIdPdb) ++rsds;
-    if (m.pid == pid && endsWith(lower(std::string(strs.get(m.path))), "tachyon-testbed.exe")) {
+    if (m.pid == pid && endsWith(lower(std::string(strs.get(m.path))), "hotvane-testbed.exe")) {
       testbedModule = &m;
       testbedModuleIdx = static_cast<uint32_t>(i);
     }
@@ -257,7 +257,7 @@ TEST(EtlConvertWindows, ConvertsRealTestbedEtl) {
     ++inExe;
     byName[names.nameOf(leaf.addr_or_rva)]++;
   }
-  out << "[etlconvert] leaf samples in tachyon-testbed.exe: " << inExe << " of " << samples->size() << "\n";
+  out << "[etlconvert] leaf samples in hotvane-testbed.exe: " << inExe << " of " << samples->size() << "\n";
   EXPECT_GT(inExe, samples->size() / 4);
   std::vector<std::pair<uint64_t, std::string>> ranked;
   for (const auto& [name, n] : byName) ranked.emplace_back(n, name);
@@ -285,12 +285,12 @@ TEST(EtlConvertWindows, ConvertsRealTestbedEtl) {
   }
 
   RecordProperty("summary", out.text());
-  std::ofstream(std::filesystem::path(TACHYON_BINARY_DIR) / "etlconvert_real_summary.txt") << out.text();
+  std::ofstream(std::filesystem::path(HOTVANE_BINARY_DIR) / "etlconvert_real_summary.txt") << out.text();
   std::filesystem::remove(etl, ec);
   std::filesystem::remove(outFile, ec);
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

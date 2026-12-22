@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 using namespace testing;
@@ -40,7 +40,7 @@ Result<ConvertStats> run(const ConvertOptions& o, const char* name) {
 TEST(TargetIntervals, PlainTargetPidKeepsTheReusedPidsSamples) {
   ConvertOptions o = baseOptions();
   o.targetPids = {100};
-  auto st = run(o, "tachyon_interval_plain.tachyon");
+  auto st = run(o, "hotvane_interval_plain.hotvane");
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 5u) << "the unscoped pid list cannot tell the two processes apart";
 }
@@ -48,7 +48,7 @@ TEST(TargetIntervals, PlainTargetPidKeepsTheReusedPidsSamples) {
 TEST(TargetIntervals, IntervalDropsSamplesOfTheUnrelatedProcessThatReusesThePid) {
   ConvertOptions o = baseOptions();
   o.targetIntervals = {{100, 0, 2000}};
-  auto st = run(o, "tachyon_interval_scoped.tachyon");
+  auto st = run(o, "hotvane_interval_scoped.hotvane");
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 2u);
   EXPECT_EQ(st->samplesDropped, 3u);
@@ -57,7 +57,7 @@ TEST(TargetIntervals, IntervalDropsSamplesOfTheUnrelatedProcessThatReusesThePid)
 TEST(TargetIntervals, SeveralIntervalsOfOnePidAndOpenEnds) {
   ConvertOptions o = baseOptions();
   o.targetIntervals = {{100, 0, 1200}, {100, 4400, ~uint64_t{0}}};
-  auto st = run(o, "tachyon_interval_multi.tachyon");
+  auto st = run(o, "hotvane_interval_multi.hotvane");
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 3u);  // t=1000, 4500, 4600
 }
@@ -65,10 +65,10 @@ TEST(TargetIntervals, SeveralIntervalsOfOnePidAndOpenEnds) {
 TEST(TargetIntervals, IntervalsOnlyBehavesAsProcessModeNotSystemMode) {
   ConvertOptions o = baseOptions();
   o.targetIntervals = {{999, 0, 10}};  // nothing in the scenario
-  auto st = run(o, "tachyon_interval_none.tachyon");
+  auto st = run(o, "hotvane_interval_none.hotvane");
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 0u) << "a non-empty interval list is a target filter, not 'keep everything'";
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

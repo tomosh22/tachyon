@@ -13,7 +13,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 using namespace detail;
 
@@ -381,4 +381,4 @@ Result<std::vector<FrameSummary>> slowestFrames(const QueryContext& ctx, const F
   return **r;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

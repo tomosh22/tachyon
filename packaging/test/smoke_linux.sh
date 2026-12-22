@@ -6,7 +6,7 @@
 set -euo pipefail
 deb=$(readlink -f "$1") tgz=$(readlink -f "$2")
 here=$(dirname "$(readlink -f "$0")")
-prefix=/opt/tachyon-profiler
+prefix=/opt/hotvane
 work=$(mktemp -d)
 agent_pid=
 step() { echo; echo "== $*"; }
@@ -23,18 +23,18 @@ cat > demo.sh <<'EOF'
 #!/bin/sh
 id -u > uid
 echo "$HOME" > home
-exec tachyon-testbed --scenario spin --duration 3
+exec hotvane-testbed --scenario spin --duration 3
 EOF
 chmod +x demo.sh
 
 # Records the demo program and checks what came out. $1: name of the trace.
 record() {
-  tachyon-cli capture --launch ./demo.sh --duration 10 --connect-timeout-ms 10000 --out "$1.tachyon" || fail "capture"
+  hotvane-cli capture --launch ./demo.sh --duration 10 --connect-timeout-ms 10000 --out "$1.hotvane" || fail "capture"
   [ "$(cat uid)" = "$(id -u)" ] || fail "the launched program ran as uid $(cat uid)"
   [ "$(cat home)" = "$HOME" ] || fail "the launched program had HOME=$(cat home)"
-  [ "$(stat -c %u "$1.tachyon")" = "$(id -u)" ] || fail "the trace belongs to $(stat -c %U "$1.tachyon")"
+  [ "$(stat -c %u "$1.hotvane")" = "$(id -u)" ] || fail "the trace belongs to $(stat -c %U "$1.hotvane")"
   [ -z "$(find . -name '*.perfspool' -o -name '*.inst')" ] || fail "raw files were left behind"
-  tachyon-report "$1.tachyon" --out "$1.md"
+  hotvane-report "$1.hotvane" --out "$1.md"
   grep -m1 hot_a "$1.md" || fail "hot_a is missing in the report"
 }
 
@@ -44,44 +44,44 @@ version=$(dpkg-deb -f "$deb" Version)
 
 step "programs start and agree on the version ($version)"
 for p in agent cli report viewer; do
-  tachyon-$p --version | tee v.txt
-  grep -q " $version " v.txt || fail "tachyon-$p has another version"
+  hotvane-$p --version | tee v.txt
+  grep -q " $version " v.txt || fail "hotvane-$p has another version"
 done
-desktop-file-validate /usr/share/applications/tachyon-profiler.desktop
+desktop-file-validate /usr/share/applications/hotvane.desktop
 
 step "the sample opens"
-tachyon-viewer --selftest $prefix/samples/frame-hitch.tachyon
-tachyon-report $prefix/samples/frame-hitch.tachyon --format md > sample.md
+hotvane-viewer --selftest $prefix/samples/frame-hitch.hotvane
+hotvane-report $prefix/samples/frame-hitch.hotvane --format md > sample.md
 [ -s $prefix/docs/index.html ] || fail "no documentation"
 [ -s $prefix/THIRD_PARTY_NOTICES.txt ] || fail "no licence notices"
 
 step "a project builds against the SDK"
 cmake -S "$here/sdk_consumer" -B sdk -DCMAKE_PREFIX_PATH=$prefix/sdk -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build sdk
-TACHYON_SIDECAR=$work/static.tachyon-inst sdk/consumer_static
-TACHYON_SIDECAR=$work/shared.tachyon-inst sdk/consumer_shared
-[ -s static.tachyon-inst ] && [ -s shared.tachyon-inst ] || fail "the SDK recorded nothing"
+HOTVANE_SIDECAR=$work/static.hotvane-inst sdk/consumer_static
+HOTVANE_SIDECAR=$work/shared.hotvane-inst sdk/consumer_shared
+[ -s static.hotvane-inst ] && [ -s shared.hotvane-inst ] || fail "the SDK recorded nothing"
 
-step "capture through 'sudo tachyon-agent'"
-sudo tachyon-agent > agent.log 2>&1 &
+step "capture through 'sudo hotvane-agent'"
+sudo hotvane-agent > agent.log 2>&1 &
 agent_pid=$!
 record sudo || { cat agent.log; exit 1; }
 sudo pkill -INT -P $agent_pid; wait $agent_pid || true; agent_pid=
 
-step "capture without a password after tachyon-enable-capture"
-sudo tachyon-enable-capture
-sg tachyon -c "tachyon-agent > agent2.log 2>&1 & echo \$! > pid"
+step "capture without a password after hotvane-enable-capture"
+sudo hotvane-enable-capture
+sg hotvane -c "hotvane-agent > agent2.log 2>&1 & echo \$! > pid"
 record group || { cat agent2.log; exit 1; }
 kill -INT "$(cat pid)"
-sg tachyon -c "cat /sys/kernel/tracing/events/sched/sched_switch/id" >/dev/null || fail "tracefs is not shared"
-sudo tachyon-enable-capture --disable
+sg hotvane -c "cat /sys/kernel/tracing/events/sched/sched_switch/id" >/dev/null || fail "tracefs is not shared"
+sudo hotvane-enable-capture --disable
 
 step "the archive runs without installation"
 mkdir archive && tar -xzf "$tgz" -C archive --strip-components=1
-archive/bin/tachyon-viewer --selftest archive/samples/frame-hitch.tachyon
+archive/bin/hotvane-viewer --selftest archive/samples/frame-hitch.hotvane
 
 step "uninstall"
-sudo apt-get purge -y tachyon-profiler >/dev/null
+sudo apt-get purge -y hotvane >/dev/null
 [ ! -e $prefix ] || fail "$(find $prefix) is still there"
-[ ! -e /usr/bin/tachyon-viewer ] || fail "/usr/bin/tachyon-viewer is still there"
+[ ! -e /usr/bin/hotvane-viewer ] || fail "/usr/bin/hotvane-viewer is still there"
 echo; echo "smoke test passed"

@@ -26,7 +26,7 @@
 #include <sstream>
 #include <unordered_map>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 namespace {
 
@@ -168,13 +168,13 @@ std::string jsonEscape(const std::string& in) {
 // started with ClientContext = 1, i.e. QueryPerformanceCounter ticks, and the MSVC STL's steady_clock is the
 // same counter (scaled to nanoseconds, same epoch). `out` is now in seconds of that clock.
 bool localClockSeconds(uint32_t platform, double& out) {
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   if (platform != trace::kPlatformLinux) return false;
   timespec ts{};
   if (clock_gettime(CLOCK_MONOTONIC_RAW, &ts) != 0) return false;
   out = static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) / 1e9;
   return true;
-#elif TACHYON_PLATFORM_WINDOWS
+#elif HOTVANE_PLATFORM_WINDOWS
   if (platform != trace::kPlatformWindows) return false;
   out = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
   return true;
@@ -236,7 +236,7 @@ int runLive(const std::vector<std::string>& args, bool json, std::ostream& out, 
     if (json)
       out << "{\"ok\":false,\"code\":\"EUSAGE\",\"error\":\"" << jsonEscape(e) << "\"}\n";
     else
-      err << "tachyon-cli: " << e << "\n";
+      err << "hotvane-cli: " << e << "\n";
     return kExitUsage;
   }
   auto fail = [&](const char* code, const std::string& message, int exitCode) {
@@ -253,7 +253,7 @@ int runLive(const std::vector<std::string>& args, bool json, std::ostream& out, 
     std::filesystem::path tokenFile =
         a.tokenFile.empty() ? tokenFileFromEnvironment() : std::filesystem::path(a.tokenFile);
     if (tokenFile.empty())
-      return fail("EUSAGE", "a tcp:// agent needs --token-file FILE (or $TACHYON_AGENT_TOKEN_FILE)",
+      return fail("EUSAGE", "a tcp:// agent needs --token-file FILE (or $HOTVANE_AGENT_TOKEN_FILE)",
                   kExitUsage);
     auto loaded = loadTokenFile(tokenFile, 1);
     if (!loaded.ok()) return fail("EUSAGE", loaded.error().message, kExitUsage);
@@ -423,4 +423,4 @@ int runLive(const std::vector<std::string>& args, bool json, std::ostream& out, 
   return kExitOk;
 }
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

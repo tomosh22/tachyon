@@ -9,7 +9,7 @@
 #include <cstring>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::Thread;
@@ -455,4 +455,4 @@ TEST(ThreadStatesEdge, IdenticalResultsForAnyWorkerCount) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -11,13 +11,13 @@
 #include <map>
 #include <string>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::TraceModel;
 
 std::filesystem::path generated(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 struct Prepared {
@@ -25,7 +25,7 @@ struct Prepared {
       : svc(std::vector<std::string>{}, std::filesystem::path{}) {
     model::LoadOptions opt;
     opt.prefixFraction = fraction;
-    auto r = TraceModel::load(generated(name + ".tachyon"), opt);
+    auto r = TraceModel::load(generated(name + ".hotvane"), opt);
     EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
     if (r.ok()) m = std::move(*r);
     EXPECT_TRUE(buildThreadStates(m).ok());
@@ -158,4 +158,4 @@ TEST(StreamingQueries, TheLodOfAPreviewCoversItsRangeAndTheCompleteOneTheWholeCa
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 namespace {
 
@@ -107,4 +107,4 @@ ArrowHead arrowHead(Vec2 from, Vec2 to, float size) {
   return h;
 }
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

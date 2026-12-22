@@ -1,7 +1,7 @@
 // Named pipe transport (Windows). Overlapped I/O so that close() can interrupt blocked operations.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "control/framed_connection.h"
 #include "control/pipe_names.h"
@@ -23,7 +23,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -261,8 +261,8 @@ class PipeListener final : public IListener {
 std::string defaultAgentAddress(int64_t) {
   char* env = nullptr;
   size_t len = 0;
-  std::string result = R"(\\.\pipe\tachyon-agent)";
-  if (_dupenv_s(&env, &len, "TACHYON_AGENT_PIPE") == 0 && env != nullptr) {
+  std::string result = R"(\\.\pipe\hotvane-agent)";
+  if (_dupenv_s(&env, &len, "HOTVANE_AGENT_PIPE") == 0 && env != nullptr) {
     if (*env != '\0') result = env;
     free(env);
   }
@@ -279,7 +279,7 @@ Result<void> applySocketOwner(const std::string&, const SocketOwner&) {
 
 Result<std::unique_ptr<IListener>> listenOn(const std::string& address, const SocketOwner&) {
   if (isTcpAddress(address)) {
-    TACHYON_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
+    HOTVANE_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
     return listenTcp(endpoint);
   }
   auto security = std::make_unique<PipeSecurity>();
@@ -296,7 +296,7 @@ Result<std::unique_ptr<IListener>> listenOn(const std::string& address, const So
 
 Result<std::unique_ptr<IConnection>> connectTo(const std::string& address) {
   if (isTcpAddress(address)) {
-    TACHYON_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
+    HOTVANE_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
     return connectTcp(endpoint);
   }
   // ERROR_PIPE_BUSY: every instance is connected, or the server is between accepting a client and creating
@@ -321,6 +321,6 @@ Result<std::unique_ptr<IConnection>> connectTo(const std::string& address) {
   return makeError(ErrorCode::Busy, "pipe busy: " + address);
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

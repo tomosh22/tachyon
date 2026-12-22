@@ -19,7 +19,7 @@
 #include <string>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -220,9 +220,9 @@ TEST(ScopeBlendPerf, ColdFiberAwareBlendedQueryOnOneMillionScopes) {
 }
 
 TEST(ScopeBlendPerf, ScopesFixtureBlendedVersusUnblended) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  if (!std::filesystem::exists(dir / "scopes.tachyon")) GTEST_SKIP() << "scopes fixture not generated";
-  auto r = model::TraceModel::load(dir / "scopes.tachyon");
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  if (!std::filesystem::exists(dir / "scopes.hotvane")) GTEST_SKIP() << "scopes fixture not generated";
+  auto r = model::TraceModel::load(dir / "scopes.hotvane");
   ASSERT_TRUE(r.ok());
   model::TraceModel m = std::move(*r);
   ASSERT_TRUE(buildThreadStates(m).ok());
@@ -311,4 +311,4 @@ TEST(ScopeBlendPerf, FibersWithManySwitchesPairQuickly) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

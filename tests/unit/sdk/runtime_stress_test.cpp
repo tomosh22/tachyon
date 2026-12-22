@@ -3,7 +3,7 @@
 // for corruption, per-thread sequence order, Begin/End matching, and exact accounting of drops.
 #include "runtime_fixture.h"
 
-#include <tachyon/tachyon.h>
+#include <hotvane/hotvane.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -14,18 +14,18 @@
 #include <string>
 #include <thread>
 
-#ifndef TACHYON_STRESS_SCOPES_PER_THREAD
-#define TACHYON_STRESS_SCOPES_PER_THREAD 1000000
+#ifndef HOTVANE_STRESS_SCOPES_PER_THREAD
+#define HOTVANE_STRESS_SCOPES_PER_THREAD 1000000
 #endif
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 using inst::FrameType;
 using sdk_testing::RuntimeTest;
 
 constexpr int kThreads = 16;
-constexpr int kOuterPerThread = TACHYON_STRESS_SCOPES_PER_THREAD;
+constexpr int kOuterPerThread = HOTVANE_STRESS_SCOPES_PER_THREAD;
 
 struct PerTid {
   int threadIndex = -1;
@@ -144,13 +144,13 @@ class StreamValidator {
 TEST(RuntimeStress, SixteenThreadsNoCorruptionAndExactAccounting) {
   struct Restore {
     ~Restore() {
-      Tachyon_Internal_Restart();
-      sdk_testing::setEnv("TACHYON_AGENT_PIPE", "no-such-agent-for-sdk-tests");
-      sdk_testing::setEnv("TACHYON_SIDECAR", "sdk_tests.tachyon-inst");
+      Hotvane_Internal_Restart();
+      sdk_testing::setEnv("HOTVANE_AGENT_PIPE", "no-such-agent-for-sdk-tests");
+      sdk_testing::setEnv("HOTVANE_SIDECAR", "sdk_tests.hotvane-inst");
     }
   } restore;
-  sdk_testing::unsetEnv("TACHYON_DISABLE");
-  sdk_testing::unsetEnv("TACHYON_RING_KB");
+  sdk_testing::unsetEnv("HOTVANE_DISABLE");
+  sdk_testing::unsetEnv("HOTVANE_RING_KB");
 
   StreamValidator validator;
   std::mutex validatorMutex;  // one connection => one reader thread, but keep it explicit
@@ -160,10 +160,10 @@ TEST(RuntimeStress, SixteenThreadsNoCorruptionAndExactAccounting) {
                                                           validator.feed(data, size);
                                                         });
   ASSERT_TRUE(agent->ok());
-  sdk_testing::setEnv("TACHYON_AGENT_PIPE", agent->address());
-  sdk_testing::setEnv("TACHYON_SIDECAR", "off");
-  Tachyon_Internal_Restart();
-  ASSERT_EQ(Tachyon_Internal_WaitReady(5000), 1);
+  sdk_testing::setEnv("HOTVANE_AGENT_PIPE", agent->address());
+  sdk_testing::setEnv("HOTVANE_SIDECAR", "off");
+  Hotvane_Internal_Restart();
+  ASSERT_EQ(Hotvane_Internal_WaitReady(5000), 1);
 
   struct Emitted {
     uint32_t tid = 0;
@@ -181,15 +181,15 @@ TEST(RuntimeStress, SixteenThreadsNoCorruptionAndExactAccounting) {
       char buf[48];
       for (int i = 0; i < kOuterPerThread; ++i) {
         std::snprintf(buf, sizeof(buf), "t%d-%llu", t, static_cast<unsigned long long>(++seq));
-        Tachyon_BeginEvent("stress-outer", buf, 0);
+        Hotvane_BeginEvent("stress-outer", buf, 0);
         ++scopes;
         if (i % 4 == 0) {
           std::snprintf(buf, sizeof(buf), "t%d-%llu", t, static_cast<unsigned long long>(++seq));
-          Tachyon_BeginEvent("stress-inner", buf, 0);
+          Hotvane_BeginEvent("stress-inner", buf, 0);
           ++scopes;
-          (void)Tachyon_EndEvent();
+          (void)Hotvane_EndEvent();
         }
-        (void)Tachyon_EndEvent();
+        (void)Hotvane_EndEvent();
         if ((i & 255) == 255)
           std::this_thread::yield();  // let the single drain thread compete with 16 producers
       }
@@ -199,7 +199,7 @@ TEST(RuntimeStress, SixteenThreadsNoCorruptionAndExactAccounting) {
   go = true;
   for (auto& t : threads) t.join();
 
-  Tachyon_Internal_Restart();  // final drain, closes the stream
+  Hotvane_Internal_Restart();  // final drain, closes the stream
   ASSERT_TRUE(agent->waitForInstClosed(1, 30000));
   agent.reset();
 
@@ -231,4 +231,4 @@ TEST(RuntimeStress, SixteenThreadsNoCorruptionAndExactAccounting) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

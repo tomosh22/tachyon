@@ -9,7 +9,7 @@
 
 #include <string>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 // Thread-safe: pure function. The report document; `diff` (optional) is added as "baseline_diff".
 nlohmann::ordered_json reportToJson(const Report& report, const Diff* diff = nullptr);
@@ -25,4 +25,4 @@ Result<Report> reportFromJson(const nlohmann::json& doc);
 std::string dumpJson(const nlohmann::ordered_json& doc);
 std::string dumpJson(const nlohmann::json& doc);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

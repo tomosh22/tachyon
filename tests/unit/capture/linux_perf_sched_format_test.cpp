@@ -11,13 +11,13 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
 
 fs::path fixture(const std::string& name) {
-  return fs::path(TACHYON_FIXTURE_DIR) / "perf" / "sched" / name;
+  return fs::path(HOTVANE_FIXTURE_DIR) / "perf" / "sched" / name;
 }
 
 std::string readText(const fs::path& path) {
@@ -368,4 +368,4 @@ TEST(SchedPlan, SessionInfoRoundTripsThePlan) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

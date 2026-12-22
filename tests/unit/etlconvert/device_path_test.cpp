@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 DevicePathMapper makeMapper() {
@@ -43,7 +43,7 @@ TEST(DevicePath, UnknownAndEmptyMapperPassThrough) {
 }
 
 TEST(DevicePath, FromSystemHasNoRulesOnLinux) {
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   EXPECT_EQ(DevicePathMapper::fromSystem().toDosPath("\\Device\\HarddiskVolume3\\a"),
             "\\Device\\HarddiskVolume3\\a");
 #else
@@ -52,4 +52,4 @@ TEST(DevicePath, FromSystemHasNoRulesOnLinux) {
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

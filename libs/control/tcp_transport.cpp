@@ -14,7 +14,7 @@
 #include <cstring>
 #include <mutex>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -36,13 +36,13 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
 using Clock = std::chrono::steady_clock;
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 using SockT = SOCKET;
 constexpr SockT kBadSock = INVALID_SOCKET;
@@ -222,7 +222,7 @@ class TcpConnection final : public detail::FramedConnection {
         return sockError(ErrorCode::IoError, "poll");
       }
       if (pr == 0) continue;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
       const int r = ::recv(m_fd, buffer, static_cast<int>(n), 0);
 #else
       const ssize_t r = ::recv(m_fd, buffer, n, 0);
@@ -249,7 +249,7 @@ class TcpConnection final : public detail::FramedConnection {
         return sockError(ErrorCode::IoError, "poll");
       }
       if (pr == 0) continue;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
       const int w = ::send(m_fd, data, static_cast<int>(n > (1u << 20) ? (1u << 20) : n), 0);
 #else
       const ssize_t w = ::send(m_fd, data, n, MSG_NOSIGNAL);
@@ -292,7 +292,7 @@ class AddrInfo {
     const int rc = ::getaddrinfo(endpoint.host.c_str(), port.c_str(), &hints, &m_list);
     if (rc != 0) {
       m_list = nullptr;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
       return makeError(ErrorCode::NotFound,
                        "cannot resolve " + endpoint.host + " (error " + std::to_string(rc) + ")");
 #else
@@ -331,7 +331,7 @@ class TcpListener final : public IListener {
       if (cfd == kBadSock) {
         const int e = sock::lastError();
         if (sock::interrupted(e) || sock::wouldBlock(e)) continue;
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
         if (e == ECONNABORTED) continue;
         if (e == EMFILE || e == ENFILE || e == ENOMEM || e == ENOBUFS) {
           // Out of descriptors: the client stays queued; back off instead of spinning.
@@ -342,7 +342,7 @@ class TcpListener final : public IListener {
 #endif
         return sockError(ErrorCode::IoError, "accept", e);
       }
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
       ::fcntl(cfd, F_SETFD, FD_CLOEXEC);
 #endif
       sock::setNonBlocking(cfd, false);
@@ -419,13 +419,13 @@ bool isLoopbackHost(std::string_view host) {
 Result<std::unique_ptr<IListener>> listenTcp(const TcpEndpoint& endpoint) {
   sock::ensureInit();
   AddrInfo resolved;
-  TACHYON_TRY(resolved.resolve(endpoint, /*passive=*/true));
+  HOTVANE_TRY(resolved.resolve(endpoint, /*passive=*/true));
   const addrinfo* ai = resolved.first();
   if (ai == nullptr) return makeError(ErrorCode::NotFound, "no address for " + endpoint.host);
 
   const SockT fd = ::socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
   if (fd == kBadSock) return sockError(ErrorCode::IoError, "socket");
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
   ::fcntl(fd, F_SETFD, FD_CLOEXEC);
   const int reuse = 1;  // restart quickly; on Windows SO_REUSEADDR would allow port hijacking, so not there
   ::setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
@@ -465,7 +465,7 @@ int connectShareMs(int remainingMs, size_t addressesLeft) {
 Result<std::unique_ptr<IConnection>> connectTcp(const TcpEndpoint& endpoint, int timeoutMs) {
   sock::ensureInit();
   AddrInfo resolved;
-  TACHYON_TRY(resolved.resolve(endpoint, /*passive=*/false));
+  HOTVANE_TRY(resolved.resolve(endpoint, /*passive=*/false));
   const auto deadline = Clock::now() + std::chrono::milliseconds(timeoutMs);
   Error last = makeError(ErrorCode::IoError, "no address to connect to for " + endpoint.host);
   size_t addressesLeft = 0;
@@ -476,7 +476,7 @@ Result<std::unique_ptr<IConnection>> connectTcp(const TcpEndpoint& endpoint, int
       last = sockError(ErrorCode::IoError, "socket");
       continue;
     }
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
     ::fcntl(fd, F_SETFD, FD_CLOEXEC);
 #endif
     sock::setNonBlocking(fd, true);
@@ -515,4 +515,4 @@ Result<std::unique_ptr<IConnection>> connectTcp(const TcpEndpoint& endpoint, int
   return last;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

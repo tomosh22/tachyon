@@ -1,4 +1,4 @@
-// Provider for tracegen's `.symbols.json` (schema tachyon-symbols-1, see tools/tracegen/README.md).
+// Provider for tracegen's `.symbols.json` (schema hotvane-symbols-1, see tools/tracegen/README.md).
 #pragma once
 
 #include "symbols/range_table.h"
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Identity of one module entry in a symbols.json file.
 struct JsonModuleIdentity {
@@ -59,4 +59,4 @@ class JsonSymbolProvider final : public ISymbolProvider {
   std::vector<FunctionData> m_data;  // parallel to m_table.all()
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -15,7 +15,7 @@
 
 extern char** environ;
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 std::vector<std::string> mergeEnvironment(const std::vector<std::string>& parent,
                                           const std::map<std::string, std::string>& overrides) {
@@ -152,7 +152,7 @@ Result<LaunchedProcess> LaunchedProcess::spawnParked(const LaunchSpec& spec) {
   const bool switchUser = spec.runAsUid >= 0 && static_cast<uid_t>(spec.runAsUid) != ::geteuid();
   TargetUser user;
   if (switchUser) {
-    TACHYON_TRY_ASSIGN(user, lookUpUser(static_cast<uid_t>(spec.runAsUid)));
+    HOTVANE_TRY_ASSIGN(user, lookUpUser(static_cast<uid_t>(spec.runAsUid)));
     parentEnv = mergeEnvironment(parentEnv, user.env);
   }
   std::vector<std::string> env = mergeEnvironment(parentEnv, spec.env);
@@ -323,4 +323,4 @@ void LaunchedProcess::terminate() {
   closePipes();
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

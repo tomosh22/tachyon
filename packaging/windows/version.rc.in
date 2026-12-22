@@ -13,13 +13,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "@TACHYON_VENDOR@"
+      VALUE "CompanyName", "@HOTVANE_VENDOR@"
       VALUE "FileDescription", "@PRODUCT_DESCRIPTION@"
       VALUE "FileVersion", "@PROJECT_VERSION@"
       VALUE "InternalName", "@PRODUCT_TARGET@"
       VALUE "OriginalFilename", "@PRODUCT_TARGET@.exe"
-      VALUE "ProductName", "Tachyon"
-      VALUE "ProductVersion", "@PROJECT_VERSION@ (@TACHYON_GIT_REVISION@)"
+      VALUE "ProductName", "Hotvane"
+      VALUE "ProductVersion", "@PROJECT_VERSION@ (@HOTVANE_GIT_REVISION@)"
     END
   END
   BLOCK "VarFileInfo"

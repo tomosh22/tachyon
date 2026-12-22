@@ -12,7 +12,7 @@
 #include <atomic>
 #include <numeric>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -572,4 +572,4 @@ TEST(ThreadStateTotals, CacheHitReturnsTheSameObject) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

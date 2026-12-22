@@ -15,23 +15,23 @@
 #include <functional>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
-namespace ia = tachyon::viewer::interaction;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
+namespace ia = hotvane::viewer::interaction;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_interaction_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_interaction_test_no_such_settings.json";
   return o;
 }
 
@@ -149,7 +149,7 @@ constexpr uint64_t kSecondWaitOut = 3'481'000;
 
 TEST(InteractionWidget, HoveringAWakenWaitDrawsTheArrowFromTheWakerToTheSwitchIn) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101), worker = h.thread(102);
   h.show(base + kFirstWaitOut, base + kFirstWaitOut + kFirstWaitLength, 20'000);
@@ -183,7 +183,7 @@ TEST(InteractionWidget, HoveringAWakenWaitDrawsTheArrowFromTheWakerToTheSwitchIn
 
 TEST(InteractionWidget, NoArrowOnRunningIntervalsOrWaitsWithoutAReadyRec) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101);
   h.show(base + kFirstWaitOut - 100'000, base + kFirstWaitOut + 200'000, 0);
@@ -200,7 +200,7 @@ TEST(InteractionWidget, NoArrowOnRunningIntervalsOrWaitsWithoutAReadyRec) {
 
 TEST(InteractionWidget, HiddenWakerRowGivesAClippedArrowWithTheWakerNameAtTheEdge) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101), worker = h.thread(102);
   h.widget().setHidden(worker, true);
@@ -218,7 +218,7 @@ TEST(InteractionWidget, HiddenWakerRowGivesAClippedArrowWithTheWakerNameAtTheEdg
 
 TEST(InteractionWidget, ScrolledOffWakerRowIsClippedAtTheViewEdge) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const model::TraceModel& m = h.model();
   for (uint32_t t = 0; t < m.threads.size(); ++t) h.widget().setExpanded(ThreadIdx(t), true);
   h.frames(3);
@@ -259,7 +259,7 @@ TEST(InteractionWidget, ScrolledOffWakerRowIsClippedAtTheViewEdge) {
 
 TEST(InteractionWidget, ClickOpensThePanelWithBlockingAndUnblockingStacksAndTheFields) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.waitSymbols();
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101), worker = h.thread(102);
@@ -316,7 +316,7 @@ TEST(InteractionWidget, ClickOpensThePanelWithBlockingAndUnblockingStacksAndTheF
 
 TEST(InteractionWidget, ClickOnARunningIntervalDoesNotOpenThePanel) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101);
   h.show(base + kFirstWaitOut - 100'000, base + kFirstWaitOut + 200'000, 0);
@@ -328,7 +328,7 @@ TEST(InteractionWidget, ClickOnARunningIntervalDoesNotOpenThePanel) {
 
 TEST(InteractionWidget, ClickOnAWaitWithoutWakerShowsItWithoutAnArrow) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101);
   h.show(base + kSecondWaitOut, base + kSecondWaitOut + 200'000, 50'000);
@@ -344,7 +344,7 @@ TEST(InteractionWidget, ClickOnAWaitWithoutWakerShowsItWithoutAnArrow) {
 
 TEST(InteractionWidget, CtrlHoverTooltipHasBothStacksAndPlainHoverDoesNot) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101);
   const uint64_t out = base + kFirstWaitOut;
@@ -380,7 +380,7 @@ TEST(InteractionWidget, CtrlHoverTooltipHasBothStacksAndPlainHoverDoesNot) {
 
 TEST(InteractionWidget, GoToWakerAndGoToWokenNavigateAndSelectTheThread) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101), worker = h.thread(102);
   const uint64_t out = base + kFirstWaitOut;
@@ -418,7 +418,7 @@ TEST(InteractionWidget, GoToWakerAndGoToWokenNavigateAndSelectTheThread) {
 
 TEST(InteractionWidget, NavigationUnhidesTheTargetRow) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101), worker = h.thread(102);
   const uint64_t out = base + kFirstWaitOut;
@@ -436,7 +436,7 @@ TEST(InteractionWidget, NavigationUnhidesTheTargetRow) {
 
 TEST(InteractionWidget, PanelListsTheLongestWaitsOfTheFilterRangeAndFollowsFilterChanges) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.interactionEntry->open = true;
   const auto settle = [&] {
     h.frames(2);
@@ -492,7 +492,7 @@ TEST(InteractionWidget, PanelListsTheLongestWaitsOfTheFilterRangeAndFollowsFilte
 
 TEST(InteractionWidget, SelectingARowOfTheListSelectsTheWaitAndNavigatesToIt) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.interactionEntry->open = true;
   ASSERT_TRUE(h.until(
       [&] { return !h.interactionPanel->waits().pending() && !h.interactionPanel->waits().rows().empty(); }));
@@ -516,14 +516,14 @@ TEST(InteractionWidget, SelectingARowOfTheListSelectsTheWaitAndNavigatesToIt) {
 
 TEST(InteractionWidget, ANewDocumentDropsTheSelectionAndTheList) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const uint64_t base = h.model().header.start_ts;
   const ThreadIdx main = h.thread(101);
   h.show(base + kFirstWaitOut, base + kFirstWaitOut + kFirstWaitLength, 20'000);
   h.click(h.xOf(base + kFirstWaitOut + 30'000), h.yOf(main));
   h.frames(3);
   ASSERT_TRUE(h.interactionPanel->episode().has_value());
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until(
       [&] { return h.app.document() != nullptr && !h.app.loading() && h.model().threads.size() > 4; }));
   h.frames(3);

@@ -2,7 +2,7 @@
 
 #include "viewer/document.h"
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 EffectiveScopeOptions effectiveScopeOptions(const model::TraceModel& model, const ViewOptions& options) {
   EffectiveScopeOptions out;
@@ -21,4 +21,4 @@ void applyScopeOptions(analysis::AggregationOptions& options, const EffectiveSco
   options.groupByFiber = scope.groupByFiber;
 }
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

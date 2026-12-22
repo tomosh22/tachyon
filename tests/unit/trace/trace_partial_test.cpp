@@ -7,7 +7,7 @@
 #include <fstream>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 using testing_util::TempFile;
@@ -161,4 +161,4 @@ TEST(TracePartial, FooterWrittenButHeaderNotRewritten) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

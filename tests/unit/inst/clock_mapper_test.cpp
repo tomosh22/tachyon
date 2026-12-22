@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 TEST(ClockMapper, IdentityIsTheDefaultWhenFrequenciesMatch) {
@@ -97,4 +97,4 @@ TEST(ClockMapper, OneCalibrationPointFallsBackToScaling) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::analysis::testutil {
+namespace hotvane::analysis::testutil {
 
 // A function of the in-memory symbol table used by HandModel::finish(functions).
 struct TestFunction {
@@ -144,4 +144,4 @@ class HandModel {
   std::unique_ptr<symbols::SymbolService> svc;
 };
 
-}  // namespace tachyon::analysis::testutil
+}  // namespace hotvane::analysis::testutil

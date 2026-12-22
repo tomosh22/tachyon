@@ -17,7 +17,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 struct Instance {
   ThreadIdx thread;
@@ -42,4 +42,4 @@ Result<std::shared_ptr<const std::vector<Instance>>> scopeInstances(const QueryC
                                                                     const Filter& filter, StringIdx scopeId,
                                                                     Cancel cancel = {});
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

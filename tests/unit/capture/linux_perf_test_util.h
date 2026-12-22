@@ -21,7 +21,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture::perf::ptest {
+namespace hotvane::capture::perf::ptest {
 
 namespace fs = std::filesystem;
 
@@ -30,7 +30,7 @@ class TempDir {
   TempDir() {
     static std::atomic<int> counter{0};
     m_path = fs::temp_directory_path() /
-             ("tachyon-perf-" + std::to_string(::getpid()) + "-" + std::to_string(counter.fetch_add(1)));
+             ("hotvane-perf-" + std::to_string(::getpid()) + "-" + std::to_string(counter.fetch_add(1)));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -326,4 +326,4 @@ bool waitFor(Pred pred, std::chrono::milliseconds timeout = std::chrono::millise
   return pred();
 }
 
-}  // namespace tachyon::capture::perf::ptest
+}  // namespace hotvane::capture::perf::ptest

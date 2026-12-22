@@ -24,7 +24,7 @@
 #include <time.h>
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -188,4 +188,4 @@ int runBench(App& app, const std::filesystem::path& trace, const BenchOptions& o
   return 0;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

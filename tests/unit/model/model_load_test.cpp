@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <map>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 using testing_util::kAllFixtures;
@@ -202,4 +202,4 @@ TEST(ModelThreadRole, Heuristic) {
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

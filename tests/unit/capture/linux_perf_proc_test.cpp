@@ -15,7 +15,7 @@
 #include <fstream>
 #include <set>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -247,9 +247,9 @@ TEST(PerfErrors, ThrottleAdviceNamesBothSysctls) {
 
 TEST(LaunchUtil, MergeEnvironmentReplacesInPlaceAndAppends) {
   const std::vector<std::string> parent = {"A=1", "PATH=/bin", "B=2", "NOEQUALS"};
-  auto merged = mergeEnvironment(parent, {{"B", "two"}, {"TACHYON_AGENT_PIPE", "/run/x.sock"}, {"AA", "x"}});
+  auto merged = mergeEnvironment(parent, {{"B", "two"}, {"HOTVANE_AGENT_PIPE", "/run/x.sock"}, {"AA", "x"}});
   EXPECT_EQ(merged, (std::vector<std::string>{"A=1", "PATH=/bin", "B=two", "NOEQUALS", "AA=x",
-                                              "TACHYON_AGENT_PIPE=/run/x.sock"}));
+                                              "HOTVANE_AGENT_PIPE=/run/x.sock"}));
   EXPECT_EQ(mergeEnvironment(parent, {}), parent);
 }
 
@@ -387,17 +387,17 @@ TEST(LaunchHandshake, ChildSeesEnvironmentCwdAndArguments) {
   const auto out = dir.path() / "out.txt";
   LaunchSpec spec;
   spec.exe = "/bin/sh";
-  spec.args = {"-c", "printf '%s|%s|%s' \"$TACHYON_AGENT_PIPE\" \"$1\" \"$(pwd)\" > out.txt", "sh",
+  spec.args = {"-c", "printf '%s|%s|%s' \"$HOTVANE_AGENT_PIPE\" \"$1\" \"$(pwd)\" > out.txt", "sh",
                "arg with space"};
   spec.cwd = dir.path().string();
-  spec.env = {{"TACHYON_AGENT_PIPE", "/run/tachyon.sock"}};
+  spec.env = {{"HOTVANE_AGENT_PIPE", "/run/hotvane.sock"}};
   auto spawned = LaunchedProcess::spawnParked(spec);
   ASSERT_TRUE(spawned.ok());
   ASSERT_TRUE(spawned->release().ok());
   ASSERT_TRUE(waitFor([&] { return spawned->exited(); }));
   std::ifstream in(out);
   std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-  EXPECT_EQ(text, "/run/tachyon.sock|arg with space|" + fs::canonical(dir.path()).string());
+  EXPECT_EQ(text, "/run/hotvane.sock|arg with space|" + fs::canonical(dir.path()).string());
 }
 
 TEST(LaunchHandshake, TargetDoesNotInheritIgnoredSigpipeAndSignalMask) {
@@ -476,4 +476,4 @@ TEST(LaunchHandshake, DestroyingAParkedProcessKillsItAndAReleasedOneSurvives) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

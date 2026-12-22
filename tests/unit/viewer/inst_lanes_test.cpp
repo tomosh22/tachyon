@@ -15,8 +15,8 @@
 #include <random>
 #include <set>
 
-using namespace tachyon;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer::timeline;
 namespace fs = std::filesystem;
 
 namespace {
@@ -265,7 +265,7 @@ TEST(InstLanes, DeepNestingIsCappedPerLaneAndPerRow) {
 }
 
 TEST(InstLanes, FiberLanesFollowTheFibersAndTheirPiecesNeverOverlapOnAThread) {
-  const fs::path file = fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "fibers.tachyon";
+  const fs::path file = fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "fibers.hotvane";
   auto loaded = model::TraceModel::load(file);
   ASSERT_TRUE(loaded.ok());
   auto model = std::make_shared<model::TraceModel>(std::move(loaded.value()));
@@ -311,7 +311,7 @@ TEST(InstLanes, FiberLanesFollowTheFibersAndTheirPiecesNeverOverlapOnAThread) {
 }
 
 TEST(InstLanes, NoFiberEventsFallBackToThePlainLanes) {
-  const fs::path file = fs::path(TACHYON_GENERATED_FIXTURE_DIR) / "scopes.tachyon";
+  const fs::path file = fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / "scopes.hotvane";
   auto loaded = model::TraceModel::load(file);
   ASSERT_TRUE(loaded.ok());
   auto model = std::make_shared<model::TraceModel>(std::move(loaded.value()));
@@ -423,7 +423,7 @@ TEST(InstLanes, TooltipDescribesAScope) {
 
 TEST(InstLanes, TooltipOfALockWaitHasTheAddressAndTheContention) {
   TooltipFixture f;
-  f.add("Tachyon.LockAcquire", "0x7ffd1000", 2000, 9000, analysis::kLockColorSentinel);
+  f.add("Hotvane.LockAcquire", "0x7ffd1000", 2000, 9000, analysis::kLockColorSentinel);
   f.finish();
   auto summary = std::make_shared<analysis::LockSummary>();
   analysis::LockRow row;
@@ -440,14 +440,14 @@ TEST(InstLanes, TooltipOfALockWaitHasTheAddressAndTheContention) {
   f.set->locks = summary;
   f.set->lockByAddress.emplace(0x7ffd1000, 0u);
   const auto lines = scopeTooltipLines(f.input(0));
-  EXPECT_TRUE(hasLine(lines, "Lock wait: Tachyon.LockAcquire"));
+  EXPECT_TRUE(hasLine(lines, "Lock wait: Hotvane.LockAcquire"));
   EXPECT_TRUE(hasLine(lines, "lock address: 0x7ffd1000"));
   EXPECT_TRUE(hasLine(lines, "contention: 12 waits"));
   EXPECT_TRUE(hasLine(lines, "waiter: Main"));
 
   // An unparsable address is said so.
   TooltipFixture g;
-  g.add("Tachyon.LockAcquire", "not an address", 2000, 9000, analysis::kLockColorSentinel);
+  g.add("Hotvane.LockAcquire", "not an address", 2000, 9000, analysis::kLockColorSentinel);
   g.finish();
   EXPECT_TRUE(hasLine(scopeTooltipLines(g.input(0)), "lock address: unknown"));
 }

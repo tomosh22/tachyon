@@ -5,7 +5,7 @@
 #include "core/log.h"
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -18,7 +18,7 @@
 #include <cstring>
 #include <filesystem>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 
@@ -135,7 +135,7 @@ Result<TargetProcess> TargetProcess::launchSuspended(const LaunchSpec& spec) {
   if (job != nullptr && AssignProcessToJobObject(job, impl->process)) {
     impl->job = job;
   } else {
-    TACHYON_LOG_WARN("etw: cannot place pid {} in a job object (error {}); only the root is watched",
+    HOTVANE_LOG_WARN("etw: cannot place pid {} in a job object (error {}); only the root is watched",
                      impl->pid, GetLastError());
     if (job != nullptr) CloseHandle(job);
   }
@@ -235,16 +235,16 @@ Result<void> scanEtlProcessEvents(const std::filesystem::path& etl, ProcessTreeT
   return ok();
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
-#else  // !TACHYON_PLATFORM_WINDOWS
+#else  // !HOTVANE_PLATFORM_WINDOWS
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 Result<void> scanEtlProcessEvents(const std::filesystem::path&, ProcessTreeTracker&) {
   return makeError(ErrorCode::Unsupported, "scanning an ETL needs Windows");
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
 #endif

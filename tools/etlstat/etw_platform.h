@@ -12,7 +12,7 @@
 #include "etw_stats.h"
 #include "report.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 struct RecordSummary {
   uint32_t exePid = 0;  // 0 when --exe was not used
@@ -43,4 +43,4 @@ Result<void> consumeEtl(const std::string& path, StatsAccumulator& accumulator, 
 // Thread-safe: pure function. True when this build can record/consume ETL files.
 bool etwSupported();
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

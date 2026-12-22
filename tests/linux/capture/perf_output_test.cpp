@@ -10,7 +10,7 @@
 #include <fstream>
 #include <iterator>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -25,7 +25,7 @@ class PerfOutputDir : public ::testing::Test {
   void SetUp() override {
     static std::atomic<int> counter{0};
     m_dir = fs::temp_directory_path() /
-            ("tachyon_perf_output_" + std::to_string(::getpid()) + "_" + std::to_string(counter++));
+            ("hotvane_perf_output_" + std::to_string(::getpid()) + "_" + std::to_string(counter++));
     fs::remove_all(m_dir);
     fs::create_directories(m_dir);
     m_set.dir = m_dir;
@@ -44,15 +44,15 @@ class PerfOutputDir : public ::testing::Test {
 };
 
 TEST_F(PerfOutputDir, AnOrdinaryOutputPathIsWritten) {
-  auto stats = convertSpool(m_set, m_dir / "plain.tachyon", {});
+  auto stats = convertSpool(m_set, m_dir / "plain.hotvane", {});
   ASSERT_TRUE(stats.ok()) << stats.error().toString();
-  EXPECT_GT(fs::file_size(m_dir / "plain.tachyon"), 64u);
+  EXPECT_GT(fs::file_size(m_dir / "plain.hotvane"), 64u);
 }
 
 TEST_F(PerfOutputDir, ASymlinkAtTheOutputPathIsNotWrittenThrough) {
   const fs::path victim = m_dir / "victim";
   std::ofstream(victim) << "PRECIOUS";
-  const fs::path out = m_dir / "out.tachyon";
+  const fs::path out = m_dir / "out.hotvane";
   fs::create_symlink(victim, out);
   auto stats = convertSpool(m_set, out, {});
   ASSERT_FALSE(stats.ok());
@@ -61,7 +61,7 @@ TEST_F(PerfOutputDir, ASymlinkAtTheOutputPathIsNotWrittenThrough) {
 }
 
 TEST_F(PerfOutputDir, TheReservedFileIsWrittenInPlaceAndAnotherFileIsRefused) {
-  const fs::path out = m_dir / "reserved.tachyon";
+  const fs::path out = m_dir / "reserved.hotvane";
   auto reserved = trace::TraceWriter::reserveNew(out);
   ASSERT_TRUE(reserved.ok());
   ConvertOptions options;
@@ -71,7 +71,7 @@ TEST_F(PerfOutputDir, TheReservedFileIsWrittenInPlaceAndAnotherFileIsRefused) {
   EXPECT_GT(fs::file_size(out), 64u);
 
   // Swapped for another regular file after the reservation: nothing is written into it.
-  const fs::path out2 = m_dir / "swapped.tachyon";
+  const fs::path out2 = m_dir / "swapped.hotvane";
   auto reserved2 = trace::TraceWriter::reserveNew(out2);
   ASSERT_TRUE(reserved2.ok());
   std::ofstream(m_dir / "other") << "OTHER";
@@ -84,11 +84,11 @@ TEST_F(PerfOutputDir, TheReservedFileIsWrittenInPlaceAndAnotherFileIsRefused) {
 TEST_F(PerfOutputDir, AHardLinkedOutputIsNeverTruncated) {
   const fs::path victim = m_dir / "victim";
   std::ofstream(victim) << "PRECIOUS";
-  const fs::path out = m_dir / "out.tachyon";
+  const fs::path out = m_dir / "out.hotvane";
   fs::create_hard_link(victim, out);
   EXPECT_FALSE(convertSpool(m_set, out, {}).ok());
   EXPECT_EQ(slurp(victim), "PRECIOUS");
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

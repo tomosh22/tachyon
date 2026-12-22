@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <numeric>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -680,4 +680,4 @@ std::optional<ScopeHit> ScopeLanesView::hit(const RowLayout& row, uint32_t line,
   return out;
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

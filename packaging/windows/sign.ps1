@@ -1,4 +1,4 @@
-# Signs files with the command line in $env:SIGN (repository variable TACHYON_SIGN_COMMAND) and checks the result.
+# Signs files with the command line in $env:SIGN (repository variable HOTVANE_SIGN_COMMAND) and checks the result.
 # Example of the variable: signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /n "Your Company"
 param([Parameter(Mandatory, ValueFromRemainingArguments)] [string[]]$Files)
 $ErrorActionPreference = 'Stop'

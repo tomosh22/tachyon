@@ -5,7 +5,7 @@
 #include <iterator>
 #include <thread>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -23,14 +23,14 @@
 extern char** environ;
 #endif
 
-namespace tachyon::agent::testing_util {
+namespace hotvane::agent::testing_util {
 
 std::string readTextFile(const std::filesystem::path& path) {
   std::ifstream f(path, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
 }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 namespace {
 std::string quote(const std::string& s) {
@@ -223,4 +223,4 @@ int runToCompletion(const std::string& exe, const std::vector<std::string>& args
   return code;
 }
 
-}  // namespace tachyon::agent::testing_util
+}  // namespace hotvane::agent::testing_util

@@ -23,7 +23,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 constexpr uint64_t kDefaultHorizonMemoryNs = 300ull * 1'000'000'000ull;
 
@@ -46,4 +46,4 @@ class RetentionHorizon {
 std::vector<SealedSegment> selectReleasable(const std::vector<SealedSegment>& sealed, uint64_t flushTs,
                                             uint64_t horizonNs);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

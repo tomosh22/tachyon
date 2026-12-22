@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -223,4 +223,4 @@ TEST_P(RandomBlend, MatchesTheNaiveReference) {
 INSTANTIATE_TEST_SUITE_P(Seeds, RandomBlend, ::testing::Range(0u, 40u));
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -7,7 +7,7 @@
 #include <string_view>
 #include <type_traits>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 // Thread-safe: pure function. XXH3 64-bit hash of a byte range.
 uint64_t hashBytes(const void* data, size_t size, uint64_t seed = 0);
@@ -45,4 +45,4 @@ constexpr uint64_t hashCombine(uint64_t seed, uint64_t value) {
   return seed ^ (value + 0x9e3779b97f4a7c15ull + (seed << 12) + (seed >> 4));
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

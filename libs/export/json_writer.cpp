@@ -4,7 +4,7 @@
 #include <cmath>
 #include <ostream>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 
 JsonWriter::JsonWriter(std::ostream& out) : m_out(out) {
   m_buf.reserve(kFlushAt + 4096);
@@ -200,4 +200,4 @@ void JsonWriter::microsFromNanos(int64_t nanos) {
   }
 }
 
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

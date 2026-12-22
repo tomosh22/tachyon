@@ -1,12 +1,12 @@
 <!-- Orchestrator-owned. Part 3.1, kept in sync with libs/trace/trace_format.h. Changes only via orchestrator. -->
 
-### 3.1 `.tachyon` trace file format (v1)
+### 3.1 `.hotvane` trace file format (v1)
 
 File = `FileHeader` + sequence of `Chunk` + `Footer`. All little-endian, packed.
 
 ```c
 struct FileHeader {            // 64 bytes
-  char     magic[8];           // "TACHYON\0"
+  char     magic[8];           // "HOTVANE\0"
   uint32_t format_version;     // 1
   uint32_t flags;              // bit0: has_instrumentation, bit1: circular_capture, bit2: partial (writer crashed)
   uint64_t clock_frequency_hz; // QPC frequency on Windows, 1e9 on Linux
@@ -79,7 +79,7 @@ Raw UTF-8 JSON object, record_count 1. The model parses only `sampling_hz` and `
 - The instrumentation merge (WP-52) keeps the previous CaptureInfo and adds `instrumentation` `{merge_count, merges:[{sources, streams, scope_events, fiber_events, frame_marks, markers, plot_samples, thread_names, dropped_records, clipped_records, unmatched_scope_ends, unclosed_scopes, warnings}]}`.
 - `tracegen` writes `generator`, `agent_version`, `sampling_hz`, `events_lost`, `host` `{os, synthetic}`, `capture_options` `{scenario, seed}` and `tracegen`.
 
-### Public API (`libs/trace/trace_writer.h`, `trace_reader.h`; namespace `tachyon::trace`)
+### Public API (`libs/trace/trace_writer.h`, `trace_reader.h`; namespace `hotvane::trace`)
 ```cpp
 class TraceWriter { public:
   static Result<TraceWriter> open(const std::filesystem::path&, FileHeader);

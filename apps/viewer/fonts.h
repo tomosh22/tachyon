@@ -4,7 +4,7 @@
 
 #include <imgui.h>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Main-thread only, outside a frame. Replaces the font atlas of the current ImGui context with both fonts,
 // drawn for `scale` (1.0: 96 dpi). The renderer has to upload the new atlas afterwards.
@@ -23,4 +23,4 @@ class CodeFontScope {
   bool m_pushed = false;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

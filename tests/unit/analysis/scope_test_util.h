@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::analysis::testutil {
+namespace hotvane::analysis::testutil {
 
 // Name of a function key without the "game.exe!" module prefix (scopes are "scope:<id>").
 inline std::string shortName(const QueryContext& ctx, const FunctionKey& key) {
@@ -90,4 +90,4 @@ class ScopeBuilder {
   HandModel& m_h;
 };
 
-}  // namespace tachyon::analysis::testutil
+}  // namespace hotvane::analysis::testutil

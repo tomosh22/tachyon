@@ -10,7 +10,7 @@
 #include <optional>
 #include <string>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Everything the panel and the status bar show, computed by App each time it is asked (main thread).
 struct LiveUiState {
@@ -62,4 +62,4 @@ std::unique_ptr<IPanel> makeLivePanel(LivePanelHost host);
 
 inline constexpr const char* kLivePanelName = "Live";
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

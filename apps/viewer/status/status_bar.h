@@ -14,10 +14,10 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // Thread-safe: pure functions.
-// "tiny.tachyon | 1.25 s | 4 threads | 12,345 samples" (capture duration from the file header).
+// "tiny.hotvane | 1.25 s | 4 threads | 12,345 samples" (capture duration from the file header).
 std::string describeDocument(const Document& document);
 // Duration "850 ms" / "1.25 s" / "2 min 5 s" for a tick count at `clockHz` (empty if the clock is unknown).
 std::string formatDuration(uint64_t ticks, uint64_t clockHz);
@@ -63,4 +63,4 @@ class StatusBar {
   bool m_symbolsClicked = false;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

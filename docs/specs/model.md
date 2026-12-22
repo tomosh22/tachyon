@@ -1,6 +1,6 @@
 <!-- Orchestrator-owned. Part 3.2, kept in sync with libs/model/model.h. Changes only via orchestrator. -->
 
-### 3.2 In-memory model (`libs/model/model.h`, namespace `tachyon::model`)
+### 3.2 In-memory model (`libs/model/model.h`, namespace `hotvane::model`)
 ```cpp
 struct Process { uint32_t pid, parent_pid; uint64_t start_ts, end_ts; std::string name, command_line; };
 struct Module { uint32_t pid; uint64_t base, size; std::string path; ModuleId id; uint64_t load_ts, unload_ts; SymbolState state; };
@@ -28,7 +28,7 @@ struct TraceModel {
   size_t residentBytes() const;
 };
 ```
-Memory budget: resident size ≤ 3× the compressed `.tachyon` size for a 10-minute 8 kHz capture (under user review: synthetic fixtures compress 8:1 and measure 6.95–7.33×). Callstack node = 8 bytes. Sample = 16 bytes in memory (per-thread `SampleColumns`; tid implicit) and 20 bytes on disk (trace-format.md SoA columns). [Corrected 2026-10-25 by orchestrator; was "18 bytes", which matched neither layout.]
+Memory budget: resident size ≤ 3× the compressed `.hotvane` size for a 10-minute 8 kHz capture (under user review: synthetic fixtures compress 8:1 and measure 6.95–7.33×). Callstack node = 8 bytes. Sample = 16 bytes in memory (per-thread `SampleColumns`; tid implicit) and 20 bytes on disk (trace-format.md SoA columns). [Corrected 2026-10-25 by orchestrator; was "18 bytes", which matched neither layout.]
 
 Additional types: `ModuleId { kind, bytes[32], len, age }` (layout from symbol-provider.md; it lives here because `libs/symbols` depends on `libs/model`), `SymbolState {Pending, Loading, Resolved, NotFound, Failed}`, `FiberSwitch`, `FrameMark`, `Marker`, `PlotSeries` (SoA), `CaptureInfo { sampling_hz, events_lost, raw_json }` (the parsed fields of the CaptureInfo chunk; `raw_json` is empty when the trace has none), `LoadOptions`, `LoadStatus`.
 
@@ -45,7 +45,7 @@ Additional types: `ModuleId { kind, bytes[32], len, age }` (layout from symbol-p
 ## Viewer behaviour tied to the model
 - Files of 64 MiB or more open as a 5 % preview, then the complete document replaces it, keeping the timeline view, row flags and scroll. Closing the preview abandons the load; a newer open supersedes it.
 - Memory ceiling: `Settings::memoryCeilingPercent` (JSON key `memoryCeilingPercent`, default 75 % of physical memory, 0 = none; View > Memory limit). The timeline index is budgeted up front (ceiling minus the model); over the ceiling the governor degrades, in order, the LOD fine level, the finest LOD levels, the analysis cache budget (toast and banner at each stage), then shows "model alone exceeds the ceiling". Nothing is restored automatically.
-- `tachyon-viewer --bench <trace> [--bench-frames N]` runs a headless steady/pan/zoom frame-time benchmark (dogfooding entry point; capture it with `tachyon-agent --backend perf`).
+- `hotvane-viewer --bench <trace> [--bench-frames N]` runs a headless steady/pan/zoom frame-time benchmark (dogfooding entry point; capture it with `hotvane-agent --backend perf`).
 
 ## Changelog
 - 2026-10-25 (WP-30): additional types and members, `load()` contract, tid 0 rule, memory note.

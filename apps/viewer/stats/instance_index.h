@@ -22,7 +22,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 inline constexpr float kMinRectWidth = 2.0f;
 
@@ -72,4 +72,4 @@ class InstanceIndex {
   std::vector<Row> m_rows;
 };
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

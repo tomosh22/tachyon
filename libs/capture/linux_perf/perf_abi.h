@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 // perf_event_header::type
 enum RecordType : uint32_t {
@@ -94,4 +94,4 @@ inline constexpr uint32_t kProtExec = 4;
 inline constexpr size_t kRecordHeaderSize = 8;
 inline constexpr size_t kMaxRecordSize = 65535;  // perf_event_header::size is 16 bits
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

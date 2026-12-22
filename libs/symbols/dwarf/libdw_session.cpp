@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -649,4 +649,4 @@ std::shared_ptr<IDwarfOpener> makeLibdwOpener(uint64_t lineCacheBytes) {
   return std::make_shared<LibdwOpener>(lineCacheBytes);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

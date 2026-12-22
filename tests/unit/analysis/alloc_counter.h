@@ -3,9 +3,9 @@
 
 #include <cstdint>
 
-namespace tachyon::testutil {
+namespace hotvane::testutil {
 
 // Thread-safe. Sum of the requested sizes of all live allocations made through operator new.
 int64_t liveHeapBytes();
 
-}  // namespace tachyon::testutil
+}  // namespace hotvane::testutil

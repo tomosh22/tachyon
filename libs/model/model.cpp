@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-namespace tachyon::model {
+namespace hotvane::model {
 
 namespace {
 
@@ -71,4 +71,4 @@ size_t TraceModel::residentBytes() const {
   return total;
 }
 
-}  // namespace tachyon::model
+}  // namespace hotvane::model

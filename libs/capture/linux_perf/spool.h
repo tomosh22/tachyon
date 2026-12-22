@@ -27,11 +27,11 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
-inline constexpr char kSpoolMagic[8] = {'T', 'P', 'E', 'R', 'F', 'S', 'P', '\0'};
+inline constexpr char kSpoolMagic[8] = {'H', 'P', 'E', 'R', 'F', 'S', 'P', '\0'};
 inline constexpr uint32_t kSpoolVersion = 1;
-inline constexpr uint32_t kSpoolBatchMagic = 0x31425054;  // "TPB1"
+inline constexpr uint32_t kSpoolBatchMagic = 0x31425048;  // "HPB1"
 // Ring id of the records synthesised from /proc when the capture starts (they are not read from a ring).
 inline constexpr uint32_t kSpoolRingRundown = 0xFFFFFFFFu;
 // A batch larger than this is treated as corruption by the reader.
@@ -226,4 +226,4 @@ class RecordStream {
   uint64_t m_skippedUnsupported = 0, m_malformed = 0, m_readErrors = 0;
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

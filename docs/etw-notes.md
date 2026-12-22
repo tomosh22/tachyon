@@ -11,7 +11,7 @@ fix the text when you confirm an item. The recipe here is implemented twice: by 
 (`session_config.cpp`, `etw_session.cpp`; WP-11) with the decoders and stack matcher in `libs/etlconvert`
 (WP-12). The product backend started with the etlstat recipe and differs only where noted below.
 
-Sources: Tachyon spec Appendix B, Microsoft documentation for `EVENT_TRACE_PROPERTIES`,
+Sources: Hotvane spec Appendix B, Microsoft documentation for `EVENT_TRACE_PROPERTIES`,
 `TraceSetInformation`, `TRACE_PROFILE_INTERVAL`, `CLASSIC_EVENT_ID`, and the public kernel MOF classes
 (Process_V4, Thread_V3, Image_Load, PerfInfo_SampledProfile, StackWalk_Event, CSwitch, ReadyThread).
 
@@ -20,7 +20,7 @@ Sources: Tachyon spec Appendix B, Microsoft documentation for `EVENT_TRACE_PROPE
 | Step | Call | Notes |
 |---|---|---|
 | Privilege | `AdjustTokenPrivileges(SeSystemProfilePrivilege)` | Required for the PROFILE flag and the sampling interval. Held (but not enabled) by Administrators; a non-elevated token gets `ERROR_NOT_ALL_ASSIGNED` and etlstat reports `NoPrivilege`. [VERIFY: whether `StartTrace` alone also needs `SeSystemProfilePrivilege` or only `TraceSetInformation`] |
-| Session | `StartTraceW(&h, L"Tachyon etlstat <pid>", props)` | `LogFileMode = EVENT_TRACE_FILE_MODE_SEQUENTIAL \| EVENT_TRACE_SYSTEM_LOGGER_MODE`, `Wnode.ClientContext = 1` (QPC), `Wnode.Flags = WNODE_FLAG_TRACED_GUID`. |
+| Session | `StartTraceW(&h, L"Hotvane etlstat <pid>", props)` | `LogFileMode = EVENT_TRACE_FILE_MODE_SEQUENTIAL \| EVENT_TRACE_SYSTEM_LOGGER_MODE`, `Wnode.ClientContext = 1` (QPC), `Wnode.Flags = WNODE_FLAG_TRACED_GUID`. |
 | Flags | `EnableFlags = PROCESS \| THREAD \| IMAGE_LOAD \| PROFILE \| CSWITCH \| DISPATCHER` | = `0x01000817`. |
 | Buffers | `BufferSize = 1024` KB, `MinimumBuffers = max(64, 4 x cores)`, `MaximumBuffers = 4 x MinimumBuffers`, `FlushTimer = 1` s | Formula in `session_config.cpp` (unit tested). The product backend uses `MaximumBuffers = MinimumBuffers x (2 + ceil(hz / 4000))` capped at 512 buffers (8 kHz gives the same 4x), and accepts explicit overrides (`libs/capture/windows_etw/session_config.h`). |
 | Interval | `TraceSetInformation(h, TraceSampledProfileIntervalInfo, &TRACE_PROFILE_INTERVAL{Source=0, Interval=1221}, ...)` | Units are 100 ns. 1221 = 122.1 us = ~8.19 kHz is the smallest value Windows accepts. `--hz` >= 8000 uses 1221; lower rates use `10,000,000 / hz`. [OBSERVED 2026-10-25, windows-2022 CI runner: the call fails with the session handle and succeeds with handle 0. The product backend (`EtwSession`) therefore always uses handle 0; etlstat still tries the session handle first and prints which one worked.] |
@@ -33,9 +33,9 @@ Sources: Tachyon spec Appendix B, Microsoft documentation for `EVENT_TRACE_PROPE
 The classic "NT Kernel Logger" is a singleton: WPA, xperf, PerfView or a second tool would make `StartTrace`
 fail with `ERROR_ALREADY_EXISTS` (or steal our session). With `EVENT_TRACE_SYSTEM_LOGGER_MODE` (Windows 8+)
 a session with any name can receive kernel events; up to 8 such system loggers can coexist. etlstat names the
-session `Tachyon etlstat <pid>` and gives it a GUID derived from the pid and a timestamp. If `StartTrace`
+session `Hotvane etlstat <pid>` and gives it a GUID derived from the pid and a timestamp. If `StartTrace`
 returns `ERROR_INVALID_PARAMETER` it retries with `SystemTraceControlGuid`; the `record` output says when that
-fallback was needed. [OBSERVED 2026-10-25, windows-2022 CI runner: a unique session name with its own GUID starts without the `SystemTraceControlGuid` fallback. The product backend (`EtwSession`) keeps the fallback and reports it in `SessionStartInfo::kernelGuidFallback`; it also stops orphaned `Tachyon ` sessions left by dead processes at start.]
+fallback was needed. [OBSERVED 2026-10-25, windows-2022 CI runner: a unique session name with its own GUID starts without the `SystemTraceControlGuid` fallback. The product backend (`EtwSession`) keeps the fallback and reports it in `SessionStartInfo::kernelGuidFallback`; it also stops orphaned `Hotvane ` sessions left by dead processes at start.]
 
 ### Pitfalls to check on the real machine
 
@@ -179,9 +179,9 @@ within one second of trace time (or at end of file) is counted as `withoutStack`
 On an elevated prompt, on a machine with >= 8 cores, build and run (see the WP report for exact commands):
 
 ```
-etlstat record --out testbed.etl --seconds 30 --hz 8000 --exe <path>\tachyon-testbed.exe
-etlstat stats testbed.etl --image tachyon-testbed.exe --dump-hex 3 --dump-out testbed.hexevents
-etlstat stats testbed.etl --image tachyon-testbed.exe --json > testbed-stats.json
+etlstat record --out testbed.etl --seconds 30 --hz 8000 --exe <path>\hotvane-testbed.exe
+etlstat stats testbed.etl --image hotvane-testbed.exe --dump-hex 3 --dump-out testbed.hexevents
+etlstat stats testbed.etl --image hotvane-testbed.exe --json > testbed-stats.json
 ```
 
 Acceptance: >= 7,500 samples/s per busy core, > 95% of SampledProfile events with a matched stack, notes
@@ -201,7 +201,7 @@ Machine: _CPU model, cores, Windows build, power plan: TBD_
 | Session GUID accepted (unique / SystemTraceControlGuid) | document | unique GUID (CI runner, 2026-10-25) |
 | Samples/s per busy core (min over busy CPUs) | >= 7,500 | TBD |
 | Samples/s total (all CPUs) | n x 8,190 | TBD |
-| Samples/s for tachyon-testbed threads | document | TBD |
+| Samples/s for hotvane-testbed threads | document | TBD |
 | SampledProfile with matched stack | > 95% | TBD |
 | CSwitch with matched stack | document | TBD |
 | ReadyThread with matched stack | document | TBD |
@@ -230,7 +230,7 @@ Observed event versions and sizes (copy from `etlstat stats` table):
 ## Observed on the GitHub windows-2022 runner (WP-11 CI, 2026-10-25)
 - [OBSERVED] `TraceSetInformation(TraceSampledProfileIntervalInfo)` fails with the session handle and succeeds with handle 0.
 - [OBSERVED] A unique session name and GUID with EVENT_TRACE_SYSTEM_LOGGER_MODE start without the SystemTraceControlGuid fallback.
-- [OBSERVED] 2 s system capture at 8 kHz on 4 cores: EventsLost 0, 43,965 samples, 15 MB ETL, 250 KB .tachyon. A 5 s testbed spin: the testbed's busy thread got 41,902 samples (≈ 8,380/s); EventsLost, LogBuffersLost and RealTimeBuffersLost all 0.
+- [OBSERVED] 2 s system capture at 8 kHz on 4 cores: EventsLost 0, 43,965 samples, 15 MB ETL, 250 KB .hotvane. A 5 s testbed spin: the testbed's busy thread got 41,902 samples (≈ 8,380/s); EventsLost, LogBuffersLost and RealTimeBuffersLost all 0.
 - [OBSERVED] Flush via FLUSH + stop + restart: capture gap ≈ 47–54 ms.
 - [OBSERVED] The product backend and converter reuse these decoders: `.hexevents` dumps made by `etlstat stats --dump-hex` replay through `libs/etlconvert` (`hex_events.cpp`; the converter tests use the hand-built `tests/fixtures/etw/convert_multiproc.hexevents`, etlstat uses the hand-built `synthetic_basic.hexevents`). Neither is a real-machine capture; `testbed.hexevents` from the dev-box run has not been committed yet.
 - Live (WP-65w, 2026-11-14, [OBSERVED] on the CI runner): the same kernel session with `EVENT_TRACE_REAL_TIME_MODE` added to its file mode feeds the live view; real-time latency is bounded below by the 1 s buffer flush timer; the kernel logger's rundown only arrives at session end, so live attach and system captures take a Toolhelp snapshot at start (see `docs/specs/live.md`).

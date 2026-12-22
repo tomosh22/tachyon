@@ -1,6 +1,6 @@
 // WP-60 (no privileges, every platform): the SDK trigger path of the flight recorder against a real
-// tachyon-agent process with the mock backend. `tachyon-testbed --instrument --flush-on-hitch` calls
-// Tachyon_RequestFlush("hitch") after each planted hitch frame; the agent answers at once, flushes in the
+// hotvane-agent process with the mock backend. `hotvane-testbed --instrument --flush-on-hitch` calls
+// Hotvane_RequestFlush("hitch") after each planted hitch frame; the agent answers at once, flushes in the
 // background, names the file `<process>-hitch-<timestamp>` and announces each one with a `flushed` event. The
 // mock backend's traces have a fixed made-up window, so what the instrumentation of the flushes contains is
 // covered by the privileged test (tests/linux/capture/flight_recorder_test.cpp); this one checks the
@@ -19,7 +19,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 namespace fs = std::filesystem;
@@ -30,7 +30,7 @@ using control::testing_util::TempDir;
 using control::testing_util::testAddress;
 
 void setEnv(const char* key, const std::string& value) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   _putenv_s(key, value.c_str());
 #else
   if (value.empty()) {
@@ -44,12 +44,12 @@ void setEnv(const char* key, const std::string& value) {
 TEST(FlightRecorderMock, TestbedHitchTriggersBecomeFlushedTraces) {
   TempDir dir;
   const std::string address = testAddress("flightmock");
-  const fs::path fixture = dir.path() / "fixture.tachyon";
+  const fs::path fixture = dir.path() / "fixture.hotvane";
   inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
   const fs::path capDir = dir.path() / "captures";
   fs::create_directories(capDir);
 
-  Process agent = Process::spawn(TACHYON_AGENT_EXE,
+  Process agent = Process::spawn(HOTVANE_AGENT_EXE,
                                  {"--backend", "mock", "--socket", address, "--mock-fixture",
                                   fixture.string(), "--flush-coalesce-ms", "500", "--flush-seconds", "7"},
                                  dir.path() / "agent.log");
@@ -60,19 +60,19 @@ TEST(FlightRecorderMock, TestbedHitchTriggersBecomeFlushedTraces) {
   control::StartRequest start;
   start.mode = capture::CaptureMode::System;
   start.circular_mb = 64;
-  start.out_path = (capDir / "recorder.tachyon").string();
+  start.out_path = (capDir / "recorder.hotvane").string();
   auto started = client->call(start, 15000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
 
-  setEnv("TACHYON_AGENT_PIPE", address);
-  setEnv("TACHYON_SIDECAR", "off");
-  const int code = runToCompletion(TACHYON_TESTBED_EXE,
+  setEnv("HOTVANE_AGENT_PIPE", address);
+  setEnv("HOTVANE_SIDECAR", "off");
+  const int code = runToCompletion(HOTVANE_TESTBED_EXE,
                                    {"--instrument", "--flush-on-hitch", "--scenario", "frames", "--duration",
                                     "4", "--hitch-interval-ms", "1000"},
                                    dir.path() / "testbed.log", 120000);
-  setEnv("TACHYON_AGENT_PIPE", "");
-  setEnv("TACHYON_SIDECAR", "");
+  setEnv("HOTVANE_AGENT_PIPE", "");
+  setEnv("HOTVANE_SIDECAR", "");
   ASSERT_EQ(code, 0) << readTextFile(dir.path() / "testbed.log");
 
   nlohmann::json report;
@@ -97,7 +97,7 @@ TEST(FlightRecorderMock, TestbedHitchTriggersBecomeFlushedTraces) {
     const auto& flushed = std::get<control::FlushedEvent>(*event);
     EXPECT_EQ(flushed.reason, "hitch");
     EXPECT_EQ(fs::path(flushed.path).parent_path(), capDir);
-    EXPECT_EQ(fs::path(flushed.path).filename().string().rfind("tachyon-testbed-hitch-", 0), 0u)
+    EXPECT_EQ(fs::path(flushed.path).filename().string().rfind("hotvane-testbed-hitch-", 0), 0u)
         << flushed.path;
     EXPECT_TRUE(paths.insert(flushed.path).second);
     ASSERT_TRUE(fs::exists(flushed.path));
@@ -120,4 +120,4 @@ TEST(FlightRecorderMock, TestbedHitchTriggersBecomeFlushedTraces) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

@@ -4,7 +4,7 @@
 
 #include <array>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 constexpr std::array<std::string_view, kWindowsWaitReasonCount> kWindowsNames = {
@@ -122,4 +122,4 @@ bool oldStateIsExit(uint8_t oldState) {
   return oldState == 4;  // Terminated
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

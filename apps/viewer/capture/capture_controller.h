@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class JobQueue;
 
@@ -53,7 +53,7 @@ struct AgentLaunchPlan {
 };
 
 // Thread-safe: pure function. The agent command line for the settings: backend (setting, else etw on Windows
-// and perf on Linux), executable (setting, else tachyon-agent next to `viewerExe`), the address and the extra
+// and perf on Linux), executable (setting, else hotvane-agent next to `viewerExe`), the address and the extra
 // agent arguments. `elevate` fills LaunchSpec::elevate.
 AgentLaunchPlan planAgentLaunch(const CaptureSettings& settings, const std::filesystem::path& viewerExe,
                                 const std::string& address, bool elevate);
@@ -309,4 +309,4 @@ std::unique_ptr<IPanel> makeFlightRecorderPanel(CaptureController& controller);
 inline constexpr const char* kCapturePanelName = "Capture";
 inline constexpr const char* kFlightRecorderPanelName = "Flight Recorder";
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

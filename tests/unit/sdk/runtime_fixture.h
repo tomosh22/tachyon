@@ -22,7 +22,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::sdk_testing {
+namespace hotvane::sdk_testing {
 
 inline uint32_t osThreadId() {
 #if defined(_WIN32)
@@ -43,37 +43,37 @@ class RuntimeTest : public ::testing::Test {
     m_oldCwd = std::filesystem::current_path();
     static std::atomic<int> counter{0};
     m_dir = std::filesystem::temp_directory_path() /
-            ("tachyon_sdk_rt_" + std::to_string(currentPidValue()) + "_" + std::to_string(counter++));
+            ("hotvane_sdk_rt_" + std::to_string(currentPidValue()) + "_" + std::to_string(counter++));
     std::filesystem::remove_all(m_dir);
     std::filesystem::create_directories(m_dir);
     std::filesystem::current_path(m_dir);
-    for (const char* name : {"TACHYON_DISABLE", "TACHYON_SIDECAR", "TACHYON_RING_KB"}) unsetEnv(name);
-    setEnv("TACHYON_AGENT_PIPE", "no-such-agent-for-sdk-tests");
-    Tachyon_Internal_Restart();
+    for (const char* name : {"HOTVANE_DISABLE", "HOTVANE_SIDECAR", "HOTVANE_RING_KB"}) unsetEnv(name);
+    setEnv("HOTVANE_AGENT_PIPE", "no-such-agent-for-sdk-tests");
+    Hotvane_Internal_Restart();
   }
 
   void TearDown() override {
-    Tachyon_Internal_Restart();
-    for (const char* name : {"TACHYON_DISABLE", "TACHYON_SIDECAR", "TACHYON_RING_KB"}) unsetEnv(name);
-    setEnv("TACHYON_AGENT_PIPE", "no-such-agent-for-sdk-tests");
-    setEnv("TACHYON_SIDECAR", "sdk_tests.tachyon-inst");
+    Hotvane_Internal_Restart();
+    for (const char* name : {"HOTVANE_DISABLE", "HOTVANE_SIDECAR", "HOTVANE_RING_KB"}) unsetEnv(name);
+    setEnv("HOTVANE_AGENT_PIPE", "no-such-agent-for-sdk-tests");
+    setEnv("HOTVANE_SIDECAR", "sdk_tests.hotvane-inst");
     std::filesystem::current_path(m_oldCwd);
     std::error_code ec;
     std::filesystem::remove_all(m_dir, ec);
   }
 
   // Starts the runtime with the sidecar at <tempdir>/<name>; no agent. Returns the sidecar path.
-  std::filesystem::path startSidecar(const std::string& name = "out.tachyon-inst") {
+  std::filesystem::path startSidecar(const std::string& name = "out.hotvane-inst") {
     const std::filesystem::path path = m_dir / name;
-    setEnv("TACHYON_SIDECAR", path.string());
-    Tachyon_Internal_Restart();
-    EXPECT_EQ(Tachyon_Internal_WaitReady(5000), 2);
+    setEnv("HOTVANE_SIDECAR", path.string());
+    Hotvane_Internal_Restart();
+    EXPECT_EQ(Hotvane_Internal_WaitReady(5000), 2);
     return path;
   }
 
   // Shuts the runtime down (final drain) and parses the file.
   inline inst::test_support::ParsedStream finishAndParse(const std::filesystem::path& path) {
-    Tachyon_Internal_Restart();
+    Hotvane_Internal_Restart();
     return inst::test_support::ParsedStream::parse(readFile(path));
   }
 
@@ -81,4 +81,4 @@ class RuntimeTest : public ::testing::Test {
   std::filesystem::path m_oldCwd;
 };
 
-}  // namespace tachyon::sdk_testing
+}  // namespace hotvane::sdk_testing

@@ -37,7 +37,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 enum class Priority : uint8_t { Foreground, Background };
 
@@ -211,4 +211,4 @@ class QueryExecutor {
   std::vector<std::thread> m_workers;
 };
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

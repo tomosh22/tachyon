@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct DiaTableEntry {
   uint32_t rva = 0;
@@ -53,4 +53,4 @@ class DiaSymbolTable {
   std::vector<DiaTableEntry> m_publics;  // sorted by rva, one per rva; size = bounded extent or 0 (unbounded)
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

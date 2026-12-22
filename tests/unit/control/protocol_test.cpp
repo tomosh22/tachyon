@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using capture::CaptureMode;
@@ -37,7 +37,7 @@ TEST(ProtocolRequest, StartRoundTrip) {
   s.follow_children = true;
   s.child_filter = "*.exe";
   s.circular_mb = 256;
-  s.out_path = "x.tachyon";
+  s.out_path = "x.hotvane";
   s.start_immediately = false;
   s.stackwalk = {false, true, false};
   s.kernel_stacks = false;
@@ -54,7 +54,7 @@ TEST(ProtocolRequest, StartRoundTrip) {
   EXPECT_TRUE(b->follow_children);
   EXPECT_EQ(b->child_filter, "*.exe");
   EXPECT_EQ(b->circular_mb, 256u);
-  EXPECT_EQ(b->out_path, "x.tachyon");
+  EXPECT_EQ(b->out_path, "x.hotvane");
   EXPECT_FALSE(b->start_immediately);
   EXPECT_FALSE(b->stackwalk.profile);
   EXPECT_TRUE(b->stackwalk.cswitch);
@@ -210,12 +210,12 @@ TEST(ProtocolResponse, BodiesRoundTrip) {
   EXPECT_EQ(s->backend, "mock");
   EXPECT_TRUE(s->elevated);
 
-  CaptureSummary cs{"/tmp/a.tachyon", 3, 1.25};
+  CaptureSummary cs{"/tmp/a.hotvane", 3, 1.25};
   auto m2 = decodeServerMessage(encodeResponse(makeOkResponse(2, cs)), Cmd::Flush);
   ASSERT_TRUE(m2.ok());
   const auto* c = std::get_if<CaptureSummary>(&std::get<Response>(*m2).body);
   ASSERT_NE(c, nullptr);
-  EXPECT_EQ(c->path, "/tmp/a.tachyon");
+  EXPECT_EQ(c->path, "/tmp/a.hotvane");
   EXPECT_EQ(c->events_lost, 3u);
 
   auto m3 =
@@ -234,11 +234,11 @@ TEST(ProtocolEvent, RoundTrip) {
   EXPECT_EQ(se->state, CaptureState::Converting);
   EXPECT_DOUBLE_EQ(se->progress, 0.25);
 
-  auto done = decodeServerMessage(encodeEvent(CaptureDoneEvent{{"p.tachyon", 2, 31.2}}));
+  auto done = decodeServerMessage(encodeEvent(CaptureDoneEvent{{"p.hotvane", 2, 31.2}}));
   ASSERT_TRUE(done.ok());
   const auto* de = std::get_if<CaptureDoneEvent>(&std::get<Event>(*done));
   ASSERT_NE(de, nullptr);
-  EXPECT_EQ(de->summary.path, "p.tachyon");
+  EXPECT_EQ(de->summary.path, "p.hotvane");
   EXPECT_EQ(de->summary.events_lost, 2u);
   EXPECT_DOUBLE_EQ(de->summary.duration_s, 31.2);
 
@@ -288,7 +288,7 @@ TEST(ProtocolFlush, TriggerFieldsAreOptionalAndRoundTrip) {
 
 TEST(ProtocolFlush, FlushedEventRoundTrips) {
   FlushedEvent e;
-  e.path = "/tmp/x/game-hitch-20261103-010203.tachyon";
+  e.path = "/tmp/x/game-hitch-20261103-010203.hotvane";
   e.name = "game-hitch-20261103-010203";
   e.reason = "hitch";
   e.duration_s = 9.5;
@@ -310,4 +310,4 @@ TEST(ProtocolFlush, FlushedEventRoundTrips) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

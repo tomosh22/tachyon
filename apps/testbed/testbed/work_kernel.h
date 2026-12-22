@@ -6,7 +6,7 @@
 #include "core/platform.h"
 #include "testbed/platform.h"
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 // Thread-safe. Publishes a work result through a per-thread volatile so that work functions are never
 // considered side-effect free: the compiler may then neither delete them nor move them across the surrounding
@@ -21,7 +21,7 @@ inline void publishResult(uint64_t value) {
 // compiler). `Salt` only perturbs the initial state so every caller gets distinct machine code (defeats
 // identical-code folding) without changing the per-iteration cost.
 template <uint64_t Salt>
-TACHYON_FORCEINLINE uint64_t burn(uint64_t x, uint64_t iterations) {
+HOTVANE_FORCEINLINE uint64_t burn(uint64_t x, uint64_t iterations) {
   x ^= Salt;
   for (uint64_t i = 0; i < iterations; ++i) {
     x ^= x << 13;
@@ -35,11 +35,11 @@ TACHYON_FORCEINLINE uint64_t burn(uint64_t x, uint64_t iterations) {
 // Thread-safe: pure function. Burns until the TSC reaches `deadlineTsc`; granularity is a few hundred
 // nanoseconds.
 template <uint64_t Salt>
-TACHYON_FORCEINLINE uint64_t burnUntil(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_FORCEINLINE uint64_t burnUntil(uint64_t deadlineTsc, uint64_t state) {
   do {
     state = burn<Salt>(state, 128);
   } while (readTsc() < deadlineTsc);
   return state;
 }
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

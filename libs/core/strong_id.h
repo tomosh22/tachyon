@@ -8,7 +8,7 @@
 #include <functional>
 #include <type_traits>
 
-namespace tachyon {
+namespace hotvane {
 
 inline constexpr uint32_t kInvalidIdx = 0xFFFFFFFFu;
 
@@ -39,11 +39,11 @@ using FunctionIdx = StrongId<struct FunctionIdxTag>;
 static_assert(sizeof(ThreadIdx) == 4 && std::is_trivially_copyable_v<ThreadIdx> &&
               std::is_standard_layout_v<ThreadIdx>);
 
-}  // namespace tachyon
+}  // namespace hotvane
 
 template <typename Tag>
-struct std::hash<tachyon::StrongId<Tag>> {
-  size_t operator()(const tachyon::StrongId<Tag>& id) const noexcept {
+struct std::hash<hotvane::StrongId<Tag>> {
+  size_t operator()(const hotvane::StrongId<Tag>& id) const noexcept {
     return std::hash<uint32_t>{}(id.value);
   }
 };

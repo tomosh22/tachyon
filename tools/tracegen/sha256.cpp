@@ -5,7 +5,7 @@
 #include <fstream>
 #include <vector>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 namespace {
 
@@ -121,4 +121,4 @@ Result<std::string> sha256File(const std::filesystem::path& path) {
   return h.finishHex();
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

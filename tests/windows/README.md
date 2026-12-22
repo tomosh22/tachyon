@@ -7,7 +7,7 @@
 | Area | What it covers |
 |---|---|
 | `capture/` | The real ETW session controller (`etw_capture_test.cpp`) and live ETW decoding (`live_etw_test.cpp`). |
-| `cli/` | `tachyon-cli capture --launch` / attach / child following against the testbed (`launch_cli_test.cpp`, `spawner_main.cpp`). |
+| `cli/` | `hotvane-cli capture --launch` / attach / child following against the testbed (`launch_cli_test.cpp`, `spawner_main.cpp`). |
 | `etlconvert/` | Converting a real recorded ETL (`etlconvert_real_test.cpp`). |
 | `etlstat/` | `etlstat record` round trip. |
 | `inst/` | SDK instrumentation ingestion into a real ETW capture. |

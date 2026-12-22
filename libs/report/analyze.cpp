@@ -7,7 +7,7 @@
 
 #include <system_error>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 Result<Report> analyzeTrace(const std::filesystem::path& tracePath, const AnalyzeOptions& options) {
   std::error_code ec;
@@ -43,4 +43,4 @@ Result<Report> analyzeTrace(const std::filesystem::path& tracePath, const Analyz
   return buildReport(model, service, options.report);
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

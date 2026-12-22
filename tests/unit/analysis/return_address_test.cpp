@@ -10,7 +10,7 @@
 
 #include <map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -337,4 +337,4 @@ TEST(NodeAggTest, TopDownTreeOf300000FramesIsBuiltAndFreed) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

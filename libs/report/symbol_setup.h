@@ -1,4 +1,4 @@
-// Shared symbol-service setup of the offline tools (WP-69): tachyon-report (analyze.cpp) and `tachyon-cli
+// Shared symbol-service setup of the offline tools (WP-69): hotvane-report (analyze.cpp) and `hotvane-cli
 // export` register the platform providers, split --symbols paths into locator search paths and symbol-file
 // overrides, and configure the locator in exactly the same way.
 #pragma once
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 struct SymbolSetupOptions {
   // `.json` files are tracegen/JSON symbol files registered as overrides; directories and other files are
@@ -38,4 +38,4 @@ struct SymbolSetupProblem {
 std::vector<SymbolSetupProblem> setupSymbolService(symbols::SymbolService& service,
                                                    const SymbolSetupOptions& options);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

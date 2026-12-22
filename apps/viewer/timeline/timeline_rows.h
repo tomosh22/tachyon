@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 enum class SortKey : uint8_t { RunningTime, SampleCount, Name, ThreadId, Natural };
 
@@ -137,4 +137,4 @@ const analysis::TimelineSpan* findSpanAt(const std::vector<analysis::TimelineSpa
 // Index of the column of a result with `columns` entries over [t0, t1) containing `ts` (clamped).
 uint32_t columnForTick(uint64_t t0, uint64_t t1, uint32_t columns, uint64_t ts);
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

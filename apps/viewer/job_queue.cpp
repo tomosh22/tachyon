@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 void JobContext::setProgress(float fraction) {
   m_progress.store(std::clamp(fraction, 0.0f, 1.0f), std::memory_order_relaxed);
@@ -80,4 +80,4 @@ std::vector<JobQueue::Info> JobQueue::active() const {
   return out;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

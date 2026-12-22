@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 // The perf_event_attr the backend asks for. Everything not listed is fixed (PERF_TYPE_SOFTWARE /
 // PERF_COUNT_SW_CPU_CLOCK, freq mode, mmap + mmap2 + comm + comm_exec + task, sample_id_all, use_clockid with
@@ -111,4 +111,4 @@ std::string throttleAdvice(const SysctlInfo& sysctls, uint32_t samplingHz);
 // Thread-safe. Parses a sysfs cpu list such as "0-3,5,8-9". Empty on malformed input.
 std::vector<uint32_t> parseCpuList(const std::string& text);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

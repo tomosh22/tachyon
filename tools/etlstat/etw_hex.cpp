@@ -7,7 +7,7 @@
 #include <limits>
 #include <sstream>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 namespace {
 int nibble(char c) {
@@ -140,4 +140,4 @@ bool HexDumpSelector::select(const EtwEvent& event) {
   return true;
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

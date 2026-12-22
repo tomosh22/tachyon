@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class WarningsBanner {
  public:
@@ -53,4 +53,4 @@ class WarningsBanner {
   float m_lastHeight = 0.0f;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

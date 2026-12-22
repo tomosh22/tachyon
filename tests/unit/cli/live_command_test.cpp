@@ -1,4 +1,4 @@
-// `tachyon-cli live` (WP-65a): argument handling and a whole live run in-process against an Agent whose mock
+// `hotvane-cli live` (WP-65a): argument handling and a whole live run in-process against an Agent whose mock
 // backend replays a fixture as a live capture.
 #include "../control/test_util.h"
 #include "agent/agent.h"
@@ -12,7 +12,7 @@
 
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -74,7 +74,7 @@ struct Rig {
 
   explicit Rig(uint32_t ms = 4000) {
     capture::MockBackendConfig cfg;
-    cfg.fixture = writeFixture(dir.path() / "fixture.tachyon", ms);
+    cfg.fixture = writeFixture(dir.path() / "fixture.hotvane", ms);
     cfg.live.speed = 1.0;
     agent::AgentConfig ac;
     ac.backendName = "mock";
@@ -124,7 +124,7 @@ TEST(CliLive, NoAgentIsAConnectionFailure) {
 TEST(CliLive, PrintsASummaryLineEachIntervalAndTheFinalTrace) {
   Rig rig;
   const CliResult r = rig.cli({"live", "--system", "--duration", "1.5", "--interval", "0.4", "--window", "10",
-                               "--out", (rig.dir.path() / "live.tachyon").string()});
+                               "--out", (rig.dir.path() / "live.hotvane").string()});
   ASSERT_EQ(r.code, 0) << r.out << r.err;
   EXPECT_NE(r.out.find("live capture started"), std::string::npos);
   size_t lines = 0;
@@ -143,15 +143,15 @@ TEST(CliLive, PrintsASummaryLineEachIntervalAndTheFinalTrace) {
   }
   EXPECT_GE(lines, 3u);  // 1.5 s / 0.4 s plus the final line
   EXPECT_GT(lastSamples, 500u);
-  EXPECT_NE(r.out.find("capture done: " + (rig.dir.path() / "live.tachyon").string()), std::string::npos)
+  EXPECT_NE(r.out.find("capture done: " + (rig.dir.path() / "live.hotvane").string()), std::string::npos)
       << r.out;
-  EXPECT_TRUE(fs::exists(rig.dir.path() / "live.tachyon"));
+  EXPECT_TRUE(fs::exists(rig.dir.path() / "live.hotvane"));
 }
 
 TEST(CliLive, JsonOutputIsOneObjectPerLine) {
   Rig rig;
   const CliResult r = rig.cli({"--json", "live", "--system", "--duration", "1.2", "--interval", "0.4",
-                               "--out", (rig.dir.path() / "j.tachyon").string()});
+                               "--out", (rig.dir.path() / "j.hotvane").string()});
   ASSERT_EQ(r.code, 0) << r.out << r.err;
   size_t summaries = 0;
   bool done = false;
@@ -162,7 +162,7 @@ TEST(CliLive, JsonOutputIsOneObjectPerLine) {
     ASSERT_TRUE(j.is_object()) << line;
     if (j.contains("event") && j["event"] == "capture_done") {
       done = true;
-      EXPECT_EQ(j["path"], (rig.dir.path() / "j.tachyon").string());
+      EXPECT_EQ(j["path"], (rig.dir.path() / "j.hotvane").string());
     } else if (j.contains("samples")) {
       ++summaries;
       EXPECT_TRUE(j.contains("window_s") && j.contains("gaps") && j.contains("dropped") &&
@@ -174,4 +174,4 @@ TEST(CliLive, JsonOutputIsOneObjectPerLine) {
 }
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

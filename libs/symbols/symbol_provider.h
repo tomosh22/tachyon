@@ -13,7 +13,7 @@
 #include <filesystem>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 using model::Module;
 using model::ModuleId;
@@ -87,4 +87,4 @@ class ISymbolProvider {
   virtual Result<FunctionBounds> functionBounds(uint64_t rva) = 0;
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

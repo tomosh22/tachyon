@@ -27,7 +27,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::viewer::source {
+namespace hotvane::viewer::source {
 
 // Largest source file that is shown; a bigger one is treated like a missing file (with that reason).
 inline constexpr size_t kMaxSourceFileBytes = size_t{16} << 20;
@@ -205,4 +205,4 @@ LocateOutcome locateOutcome(std::string_view debugPath, const std::filesystem::p
 // Thread-safe (pure function). The log-scaled heat of `ticks` against `maxTicks`, 0..1 (0 for no time).
 float heatOf(uint64_t ticks, uint64_t maxTicks);
 
-}  // namespace tachyon::viewer::source
+}  // namespace hotvane::viewer::source

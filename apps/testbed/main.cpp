@@ -1,4 +1,4 @@
-// tachyon-testbed: runs known-answer scenarios and prints the expected/measured split as JSON on stdout.
+// hotvane-testbed: runs known-answer scenarios and prints the expected/measured split as JSON on stdout.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -12,21 +12,21 @@
 
 namespace {
 
-using namespace tachyon::testbed;
+using namespace hotvane::testbed;
 
 void printUsage() {
   std::fputs(
-      "usage: tachyon-testbed [--scenario <name[,name...]|all>] [--duration <seconds>] [--hitch-interval-ms "
+      "usage: hotvane-testbed [--scenario <name[,name...]|all>] [--duration <seconds>] [--hitch-interval-ms "
       "<ms>]\n"
       "                       [--instrument] [--flush-on-hitch] [--pretty] [--list] [--help]\n"
       "  Scenarios run one after another; with several, --duration is split across them (frames gets 4x "
       "weight).\n"
       "  The expected/measured split is printed as JSON on stdout; diagnostics go to stderr.\n"
-      "  --instrument emits Tachyon SDK events (scopes, thread names, frame marks, markers, plots, lock "
+      "  --instrument emits Hotvane SDK events (scopes, thread names, frame marks, markers, plots, lock "
       "waits,\n"
-      "  fiber switches) to the agent named by $TACHYON_AGENT_PIPE, or to a sidecar .tachyon-inst file.\n"
+      "  fiber switches) to the agent named by $HOTVANE_AGENT_PIPE, or to a sidecar .hotvane-inst file.\n"
       "  --flush-on-hitch (needs --instrument) makes the frames scenario call "
-      "Tachyon_RequestFlush(\"hitch\")\n"
+      "Hotvane_RequestFlush(\"hitch\")\n"
       "  right after each planted hitch frame ended (flight recorder trigger; the agent needs "
       "--circular-mb).\n",
       stderr);
@@ -111,28 +111,28 @@ int main(int argc, char** argv) {
   if (instrument) {
     setInstrumentation(true);
     setFlushOnHitch(flushOnHitch);
-    Tachyon_SetCurrentThreadName(
-        "tachyon-testbed");  // first SDK call: starts the runtime and the agent connection
-    std::fputs("tachyon-testbed: instrumentation on\n", stderr);
+    Hotvane_SetCurrentThreadName(
+        "hotvane-testbed");  // first SDK call: starts the runtime and the agent connection
+    std::fputs("hotvane-testbed: instrumentation on\n", stderr);
   }
 
   const Calibration cal = calibrate();
-  std::fprintf(stderr, "tachyon-testbed: tsc %.3f GHz, kernel %.1f Miter/s\n",
+  std::fprintf(stderr, "hotvane-testbed: tsc %.3f GHz, kernel %.1f Miter/s\n",
                static_cast<double>(cal.tscHz) / 1e9, cal.itersPerSecond() / 1e6);
   auto run = runScenarios(names, duration, hitchIntervalMs, cal);
   if (!run.ok()) {
-    std::fprintf(stderr, "tachyon-testbed: %s\n", run.error().toString().c_str());
+    std::fprintf(stderr, "hotvane-testbed: %s\n", run.error().toString().c_str());
     return 1;
   }
   const auto json = toJson(run.value());
   std::vector<std::string> warnings;
   if (auto valid = validateReportJson(json, &warnings); !valid.ok()) {
-    std::fprintf(stderr, "tachyon-testbed: internal error, report fails its own schema: %s\n",
+    std::fprintf(stderr, "hotvane-testbed: internal error, report fails its own schema: %s\n",
                  valid.error().toString().c_str());
     return 1;
   }
   for (const std::string& warning : warnings)
-    std::fprintf(stderr, "tachyon-testbed: warning: %s\n", warning.c_str());
+    std::fprintf(stderr, "hotvane-testbed: warning: %s\n", warning.c_str());
   const std::string text = json.dump(pretty ? 2 : -1);
   std::fprintf(stdout, "%s\n", text.c_str());
   return 0;

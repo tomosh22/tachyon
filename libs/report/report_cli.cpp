@@ -16,12 +16,12 @@
 #include <ostream>
 #include <sstream>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
 constexpr const char* kUsage =
-    "usage: tachyon-report <trace.tachyon> [options]\n"
+    "usage: hotvane-report <trace.hotvane> [options]\n"
     "  --baseline FILE        compare with a previous report.json; exit 1 on a regression\n"
     "  --out FILE             write the report; format by extension (.json, .md); repeatable\n"
     "  --format json|md       stdout format when no --out is given (default json)\n"
@@ -145,7 +145,7 @@ std::string parseArgs(const std::vector<std::string>& args, Parsed& p) {
       p.cache = v;
     } else if (arg == "--symbols" || arg == "--symbol-server") {
       // One or more values: every following argument up to the next option. Before the trace path is known
-      // only one value is taken, so that `--symbols a.json trace.tachyon` stays unambiguous.
+      // only one value is taken, so that `--symbols a.json trace.hotvane` stays unambiguous.
       if (!value(v)) return arg + " needs a value";
       auto add = [&](const std::string& s) {
         if (arg == "--symbols")
@@ -196,12 +196,12 @@ int errorExit(const Error& e) {
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
   if (args.size() == 1 && args[0] == "--version") {
-    out << core::versionLine("tachyon-report") << "\n";
+    out << core::versionLine("hotvane-report") << "\n";
     return kExitOk;
   }
   Parsed p;
   if (const std::string msg = parseArgs(args, p); !msg.empty()) {
-    err << "tachyon-report: " << msg << "\n" << kUsage;
+    err << "hotvane-report: " << msg << "\n" << kUsage;
     return kExitUsage;
   }
   if (p.help) {
@@ -213,17 +213,17 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
   if (p.thresholds) {
     auto text = readFile(*p.thresholds);
     if (!text.ok()) {
-      err << "tachyon-report: thresholds: " << text.error().message << "\n";
+      err << "hotvane-report: thresholds: " << text.error().message << "\n";
       return kExitIoError;
     }
     const nlohmann::json doc = nlohmann::json::parse(*text, nullptr, false);
     if (doc.is_discarded()) {
-      err << "tachyon-report: thresholds: not valid JSON\n";
+      err << "hotvane-report: thresholds: not valid JSON\n";
       return kExitUsage;
     }
     auto t = thresholdsFromJson(doc);
     if (!t.ok()) {
-      err << "tachyon-report: " << t.error().message << "\n";
+      err << "hotvane-report: " << t.error().message << "\n";
       return kExitUsage;
     }
     thresholds = *t;
@@ -233,17 +233,17 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
   if (p.baseline) {
     auto text = readFile(*p.baseline);
     if (!text.ok()) {
-      err << "tachyon-report: baseline: " << text.error().message << "\n";
+      err << "hotvane-report: baseline: " << text.error().message << "\n";
       return kExitIoError;
     }
     const nlohmann::json doc = nlohmann::json::parse(*text, nullptr, false);
     if (doc.is_discarded()) {
-      err << "tachyon-report: baseline: not valid JSON\n";
+      err << "hotvane-report: baseline: not valid JSON\n";
       return kExitIoError;
     }
     auto b = reportFromJson(doc);
     if (!b.ok()) {
-      err << "tachyon-report: baseline: " << b.error().message << "\n";
+      err << "hotvane-report: baseline: " << b.error().message << "\n";
       return kExitIoError;
     }
     baseline = std::move(*b);
@@ -259,7 +259,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
   ao.symbolCacheDir = p.cache;
   auto report = analyzeTrace(p.trace, ao);
   if (!report.ok()) {
-    err << "tachyon-report: " << report.error().toString() << "\n";
+    err << "hotvane-report: " << report.error().toString() << "\n";
     return errorExit(report.error());
   }
 
@@ -275,11 +275,11 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
   } else {
     for (const std::filesystem::path& path : p.outs) {
       if (Result<void> w = writeFile(path, render(*formatOfPath(path))); !w.ok()) {
-        err << "tachyon-report: " << w.error().message << "\n";
+        err << "hotvane-report: " << w.error().message << "\n";
         return kExitIoError;
       }
     }
-    out << "tachyon-report: "
+    out << "hotvane-report: "
         << (diff
                 ? (diff->regressed() ? "FAIL (" + std::to_string(diff->regressions.size()) + " regression(s))"
                                      : std::string("PASS"))
@@ -287,12 +287,12 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         << "\n";
   }
 
-  if (report->trace.partial) err << "tachyon-report: warning: the trace is partial\n";
+  if (report->trace.partial) err << "hotvane-report: warning: the trace is partial\n";
   if (report->trace.eventsLost > 0)
-    err << "tachyon-report: warning: " << report->trace.eventsLost << " events were lost\n";
+    err << "hotvane-report: warning: " << report->trace.eventsLost << " events were lost\n";
   if (diff && diff->regressed()) return kExitRegression;
   if (p.failOnLost && (report->trace.partial || report->trace.eventsLost > 0)) return kExitLostEvents;
   return kExitOk;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

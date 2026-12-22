@@ -7,9 +7,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 
@@ -74,9 +74,9 @@ TEST(StatusWarnings, PartialFlagAndCap) {
 
 TEST(StatusBanner, AppearsForEventsLostAndStaysDismissed) {
   TempDir dir("banner_lost");
-  const fs::path lossy = dir.path() / "lossy.tachyon";
+  const fs::path lossy = dir.path() / "lossy.hotvane";
   writeTrace(lossy, R"({"sampling_hz":8000,"events_lost":42})");
-  const fs::path clean = dir.path() / "clean.tachyon";
+  const fs::path clean = dir.path() / "clean.hotvane";
   writeTrace(clean, R"({"sampling_hz":8000,"events_lost":0})");
 
   Harness h;
@@ -116,7 +116,7 @@ TEST(StatusBanner, AppearsForEventsLostAndStaysDismissed) {
 
 TEST(StatusBanner, DismissButtonClick) {
   TempDir dir("banner_click");
-  const fs::path lossy = dir.path() / "lossy.tachyon";
+  const fs::path lossy = dir.path() / "lossy.hotvane";
   writeTrace(lossy, R"({"events_lost":3})");
   Harness h;
   ASSERT_TRUE(h.open(lossy));
@@ -132,19 +132,19 @@ TEST(StatusBanner, DismissButtonClick) {
 
 TEST(StatusBanner, DroppedInstrumentationMarkers) {
   TempDir dir("banner_dropped");
-  const fs::path p = dir.path() / "dropped.tachyon";
+  const fs::path p = dir.path() / "dropped.hotvane";
   writeTrace(p, R"({"sampling_hz":8000})", /*finish=*/true, /*droppedMarkers=*/3);
   Harness h;
   ASSERT_TRUE(h.open(p));
   h.frames(2);
   ASSERT_TRUE(h.app.warningsBanner().visible());
   EXPECT_TRUE(has(h.app.warningsBanner().warnings(), CaptureWarningKind::DroppedInstrumentation,
-                  "3 tachyon.dropped"));
+                  "3 hotvane.dropped"));
 }
 
 TEST(StatusBanner, PartialTrace) {
   Harness h;
-  ASSERT_TRUE(h.open(fixture("partial.tachyon")));
+  ASSERT_TRUE(h.open(fixture("partial.hotvane")));
   h.frames(2);
   ASSERT_TRUE(h.app.document()->model().isPartial);
   EXPECT_TRUE(h.app.warningsBanner().visible());
@@ -153,7 +153,7 @@ TEST(StatusBanner, PartialTrace) {
 
 TEST(StatusBanner, UnfinishedWriterGivesPartialBanner) {
   TempDir dir("banner_unfinished");
-  const fs::path p = dir.path() / "unfinished.tachyon";
+  const fs::path p = dir.path() / "unfinished.hotvane";
   writeTrace(p, "", /*finish=*/false);
   Harness h;
   ASSERT_TRUE(h.open(p));
@@ -163,7 +163,7 @@ TEST(StatusBanner, UnfinishedWriterGivesPartialBanner) {
 
 TEST(StatusBanner, FinishedFixtureHasNoBanner) {
   Harness h;
-  ASSERT_TRUE(h.open(fixture("tiny.tachyon")));
+  ASSERT_TRUE(h.open(fixture("tiny.hotvane")));
   h.frames(3);
   EXPECT_FALSE(h.app.warningsBanner().visible());
 }

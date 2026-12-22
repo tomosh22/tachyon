@@ -20,23 +20,23 @@
 #include <functional>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace st = tachyon::viewer::stats;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace st = hotvane::viewer::stats;
 namespace fs = std::filesystem;
 using symbols::FunctionKey;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_stats_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_stats_test_no_such_settings.json";
   return o;
 }
 
@@ -210,7 +210,7 @@ bool windowFocused(const char* name) {
 
 TEST(StatsWidget, CtrlFOpensAndFocusesThePanelAndTheSearchBox) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   PanelEntry* entry = h.entryOf(FunctionStatsPanel::kName);
   ASSERT_NE(entry, nullptr);
   EXPECT_FALSE(entry->open);
@@ -239,7 +239,7 @@ TEST(StatsWidget, CtrlFOpensAndFocusesThePanelAndTheSearchBox) {
 
 TEST(StatsWidget, TypingFiltersAndKeysChooseTheEntry) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.chord(ImGuiMod_Ctrl, ImGuiKey_F);
   ASSERT_TRUE(h.until([&] { return h.panelSettled(); }));
   h.layout();
@@ -301,7 +301,7 @@ TEST(StatsWidget, TypingFiltersAndKeysChooseTheEntry) {
 
 TEST(StatsWidget, ScopeStatisticsEqualScopeStats) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   const StringIdx frame = h.model().strings.find("Frame");
   ASSERT_TRUE(frame.valid());
@@ -342,7 +342,7 @@ TEST(StatsWidget, ScopeStatisticsEqualScopeStats) {
 
 TEST(StatsWidget, FunctionStatisticsEqualFunctionStatsAndFollowTheTimeFilter) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("game.exe!Engine::update");
   ASSERT_TRUE(h.panel->result());
@@ -381,7 +381,7 @@ TEST(StatsWidget, FunctionStatisticsEqualFunctionStatsAndFollowTheTimeFilter) {
 
 TEST(StatsWidget, TimelineOverlayIsDrawnOnTheRowsOfTheInstances) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   const StringIdx frame = h.model().strings.find("Frame");
   h.choose("Frame");
@@ -442,7 +442,7 @@ TEST(StatsWidget, TimelineOverlayIsDrawnOnTheRowsOfTheInstances) {
 
 TEST(StatsWidget, TimelineOverlayOfASampledFunctionIsDrawnOnEveryThreadItRunsOn) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("game.exe!Engine::update");
   ASSERT_TRUE(h.panel->result());
@@ -460,7 +460,7 @@ TEST(StatsWidget, TimelineOverlayOfASampledFunctionIsDrawnOnEveryThreadItRunsOn)
 
 TEST(StatsWidget, NextAndPreviousNavigateWrapAndSelectTheThread) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("Frame");
   ASSERT_TRUE(h.panel->result());
@@ -524,7 +524,7 @@ TEST(StatsWidget, NextAndPreviousNavigateWrapAndSelectTheThread) {
 
 TEST(StatsWidget, ButtonsAndF3KeysStepThroughTheInstances) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("Frame");
   ASSERT_TRUE(h.panel->result());
@@ -557,7 +557,7 @@ TEST(StatsWidget, ButtonsAndF3KeysStepThroughTheInstances) {
 
 TEST(StatsWidget, PopulateFromSelectionTakesTheBusFunction) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   // Nothing selected: the button reports it.
   EXPECT_FALSE(h.panel->populateFromSelection(h.context()));
@@ -613,7 +613,7 @@ TEST(StatsWidget, PopulateFromSelectionTakesTheBusFunction) {
 
 TEST(StatsWidget, CtrlFIsNotStolenFromAFocusedTextField) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   // The Function List filter box is another text field; the statistics panel stays closed.
   PanelEntry* listEntry = h.entryOf(FunctionListPanel::kName);
   PanelEntry* statsEntry = h.entryOf(FunctionStatsPanel::kName);
@@ -643,7 +643,7 @@ TEST(StatsWidget, CtrlFIsNotStolenFromAFocusedTextField) {
 
 TEST(StatsWidget, RapidSelectionKeepsOnlyTheNewestResult) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   const StringIdx a = h.model().strings.find("JobRun");
   const StringIdx b = h.model().strings.find("Frame");
@@ -675,7 +675,7 @@ TEST(StatsWidget, RapidSelectionKeepsOnlyTheNewestResult) {
 
 TEST(StatsWidget, SymbolGenerationChangeRebuildsTheIndexAndKeepsTheSelection) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("game.exe!Engine::update");
   const FunctionKey key = h.panel->selected()->key;
@@ -705,7 +705,7 @@ TEST(StatsWidget, SymbolGenerationChangeRebuildsTheIndexAndKeepsTheSelection) {
 
 TEST(StatsWidget, ClosingTheDocumentDropsEverything) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("Frame");
   ASSERT_TRUE(h.bus().state().instanceHighlight.active());
@@ -718,7 +718,7 @@ TEST(StatsWidget, ClosingTheDocumentDropsEverything) {
 
 TEST(StatsWidget, ClosingThePanelWithTheXTakesTheHighlightOffTheTimeline) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   h.choose("Frame");
   h.frames(3);
@@ -796,7 +796,7 @@ const FunctionStatsPanel::DrawnInstanceBar* plainBar(const FunctionStatsPanel& p
 
 TEST(StatsChart, ClipButtonTogglesTheScaleAndMarksClippedBars) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   makeWide(h);
   h.choose("JobWait");
@@ -862,7 +862,7 @@ TEST(StatsChart, ClipButtonTogglesTheScaleAndMarksClippedBars) {
 
 TEST(StatsChart, LogButtonAnchorsTheScaleAtTheShortestInstanceAndKeepsEveryBarFinite) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   makeWide(h);
   h.choose("JobWait");
@@ -902,7 +902,7 @@ TEST(StatsChart, PreferencesComeFromSettingsAndGoBackToThem) {
   Harness h;
   h.app.settings().statsClipOutliers = false;
   h.app.settings().statsLogScale = true;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   makeWide(h);
   h.choose("JobWait");
@@ -920,7 +920,7 @@ TEST(StatsChart, PreferencesComeFromSettingsAndGoBackToThem) {
 
 TEST(StatsChart, ThresholdCountsInstancesAndDrawsALineThatCanBeDragged) {
   Harness h;
-  h.open("scopes.tachyon");
+  h.open("scopes.hotvane");
   h.openPanel();
   makeWide(h);
   h.choose("JobWait");

@@ -17,17 +17,17 @@
 #include <sstream>
 #include <string>
 
-namespace tachyon::exporttest {
+namespace hotvane::exporttest {
 
 inline std::filesystem::path generatedFixture(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 // A tracegen fixture loaded with thread states and its symbols resolved.
 struct LoadedFixture {
   explicit LoadedFixture(const std::string& name, bool withSymbols = true)
       : svc(std::make_unique<symbols::SymbolService>(std::vector<std::string>{}, std::filesystem::path{})) {
-    auto r = model::TraceModel::load(generatedFixture(name + ".tachyon"));
+    auto r = model::TraceModel::load(generatedFixture(name + ".hotvane"));
     EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
     if (r.ok()) m = std::move(*r);
     EXPECT_TRUE(analysis::buildThreadStates(m).ok());
@@ -42,7 +42,7 @@ struct LoadedFixture {
 };
 
 inline std::string schemaPath() {
-  return std::string(TACHYON_FIXTURE_DIR) + "/export/speedscope-file-format-schema.json";
+  return std::string(HOTVANE_FIXTURE_DIR) + "/export/speedscope-file-format-schema.json";
 }
 
 inline SchemaValidator loadSpeedscopeSchema() {
@@ -76,4 +76,4 @@ inline nlohmann::json parseOrFail(const std::string& text) {
   return j;
 }
 
-}  // namespace tachyon::exporttest
+}  // namespace hotvane::exporttest

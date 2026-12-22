@@ -19,7 +19,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 using namespace etlconvert;
@@ -247,7 +247,7 @@ TEST(LiveEtwDecoder, KeepsWhatTheFileConverterKeeps) {
   LiveEtwDecoder decoder(decoderConfig(sink));
   feed(decoder, script);
 
-  const auto path = tempPath("live_vs_file.tachyon");
+  const auto path = tempPath("live_vs_file.hotvane");
   auto stats = script.run(path, converterOptions({100}));
   ASSERT_TRUE(stats.ok()) << stats.error().toString();
   EXPECT_EQ(sink->samples.size(), stats->samplesWritten);
@@ -824,12 +824,12 @@ TEST(LiveEtwSource, IgnoresEventsTheDecoderDoesNotUse) {
 
 TEST(LiveEtwConfig, LiveRequestsRealTimeModeOnTheSameSession) {
   CaptureOptions o;
-  o.outPath = "live.tachyon";
-  auto plain = makeSessionConfig(o, "Tachyon 1 0", makeSessionGuid(1, 0, 0), "live.tachyon.etl", 8);
+  o.outPath = "live.hotvane";
+  auto plain = makeSessionConfig(o, "Hotvane 1 0", makeSessionGuid(1, 0, 0), "live.hotvane.etl", 8);
   ASSERT_TRUE(plain.ok());
   EXPECT_FALSE(plain->realTime);
   o.live = true;
-  auto live = makeSessionConfig(o, "Tachyon 1 0", makeSessionGuid(1, 0, 0), "live.tachyon.etl", 8);
+  auto live = makeSessionConfig(o, "Hotvane 1 0", makeSessionGuid(1, 0, 0), "live.hotvane.etl", 8);
   ASSERT_TRUE(live.ok());
   EXPECT_TRUE(live->realTime);
   // Everything else is unchanged: the ETL is written exactly as without live.
@@ -838,7 +838,7 @@ TEST(LiveEtwConfig, LiveRequestsRealTimeModeOnTheSameSession) {
   EXPECT_EQ(live->buffers.maximumBuffers, plain->buffers.maximumBuffers);
   EXPECT_EQ(live->stackEvents.size(), plain->stackEvents.size());
   o.circularMb = 64;
-  auto circ = makeSessionConfig(o, "Tachyon 1 0", makeSessionGuid(1, 0, 0), "live.tachyon.etl", 8);
+  auto circ = makeSessionConfig(o, "Hotvane 1 0", makeSessionGuid(1, 0, 0), "live.hotvane.etl", 8);
   ASSERT_TRUE(circ.ok());
   EXPECT_TRUE(circ->realTime);
   EXPECT_TRUE(circ->circular);
@@ -860,4 +860,4 @@ TEST(LiveEtwConfig, TraceClockMovesForward) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

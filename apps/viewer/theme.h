@@ -9,7 +9,7 @@
 
 #include <cstdint>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using Rgba = uint32_t;  // 0xAABBGGRR
 
@@ -93,4 +93,4 @@ const ThemePalette& currentPalette();
 // Thread-safe: pure function. Combined scale, clamped to the supported range.
 float effectiveUiScale(float dpiScale, float userScale);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

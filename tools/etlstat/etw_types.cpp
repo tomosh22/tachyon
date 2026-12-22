@@ -2,7 +2,7 @@
 
 #include <fmt/format.h>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 namespace {
 int hexValue(char c) {
@@ -103,4 +103,4 @@ std::string_view opcodeName(const Guid& provider, uint8_t opcode) {
   return {};
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

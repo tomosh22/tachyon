@@ -6,7 +6,7 @@
 #include <system_error>
 #include <utility>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 namespace fs = std::filesystem;
 
@@ -69,7 +69,7 @@ Result<std::unique_ptr<Spool>> Spool::create(const fs::path& file, uint64_t maxB
   std::unique_ptr<Spool> spool(new Spool(file, maxBytes, std::move(budget), options));
   if (spool->m_ring) {
     std::lock_guard lock(spool->m_mutex);
-    TACHYON_TRY(spool->openSegmentLocked());
+    HOTVANE_TRY(spool->openSegmentLocked());
   } else {
     spool->m_file.open(file, std::ios::binary | std::ios::trunc);
     if (!spool->m_file) return makeError(ErrorCode::IoError, "cannot create spool file " + file.string());
@@ -295,14 +295,14 @@ void Spool::noteConnection() {
 Result<uint64_t> Spool::flush() {
   std::lock_guard lock(m_mutex);
   if (m_closed) return m_ring ? m_segments.back().bytes : m_stats.bytesWritten;
-  TACHYON_TRY(flushLocked());
+  HOTVANE_TRY(flushLocked());
   return m_ring ? m_segments.back().bytes : m_stats.bytesWritten;
 }
 
 Result<SpoolSnapshot> Spool::snapshot() {
   std::lock_guard lock(m_mutex);
   SpoolSnapshot snap;
-  if (!m_closed) TACHYON_TRY(flushLocked());
+  if (!m_closed) HOTVANE_TRY(flushLocked());
   if (!m_ring) {
     snap.segments.push_back({m_path, m_stats.bytesWritten});
     return snap;
@@ -366,4 +366,4 @@ std::vector<SpoolSegment> Spool::segments() const {
   return out;
 }
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

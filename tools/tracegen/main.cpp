@@ -1,4 +1,4 @@
-// tracegen: deterministic synthetic .tachyon trace generator (WP-04). See README.md.
+// tracegen: deterministic synthetic .hotvane trace generator (WP-04). See README.md.
 #include "generator.h"
 #include "manifest.h"
 #include "scenario.h"
@@ -16,7 +16,7 @@ namespace {
 void usage() {
   std::fputs(
       "usage: tracegen [--out-dir DIR] [--no-verify] [--manifest FILE] <scenario.json>...\n"
-      "  Generates <name>.tachyon, <name>.expected.json and <name>.symbols.json for each scenario.\n"
+      "  Generates <name>.hotvane, <name>.expected.json and <name>.symbols.json for each scenario.\n"
       "  --out-dir DIR     output directory (default: current directory)\n"
       "  --no-verify       skip the brute-force reference cross-check\n"
       "  --manifest FILE   write the SHA-256 manifest of the generated files to FILE\n",
@@ -26,7 +26,7 @@ void usage() {
 }  // namespace
 
 int main(int argc, char** argv) {
-  using namespace tachyon::tracegen;
+  using namespace hotvane::tracegen;
   std::filesystem::path outDir = ".";
   std::filesystem::path manifestPath;
   GenerateOptions options;
@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
     }
     std::printf("%-8s samples=%llu size=%.2f MiB generate=%.2fs verify=%.2fs\n", scenario->name.c_str(),
                 static_cast<unsigned long long>(report->samples),
-                static_cast<double>(report->tachyonBytes) / (1024.0 * 1024.0), report->generateSeconds,
+                static_cast<double>(report->hotvaneBytes) / (1024.0 * 1024.0), report->generateSeconds,
                 report->verifySeconds);
     if (!manifestPath.empty()) {
       auto entry = manifestEntry(*report);
@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
     }
   }
   if (!manifestPath.empty()) {
-    const nlohmann::json doc{{"schema", "tachyon-fixture-manifest-1"}, {"scenarios", manifest}};
+    const nlohmann::json doc{{"schema", "hotvane-fixture-manifest-1"}, {"scenarios", manifest}};
     auto r = writeJsonFile(manifestPath, doc, 2);
     if (!r.ok()) {
       std::fprintf(stderr, "tracegen: %s\n", r.error().toString().c_str());

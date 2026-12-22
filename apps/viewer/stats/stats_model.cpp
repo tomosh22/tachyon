@@ -10,7 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 using symbols::FunctionKey;
 
@@ -269,4 +269,4 @@ TickWindow navigationWindow(const analysis::Instance& instance, uint64_t sampleI
   return w;
 }
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

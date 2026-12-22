@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct PlatformEvents {
   bool quit = false;
@@ -53,4 +53,4 @@ class IRenderer {
 std::unique_ptr<IRenderer> makeNullRenderer(float width = 1280.0f, float height = 720.0f);
 std::unique_ptr<IRenderer> makeSdlGlRenderer();
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

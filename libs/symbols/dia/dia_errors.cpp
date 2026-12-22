@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <string>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 Error mapDiaLoadError(uint32_t hr, const std::filesystem::path& pdbFile) {
   using namespace dia_hr;
@@ -84,4 +84,4 @@ std::optional<DiaPdbIdentity> diaIdentityFor(const model::ModuleId& id) {
   return out;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

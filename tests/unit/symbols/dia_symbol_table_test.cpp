@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 std::string nameAt(const DiaSymbolTable& t, uint64_t rva) {
@@ -89,4 +89,4 @@ TEST(DiaSymbolTable, AliasedPublicsKeepTheFirstAndZeroSizedPrivatesAreDropped) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

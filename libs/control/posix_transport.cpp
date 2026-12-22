@@ -1,7 +1,7 @@
 // Unix stream socket transport (Linux).
 #include "core/platform.h"
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 
 #include "control/framed_connection.h"
 #include "control/tcp.h"
@@ -21,7 +21,7 @@
 #include <filesystem>
 #include <system_error>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -140,16 +140,16 @@ class PosixListener final : public IListener {
 }  // namespace
 
 std::string defaultAgentAddress(int64_t uid) {
-  if (const char* env = std::getenv("TACHYON_AGENT_PIPE"); env != nullptr && *env != '\0') return env;
+  if (const char* env = std::getenv("HOTVANE_AGENT_PIPE"); env != nullptr && *env != '\0') return env;
   const std::string runDir = "/run/user/" + std::to_string(uid >= 0 ? uid : static_cast<int64_t>(::getuid()));
   std::error_code ec;
-  if (std::filesystem::is_directory(runDir, ec)) return runDir + "/tachyon-agent.sock";
-  return "/tmp/tachyon-agent.sock";
+  if (std::filesystem::is_directory(runDir, ec)) return runDir + "/hotvane-agent.sock";
+  return "/tmp/hotvane-agent.sock";
 }
 
 std::string instrumentationAddress(const std::string& agentAddress, uint32_t pid) {
   const auto dir = std::filesystem::path(agentAddress).parent_path();
-  return (dir / ("tachyon-inst-" + std::to_string(pid) + ".sock")).string();
+  return (dir / ("hotvane-inst-" + std::to_string(pid) + ".sock")).string();
 }
 
 Result<void> applySocketOwner(const std::string& path, const SocketOwner& owner) {
@@ -171,7 +171,7 @@ Result<void> applySocketOwner(const std::string& path, const SocketOwner& owner)
 
 Result<std::unique_ptr<IListener>> listenOn(const std::string& address, const SocketOwner& owner) {
   if (isTcpAddress(address)) {
-    TACHYON_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
+    HOTVANE_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
     return listenTcp(endpoint);
   }
   auto addr = makeAddr(address);
@@ -216,7 +216,7 @@ Result<std::unique_ptr<IListener>> listenOn(const std::string& address, const So
 
 Result<std::unique_ptr<IConnection>> connectTo(const std::string& address) {
   if (isTcpAddress(address)) {
-    TACHYON_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
+    HOTVANE_TRY_ASSIGN(TcpEndpoint endpoint, parseTcpEndpoint(address));
     return connectTcp(endpoint);
   }
   auto addr = makeAddr(address);
@@ -231,6 +231,6 @@ Result<std::unique_ptr<IConnection>> connectTo(const std::string& address) {
   return std::unique_ptr<IConnection>(new PosixConnection(fd));
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control
 
-#endif  // !TACHYON_PLATFORM_WINDOWS
+#endif  // !HOTVANE_PLATFORM_WINDOWS

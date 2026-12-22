@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 using nlohmann::json;
@@ -87,4 +87,4 @@ TEST(TestbedStarvedThread, OtherBrokenSharesAreStillInvalid) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

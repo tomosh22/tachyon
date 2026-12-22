@@ -7,7 +7,7 @@
 #include <thread>
 #include <vector>
 
-using namespace tachyon::viewer;
+using namespace hotvane::viewer;
 using namespace std::chrono_literals;
 
 namespace {

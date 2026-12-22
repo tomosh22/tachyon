@@ -12,7 +12,7 @@
 #include <map>
 #include <string>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -614,4 +614,4 @@ TEST(ScopeBlend, BlendingNeedsNoScopeEventsAndStaysCorrect) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

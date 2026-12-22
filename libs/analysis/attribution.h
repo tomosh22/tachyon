@@ -12,7 +12,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Total weight and sample count of one callstack node (the leaf of the samples' stacks). Samples flagged
 // kSampleFlagKernelLeaf are accumulated separately (kernelLeaf = true): their stacks are attributed
@@ -103,4 +103,4 @@ Result<std::vector<NodeWeight>> accumulateNodeWeights(const model::TraceModel& m
                                                       unsigned workers, Cancel cancel,
                                                       QueryExecutor* executor = nullptr);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -3,7 +3,7 @@
 #include "etw_types.h"
 #include "wait_reason.h"
 
-using namespace tachyon::etlstat;
+using namespace hotvane::etlstat;
 
 TEST(EtwTypes, ParsesAndFormatsGuidRoundTrip) {
   const auto g = parseGuid("def2fe46-7bd6-4b80-bd94-f57fe20d0ce3");

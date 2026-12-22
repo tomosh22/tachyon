@@ -6,9 +6,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 
@@ -36,7 +36,7 @@ constexpr const char* kPerfInfo = R"json({
   "events_lost": 120,
   "throttle": {"events": 3, "throttled_ms": 40},
   "convert_stats": {"warnings": [
-    "120 samples/records were lost because the ring buffers overflowed (PERF_RECORD_LOST): the drain thread could not keep up. Lower sampling_hz, or enlarge the rings (tachyon-agent --perf-ring-pages)",
+    "120 samples/records were lost because the ring buffers overflowed (PERF_RECORD_LOST): the drain thread could not keep up. Lower sampling_hz, or enlarge the rings (hotvane-agent --perf-ring-pages)",
     "sampling was throttled 3 time(s) for 40 ms in total: lower the sampling rate",
     "2 modules have no build-id (file unreadable or without .note.gnu.build-id)"]}})json";
 
@@ -82,9 +82,9 @@ TEST(PolishWarnings, AgentWarningsAreAddedAndDeduplicatedAgainstTheTrace) {
 
 TEST(PolishBanner, AgentWarningsOfACaptureShowInTheBannerOfItsTrace) {
   TempDir dir("polish_banner_agent");
-  const fs::path clean = dir.path() / "clean.tachyon";
+  const fs::path clean = dir.path() / "clean.hotvane";
   writeTrace(clean, R"({"sampling_hz":8000})");
-  const fs::path other = dir.path() / "other.tachyon";
+  const fs::path other = dir.path() / "other.hotvane";
   writeTrace(other, R"({"sampling_hz":8000})");
   Harness h;
   // Announced before the trace is open (the usual order: capture_done, then the open).
@@ -116,7 +116,7 @@ TEST(PolishBanner, AgentWarningsOfACaptureShowInTheBannerOfItsTrace) {
 
 TEST(PolishBanner, ANoticeSurvivesAnAgentWarningArrivingLater) {
   TempDir dir("polish_banner_notice");
-  const fs::path p = dir.path() / "p.tachyon";
+  const fs::path p = dir.path() / "p.hotvane";
   writeTrace(p, R"({"sampling_hz":8000})");
   Harness h;
   ASSERT_TRUE(h.open(p));
@@ -131,7 +131,7 @@ TEST(PolishBanner, ANoticeSurvivesAnAgentWarningArrivingLater) {
 
 TEST(PolishBanner, ALossyTraceFromThePerfConverterShowsEachLineOnceInTheBanner) {
   TempDir dir("polish_banner_perf");
-  const fs::path p = dir.path() / "perf.tachyon";
+  const fs::path p = dir.path() / "perf.hotvane";
   writeTrace(p, kPerfInfo);
   Harness h;
   ASSERT_TRUE(h.open(p));

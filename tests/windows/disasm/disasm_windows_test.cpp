@@ -16,7 +16,7 @@
 #include <fstream>
 #include <set>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 namespace fs = std::filesystem;
@@ -35,7 +35,7 @@ uint32_t lineOf(const fs::path& file, const std::string& needle) {
 }
 
 struct Testbed {
-  fs::path exe{TACHYON_TESTBED_EXE};
+  fs::path exe{HOTVANE_TESTBED_EXE};
   fs::path pdb;
   model::Module module;
   uint32_t sizeOfImage = 0;
@@ -146,7 +146,7 @@ TEST(DisasmWindows, HotAInstructionsAndSampleHitsLandInsideItsBounds) {
   auto lines = analysis::linesForFunction(ctx, {}, key);
   ASSERT_TRUE(lines.ok()) << lines.error().toString();
   ASSERT_FALSE(lines->empty());
-  const uint32_t def = lineOf(fs::path(TACHYON_TESTBED_SCENARIOS_CPP), "uint64_t hot_a(");
+  const uint32_t def = lineOf(fs::path(HOTVANE_TESTBED_SCENARIOS_CPP), "uint64_t hot_a(");
   ASSERT_GT(def, 0u);
   uint64_t total = 0;
   for (const analysis::LineAgg& l : *lines) {
@@ -158,4 +158,4 @@ TEST(DisasmWindows, HotAInstructionsAndSampleHitsLandInsideItsBounds) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

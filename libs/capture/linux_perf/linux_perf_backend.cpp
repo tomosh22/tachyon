@@ -16,7 +16,7 @@
 #include <nlohmann/json.hpp>
 #include <system_error>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 namespace fs = std::filesystem;
 using perf::EventConfig;
@@ -146,7 +146,7 @@ Result<void> LinuxPerfBackend::start(const CaptureOptions& options) {
       m_pending = false;
       trigger = true;
     } else {
-      TACHYON_TRY(m_lifecycle.beginStart());
+      HOTVANE_TRY(m_lifecycle.beginStart());
       m_state = CaptureState::Starting;
     }
   }
@@ -178,7 +178,7 @@ Result<void> LinuxPerfBackend::start(const CaptureOptions& options) {
       child = std::make_unique<perf::LaunchedProcess>(std::move(*spawned));
       effective.pid = child->pid();
       if (!options.startImmediately) {
-        TACHYON_LOG_INFO("perf: launched '{}' parked as pid {}", options.exe, effective.pid);
+        HOTVANE_LOG_INFO("perf: launched '{}' parked as pid {}", options.exe, effective.pid);
         std::lock_guard lock(m_mutex);
         m_options = effective;
         m_child = std::move(child);
@@ -261,7 +261,7 @@ Result<void> LinuxPerfBackend::openTask(Session& session, const EventConfig& cfg
   for (uint32_t cpu : m_system->onlineCpus()) {
     auto owner = session.ownerByCpu.find(static_cast<int>(cpu));
     if (owner == session.ownerByCpu.end()) {
-      TACHYON_TRY(openSlot(session, cfg, tid, static_cast<int>(cpu)));
+      HOTVANE_TRY(openSlot(session, cfg, tid, static_cast<int>(cpu)));
       session.ownerByCpu[static_cast<int>(cpu)] = session.slots.back().fd;
       continue;
     }
@@ -316,8 +316,8 @@ Result<void> LinuxPerfBackend::openPlan(Session& session, const CaptureOptions& 
     cfg.excludeKernel = false;
     cfg.excludeCallchainKernel = !options.kernelStacks;
     for (uint32_t cpu : m_system->onlineCpus()) {
-      TACHYON_TRY(openSlot(session, cfg, -1, static_cast<int>(cpu)));
-      TACHYON_TRY(openSchedEvents(session, cfg, -1, static_cast<int>(cpu), session.slots.back().fd));
+      HOTVANE_TRY(openSlot(session, cfg, -1, static_cast<int>(cpu)));
+      HOTVANE_TRY(openSchedEvents(session, cfg, -1, static_cast<int>(cpu), session.slots.back().fd));
     }
     session.excludeKernel = false;
     return ok();
@@ -337,10 +337,10 @@ Result<void> LinuxPerfBackend::openPlan(Session& session, const CaptureOptions& 
   {
     const size_t threads =
         options.mode == CaptureMode::Launch ? 1 : perf::listThreads(m_system->procRoot(), options.pid).size();
-    TACHYON_TRY(ensureDescriptors(threads, m_system->onlineCpus().size()));
+    HOTVANE_TRY(ensureDescriptors(threads, m_system->onlineCpus().size()));
   }
   if (options.mode == CaptureMode::Launch) {
-    TACHYON_TRY(openTask(session, cfg, static_cast<int>(options.pid)));
+    HOTVANE_TRY(openTask(session, cfg, static_cast<int>(options.pid)));
     opened.push_back(options.pid);
   } else {
     // Attach: every thread that exists now; threads created later are covered by inherit, and threads created
@@ -411,7 +411,7 @@ Result<void> LinuxPerfBackend::openEvents(Session& session, const CaptureOptions
     } else {
       session.warnings.push_back("system-wide sampling is not permitted (" + r.error().message +
                                  "); sampling the target's threads with inherit instead");
-      TACHYON_LOG_WARN("perf: {}", session.warnings.back());
+      HOTVANE_LOG_WARN("perf: {}", session.warnings.back());
       teardown(session);
       session.ringPages = m_config.ringPages;
       session.kernelBuildId = true;
@@ -422,7 +422,7 @@ Result<void> LinuxPerfBackend::openEvents(Session& session, const CaptureOptions
     if (options.mode == CaptureMode::System)
       return makeError(ErrorCode::NoPrivilege,
                        "system mode needs system-wide sampling, which is disabled here");
-    TACHYON_TRY(openPlan(session, options, false));
+    HOTVANE_TRY(openPlan(session, options, false));
   }
   session.systemWide = systemWide;
   return ok();
@@ -488,7 +488,7 @@ Result<void> LinuxPerfBackend::beginRecording(const CaptureOptions& options,
   const size_t warningsBefore = session->warnings.size();
   auto opened = openEvents(*session, options);
   if (!opened.ok() && session->sched.tracepoints()) {
-    TACHYON_LOG_WARN("perf: sched tracepoints could not be opened ({}); using PERF_RECORD_SWITCH",
+    HOTVANE_LOG_WARN("perf: sched tracepoints could not be opened ({}); using PERF_RECORD_SWITCH",
                      opened.error().message);
     teardown(*session);
     session->warnings.resize(warningsBefore);
@@ -502,7 +502,7 @@ Result<void> LinuxPerfBackend::beginRecording(const CaptureOptions& options,
   if (!opened.ok()) return fail(opened.error());
   for (const std::string& w : session->sched.warnings) {
     session->warnings.push_back(w);
-    TACHYON_LOG_WARN("perf: {}", w);
+    HOTVANE_LOG_WARN("perf: {}", w);
   }
   info.sched = session->sched.info;
   info.layout = perf::RecordLayout{
@@ -624,7 +624,7 @@ Result<void> LinuxPerfBackend::beginRecording(const CaptureOptions& options,
     m_lifecycle.startSucceeded(options.circularMb > 0);
     m_state = CaptureState::Capturing;
   }
-  TACHYON_LOG_INFO("perf: capture started ({} mode, {} plan, {} Hz, {} rings x {} pages, sched: {}{})",
+  HOTVANE_LOG_INFO("perf: capture started ({} mode, {} plan, {} Hz, {} rings x {} pages, sched: {}{})",
                    captureModeName(options.mode), info.plan, options.samplingHz, info.ringCount,
                    m_diag.ringPages, m_diag.schedPath, options.circularMb > 0 ? ", circular" : "");
   return ok();
@@ -749,11 +749,11 @@ Result<CaptureResult> LinuxPerfBackend::stop() {
   if (drain.ioFailed)
     info.warnings.push_back("spool write failed, the capture is truncated: " + drain.ioError);
   if (drain.throttleRecords > 0)
-    TACHYON_LOG_WARN("perf: {}", perf::throttleAdvice(m_diag.sysctls, info.samplingHz));
+    HOTVANE_LOG_WARN("perf: {}", perf::throttleAdvice(m_diag.sysctls, info.samplingHz));
   if (drain.lostEvents > 0)
-    TACHYON_LOG_WARN("perf: {} records lost: the drain thread could not keep up", drain.lostEvents);
+    HOTVANE_LOG_WARN("perf: {} records lost: the drain thread could not keep up", drain.lostEvents);
   if (auto w = perf::writeSessionInfo(session->spoolDir, info); !w.ok())
-    TACHYON_LOG_WARN("perf: cannot update session.json: {}", w.error().toString());
+    HOTVANE_LOG_WARN("perf: cannot update session.json: {}", w.error().toString());
 
   notify(CaptureState::Converting, 0.0f);
   auto set = perf::SpoolSet::openDirectory(session->spoolDir);
@@ -780,7 +780,7 @@ Result<CaptureResult> LinuxPerfBackend::stop() {
     std::error_code ec;
     fs::remove_all(session->spoolDir, ec);
   }
-  for (const std::string& w : stats->warnings) TACHYON_LOG_WARN("perf: {}", w);
+  for (const std::string& w : stats->warnings) HOTVANE_LOG_WARN("perf: {}", w);
   {
     std::lock_guard lock(m_mutex);
     m_diag.drain = drain;
@@ -805,7 +805,7 @@ Result<CaptureResult> LinuxPerfBackend::flush(std::string name, uint32_t seconds
     std::lock_guard lock(m_mutex);
     if (m_state != CaptureState::Capturing || !m_session)
       return makeError(ErrorCode::NotFound, "no perf capture is running");
-    TACHYON_TRY(m_lifecycle.beginFlush());
+    HOTVANE_TRY(m_lifecycle.beginFlush());
     options = m_options;
     drain = m_session->drain.get();
     info = m_session->info;
@@ -825,7 +825,7 @@ Result<CaptureResult> LinuxPerfBackend::flush(std::string name, uint32_t seconds
     return sealed.error();
   }
   const fs::path dir = options.outPath.has_parent_path() ? options.outPath.parent_path() : fs::path(".");
-  const fs::path outTrace = dir / (name + ".tachyon");
+  const fs::path outTrace = dir / (name + ".hotvane");
 
   perf::SpoolSet set;
   set.dir = spoolDir;
@@ -879,4 +879,4 @@ Result<CaptureResult> LinuxPerfBackend::flush(std::string name, uint32_t seconds
   return result;
 }
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

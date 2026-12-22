@@ -2,7 +2,7 @@
 
 #include <cstdlib>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 std::filesystem::path pathFromUtf8(std::string_view utf8) {
   return std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(utf8.data()), utf8.size()));
@@ -30,26 +30,26 @@ std::string getEnvironmentVariable(const char* name) {
 std::filesystem::path configDirFromEnv(const EnvLookup& env, bool windowsStyle) {
   if (windowsStyle) {
     const std::string appdata = env("APPDATA");
-    if (!appdata.empty()) return pathFromUtf8(appdata) / "Tachyon";
+    if (!appdata.empty()) return pathFromUtf8(appdata) / "Hotvane";
     return {};
   }
   const std::string xdg = env("XDG_CONFIG_HOME");
-  if (!xdg.empty()) return pathFromUtf8(xdg) / "tachyon";
+  if (!xdg.empty()) return pathFromUtf8(xdg) / "hotvane";
   const std::string home = env("HOME");
-  if (!home.empty()) return pathFromUtf8(home) / ".config" / "tachyon";
+  if (!home.empty()) return pathFromUtf8(home) / ".config" / "hotvane";
   return {};
 }
 
 std::filesystem::path symbolCacheDirFromEnv(const EnvLookup& env, bool windowsStyle) {
   if (windowsStyle) {
     const std::string local = env("LOCALAPPDATA");
-    if (!local.empty()) return pathFromUtf8(local) / "Tachyon" / "symbols";
+    if (!local.empty()) return pathFromUtf8(local) / "Hotvane" / "symbols";
     return {};
   }
   const std::string xdg = env("XDG_CACHE_HOME");
-  if (!xdg.empty()) return pathFromUtf8(xdg) / "tachyon" / "symbols";
+  if (!xdg.empty()) return pathFromUtf8(xdg) / "hotvane" / "symbols";
   const std::string home = env("HOME");
-  if (!home.empty()) return pathFromUtf8(home) / ".cache" / "tachyon" / "symbols";
+  if (!home.empty()) return pathFromUtf8(home) / ".cache" / "hotvane" / "symbols";
   return {};
 }
 
@@ -84,11 +84,11 @@ std::filesystem::path installedFile(const std::filesystem::path& programDir,
 }  // namespace
 
 std::filesystem::path installedSampleTrace(const std::filesystem::path& programDir) {
-  return installedFile(programDir, std::filesystem::path("samples") / "frame-hitch.tachyon");
+  return installedFile(programDir, std::filesystem::path("samples") / "frame-hitch.hotvane");
 }
 
 std::filesystem::path installedUserGuide(const std::filesystem::path& programDir) {
   return installedFile(programDir, std::filesystem::path("docs") / "index.html");
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

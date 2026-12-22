@@ -10,9 +10,9 @@
 #include <map>
 #include <numeric>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace fl = tachyon::viewer::functions;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace fl = hotvane::viewer::functions;
 using analysis::FunctionRow;
 using symbols::FunctionKey;
 

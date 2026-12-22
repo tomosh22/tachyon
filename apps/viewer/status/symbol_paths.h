@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // WP-67: a directory scan looks at no more than this many directory entries (files of any name).
 inline constexpr size_t kMaxSymbolDirectoryEntries = 10000;
@@ -52,4 +52,4 @@ SymbolPathReport applySymbolSearchPaths(symbols::SymbolService& service,
 // directory must be listable (WP-67), and a `.json` file must be a readable tracegen symbols file.
 Result<void> validateSymbolPath(const std::filesystem::path& path);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

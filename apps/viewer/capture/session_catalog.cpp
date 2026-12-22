@@ -12,7 +12,7 @@
 #include <functional>
 #include <set>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -27,7 +27,7 @@ std::string lowerAscii(std::string_view s) {
 }
 
 bool isTraceFile(const fs::path& p) {
-  return lowerAscii(pathToUtf8(p.extension())) == ".tachyon";
+  return lowerAscii(pathToUtf8(p.extension())) == ".hotvane";
 }
 
 uint64_t jsonUint(const json& j, const char* key) {
@@ -164,7 +164,7 @@ std::vector<fs::path> sessionFilesFor(const fs::path& trace) {
 Result<void> deleteSession(const fs::path& trace, std::vector<fs::path>* removed) {
   if (!isTraceFile(trace))
     return makeError(ErrorCode::InvalidArgument,
-                     "refusing to delete a file that is not a .tachyon trace: " + pathToUtf8(trace));
+                     "refusing to delete a file that is not a .hotvane trace: " + pathToUtf8(trace));
   std::error_code dirEc;
   if (fs::is_directory(fs::symlink_status(trace, dirEc)))
     return makeError(ErrorCode::InvalidArgument,
@@ -185,7 +185,7 @@ Result<void> deleteSession(const fs::path& trace, std::vector<fs::path>* removed
 
 LaunchSpec revealSpec(const fs::path& file) {
   LaunchSpec spec;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   spec.exe = "explorer.exe";
   spec.args = {"/select," + pathToUtf8(file)};
 #else
@@ -352,4 +352,4 @@ void SessionCatalog::process(const Request& request) {
   if (sinceUpdate > 0) publish(rows);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -1,4 +1,4 @@
-// WP-69: the Windows checks of `tachyon-cli doctor`, driven through injected WindowsDoctorEnv callbacks so
+// WP-69: the Windows checks of `hotvane-cli doctor`, driven through injected WindowsDoctorEnv callbacks so
 // they run on every platform, plus a smoke run of the real calls on Windows.
 #include "cli/cli.h"
 #include "cli/doctor.h"
@@ -9,7 +9,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -18,11 +18,11 @@ namespace fs = std::filesystem;
 WindowsDoctorEnv goodEnv() {
   WindowsDoctorEnv e;
   e.requestedHz = 8000;
-  e.pipeName = R"(\\.\pipe\tachyon-agent)";
+  e.pipeName = R"(\\.\pipe\hotvane-agent)";
   e.osBuild = 22631;
-  e.symbolCacheDir = R"(C:\Users\dev\AppData\Local\Tachyon\symbols)";
+  e.symbolCacheDir = R"(C:\Users\dev\AppData\Local\Hotvane\symbols)";
   e.agentFound = true;
-  e.agentPath = R"(C:\tachyon\tachyon-agent.exe)";
+  e.agentPath = R"(C:\hotvane\hotvane-agent.exe)";
   e.tokenState = [] {
     WindowsTokenState t;
     t.known = true;
@@ -145,12 +145,12 @@ TEST(WindowsDoctor, EtwSessions) {
   e.sessions = [] {
     WindowsSessionList s;
     s.ok = true;
-    s.names = {"Tachyon 4242 20261108", "Other"};
+    s.names = {"Hotvane 4242 20261108", "Other"};
     return s;
   };
   c = find(runWindowsDoctorChecks(e), "etw_sessions");
   EXPECT_EQ(c.status, DoctorStatus::Warn);
-  EXPECT_NE(c.detail.find("Tachyon 4242 20261108"), std::string::npos);
+  EXPECT_NE(c.detail.find("Hotvane 4242 20261108"), std::string::npos);
   EXPECT_NE(c.hint.find("stale"), std::string::npos);
 
   e.sessions = [] {
@@ -192,7 +192,7 @@ TEST(WindowsDoctor, AgentPipe) {
   DoctorCheck c = find(runWindowsDoctorChecks(e), "agent_pipe");
   EXPECT_EQ(asked, e.pipeName);
   EXPECT_EQ(c.status, DoctorStatus::Warn);
-  EXPECT_NE(c.hint.find("tachyon-agent --backend etw"), std::string::npos);
+  EXPECT_NE(c.hint.find("hotvane-agent --backend etw"), std::string::npos);
 
   e.probePipe = [](const std::string&) { return WindowsPipeProbe::Busy; };
   EXPECT_EQ(statusOf(e, "agent_pipe"), DoctorStatus::Pass);
@@ -310,7 +310,7 @@ TEST(WindowsDoctor, ExitCodeFollowsFailNotWarnAndOutputMatchesTheLinuxFormats) {
 TEST(WindowsDoctor, RealMachineSmoke) {
   std::ostringstream out, err;
   const int code =
-      cli::run({"doctor", "--json", "--pipe", R"(\\.\pipe\tachyon-doctor-smoke-nobody)"}, out, err);
+      cli::run({"doctor", "--json", "--pipe", R"(\\.\pipe\hotvane-doctor-smoke-nobody)"}, out, err);
   ASSERT_TRUE(code == 0 || code == 1) << code << " " << err.str();
   const nlohmann::json j = nlohmann::json::parse(out.str(), nullptr, false);
   ASSERT_TRUE(j.is_object()) << out.str();
@@ -333,4 +333,4 @@ TEST(WindowsDoctor, SystemEnvWithoutCallbacksDoesNotCrash) {
 #endif
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

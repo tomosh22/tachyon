@@ -1,4 +1,4 @@
-// Command-line parsing for tachyon-viewer.
+// Command-line parsing for hotvane-viewer.
 #pragma once
 
 #include <filesystem>
@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct CliArgs {
   std::optional<std::filesystem::path> openPath;      // positional trace to open at start
@@ -25,4 +25,4 @@ CliArgs parseCliArgs(const std::vector<std::string>& args);
 // Thread-safe: pure function.
 const char* cliUsage();
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

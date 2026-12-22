@@ -1,11 +1,11 @@
 // SDK client runtime: flush thread, agent handshake, sidecar fallback, string de-duplication.
 //
-// Control-channel client: the SDK deliberately does NOT link tachyon_control. That library pulls in
-// nlohmann_json, tachyon_core and tachyon_capture (C++20, exceptions) and would bloat a library that is
+// Control-channel client: the SDK deliberately does NOT link hotvane_control. That library pulls in
+// nlohmann_json, hotvane_core and hotvane_capture (C++20, exceptions) and would bloat a library that is
 // embedded in the engine and whose shared form must export nothing but the C API. The SDK needs exactly two
 // control requests (inst_hello, flush) and two reply fields ("ok", "pipe"), so a ~60 line JSON-lines client
 // lives here instead (jsonField below). It follows docs/specs/control-protocol.md; integration is covered by
-// tests/unit/sdk/runtime_agent_test.cpp, which runs the real tachyon_control Server as the fake agent.
+// tests/unit/sdk/runtime_agent_test.cpp, which runs the real hotvane_control Server as the fake agent.
 #include "sdk_runtime.h"
 
 #include <stdio.h>
@@ -15,14 +15,14 @@
 #include <chrono>
 #include <new>
 
-#include "tachyon/tachyon.h"
+#include "hotvane/hotvane.h"
 
 #if defined(_WIN32)
 #include <timeapi.h>
 #pragma comment(lib, "winmm.lib")
 #endif
 
-namespace tachyon::sdk {
+namespace hotvane::sdk {
 
 std::atomic<uint32_t> g_state{kStateUninit};
 
@@ -253,10 +253,10 @@ bool responseOk(const std::string& response) {
 RuntimeConfig loadRuntimeConfig() {
   RuntimeConfig cfg;
   std::string v;
-  if (getEnv("TACHYON_DISABLE", v) && (v == "1" || v == "true" || v == "TRUE" || v == "on"))
+  if (getEnv("HOTVANE_DISABLE", v) && (v == "1" || v == "true" || v == "TRUE" || v == "on"))
     cfg.disabled = true;
   cfg.agentAddress = defaultAgentAddress();
-  if (getEnv("TACHYON_SIDECAR", v) && !v.empty()) {
+  if (getEnv("HOTVANE_SIDECAR", v) && !v.empty()) {
     if (v == "off" || v == "OFF" || v == "0") {
       cfg.sidecarEnabled = false;
     } else {
@@ -266,9 +266,9 @@ RuntimeConfig loadRuntimeConfig() {
   if (cfg.sidecarEnabled && cfg.sidecarPath.empty()) {
     std::string dir = currentDirectory();
     if (!dir.empty() && dir.back() != '/' && dir.back() != '\\') dir.push_back('/');
-    cfg.sidecarPath = dir + executableName() + "-" + std::to_string(currentProcessId()) + ".tachyon-inst";
+    cfg.sidecarPath = dir + executableName() + "-" + std::to_string(currentProcessId()) + ".hotvane-inst";
   }
-  if (getEnv("TACHYON_RING_KB", v) && !v.empty()) {
+  if (getEnv("HOTVANE_RING_KB", v) && !v.empty()) {
     char* end = nullptr;
     const unsigned long long kb = strtoull(v.c_str(), &end, 10);
     if (end != v.c_str() && kb > 0) {
@@ -472,7 +472,7 @@ bool Runtime::beginStream(Channel& channel) {
 #endif
   sh.clock_frequency_hz = ticksFrequency();
   sh.process_start_ts = m_startTicks;
-  sh.api_version = TACHYON_API_VERSION;
+  sh.api_version = HOTVANE_API_VERSION;
   sh.reserved = 0;
   pre.resize(sizeof(fh) + sizeof(sh));
   memcpy(pre.data(), &fh, sizeof(fh));
@@ -516,7 +516,7 @@ bool Runtime::tryAgent(int timeoutMs) {
   std::string pending;
   std::string response;
   const std::string hello = "{\"id\":1,\"cmd\":\"inst_hello\",\"pid\":" + std::to_string(currentProcessId()) +
-                            ",\"api_version\":" + std::to_string(TACHYON_API_VERSION) + "}";
+                            ",\"api_version\":" + std::to_string(HOTVANE_API_VERSION) + "}";
   if (!controlCall(ctl, pending, 1, hello, timeoutMs, response) || !responseOk(response)) return false;
   const JsonValue pipe = jsonField(response, "pipe");
   if (!pipe.found || !pipe.isString || pipe.text.empty()) return false;
@@ -782,4 +782,4 @@ std::string Runtime::sidecarPath() {
   return m_activeSidecarPath;
 }
 
-}  // namespace tachyon::sdk
+}  // namespace hotvane::sdk

@@ -1,6 +1,6 @@
 #include "viewer/common/query_filter.h"
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 analysis::Filter toQueryFilter(const std::optional<ViewFilter>& filter) {
   analysis::Filter f;  // [0, UINT64_MAX), all threads
@@ -51,4 +51,4 @@ double ticksToMs(uint64_t ticks, double clockHz) {
   return clockHz > 0.0 ? static_cast<double>(ticks) * 1000.0 / clockHz : 0.0;
 }
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

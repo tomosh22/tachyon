@@ -12,7 +12,7 @@
 #include <atomic>
 #include <string>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -385,7 +385,7 @@ TEST(FiberLocks, LockWaitMigratingThreadsIsOneWaitWhenGrouped) {
   h.state(0, 0, 100000, ThreadState::Running);
   h.state(1, 0, 100000, ThreadState::Running);
   sc.fiber(0, 0, kSwEnd, 1);
-  sc.begin(100, "Tachyon.LockAcquire", 0x1000, 100, "0x1234", 0x4C4F43FFu);
+  sc.begin(100, "Hotvane.LockAcquire", 0x1000, 100, "0x1234", 0x4C4F43FFu);
   sc.fiber(200, 0, kSwBegin, 1, 2);
   sc.fiber(400, 1, kSwEnd, 1, 2);
   sc.end(500, 101);
@@ -411,4 +411,4 @@ TEST(FiberLocks, LockWaitMigratingThreadsIsOneWaitWhenGrouped) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

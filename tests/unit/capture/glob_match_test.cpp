@@ -5,7 +5,7 @@
 
 #include <string>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 TEST(GlobMatch, LiteralAndEmpty) {
@@ -20,8 +20,8 @@ TEST(GlobMatch, LiteralAndEmpty) {
 TEST(GlobMatch, Star) {
   EXPECT_TRUE(globMatch("*", "", false));
   EXPECT_TRUE(globMatch("*", "anything.exe", false));
-  EXPECT_TRUE(globMatch("*.exe", "tachyon-testbed.exe", false));
-  EXPECT_FALSE(globMatch("*.exe", "tachyon-testbed.dll", false));
+  EXPECT_TRUE(globMatch("*.exe", "hotvane-testbed.exe", false));
+  EXPECT_FALSE(globMatch("*.exe", "hotvane-testbed.dll", false));
   EXPECT_TRUE(globMatch("game*", "game", false));
   EXPECT_TRUE(globMatch("game*", "gameworker.exe", false));
   EXPECT_TRUE(globMatch("a*b*c", "aXXbYYc", false));
@@ -54,7 +54,7 @@ TEST(GlobMatch, OtherCharactersAreLiteral) {
 TEST(GlobMatch, CaseSensitivity) {
   EXPECT_FALSE(globMatch("Game.EXE", "game.exe", false));
   EXPECT_TRUE(globMatch("Game.EXE", "game.exe", true));
-  EXPECT_TRUE(globMatch("*.EXE", "Tachyon-Testbed.exe", true));
+  EXPECT_TRUE(globMatch("*.EXE", "Hotvane-Testbed.exe", true));
   EXPECT_TRUE(globMatch("W?RKER*", "worker.exe", true));
   EXPECT_FALSE(globMatch("W?RKER*", "worker.exe", false));
 }
@@ -67,4 +67,4 @@ TEST(GlobMatch, PathologicalPatternIsFast) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

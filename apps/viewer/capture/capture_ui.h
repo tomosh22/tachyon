@@ -5,7 +5,7 @@
 
 #include <string>
 
-namespace tachyon::viewer::capture_ui {
+namespace hotvane::viewer::capture_ui {
 
 inline int resizeCallback(ImGuiInputTextCallbackData* data) {
   if (data->EventFlag == ImGuiInputTextFlags_CallbackResize) {
@@ -26,4 +26,4 @@ inline bool inputString(const char* label, std::string& value, const char* hint 
   return ImGui::InputText(label, value.data(), value.capacity() + 1, flags, resizeCallback, &value);
 }
 
-}  // namespace tachyon::viewer::capture_ui
+}  // namespace hotvane::viewer::capture_ui

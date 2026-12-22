@@ -8,7 +8,7 @@
 
 #include <string>
 
-namespace tachyon::exporttest {
+namespace hotvane::exporttest {
 
 class SchemaValidator {
  public:
@@ -97,4 +97,4 @@ class SchemaValidator {
   nlohmann::json m_root;
 };
 
-}  // namespace tachyon::exporttest
+}  // namespace hotvane::exporttest

@@ -11,7 +11,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Incremental SHA-256. Not thread-safe (one instance per thread).
 class Sha256 {
@@ -45,4 +45,4 @@ Result<std::string> base64Decode(std::string_view text);
 // differ. For secrets.
 bool constantTimeEquals(std::string_view a, std::string_view b);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 void* Arena::allocate(size_t size, size_t align) {
   if (!m_blocks.empty()) {
@@ -42,4 +42,4 @@ void Arena::reset() {
   m_bytesAllocated = 0;
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 BufferSettings computeBufferSettings(uint32_t logicalCores) {
   BufferSettings s;
@@ -22,4 +22,4 @@ double intervalUnitsToHz(uint32_t units) {
   return units == 0 ? 0.0 : 10'000'000.0 / static_cast<double>(units);
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

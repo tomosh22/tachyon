@@ -3,8 +3,8 @@
 #include "etw_hex.h"
 #include "test_util.h"
 
-using namespace tachyon::etlstat;
-using namespace tachyon::etlstat::testing;
+using namespace hotvane::etlstat;
+using namespace hotvane::etlstat::testing;
 
 TEST(HexEvents, FormatParseRoundTrip) {
   const ByteVec payload = stackWalkPayload(555, 10, 20, {0xAABBCCDD11223344ull, 2});
@@ -61,13 +61,13 @@ TEST(HexEvents, RejectsBadInputs) {
 }
 
 TEST(HexEvents, MissingFileIsNotFound) {
-  const auto r = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/does_not_exist.hexevents");
+  const auto r = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/does_not_exist.hexevents");
   ASSERT_FALSE(r.ok());
-  EXPECT_EQ(r.error().code, tachyon::ErrorCode::NotFound);
+  EXPECT_EQ(r.error().code, hotvane::ErrorCode::NotFound);
 }
 
 TEST(HexEvents, SyntheticFixtureLoads) {
-  const auto r = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
+  const auto r = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
   ASSERT_TRUE(r.ok()) << r.error().toString();
   EXPECT_EQ(r->size(), 17u);
 }

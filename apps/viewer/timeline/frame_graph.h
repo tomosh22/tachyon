@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 inline constexpr double kDefaultFrameBudgetMs = 16.67;
 
@@ -205,4 +205,4 @@ class FrameGraphView {
   double m_clockHz = 1e9;
 };
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

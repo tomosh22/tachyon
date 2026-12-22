@@ -6,7 +6,7 @@
 #include <array>
 #include <cmath>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -157,4 +157,4 @@ Color32 textColorFor(Color32 background) {
   return luma > 140.0f ? makeColor(10, 10, 12) : makeColor(245, 245, 245);
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

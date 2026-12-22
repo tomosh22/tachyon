@@ -11,7 +11,7 @@
 #include <set>
 #include <string_view>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
@@ -397,4 +397,4 @@ Result<Report> buildReport(const model::TraceModel& model, const symbols::Symbol
   return r;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

@@ -8,7 +8,7 @@
 
 #include <cmath>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::TraceModel;
@@ -156,4 +156,4 @@ TEST(LodMemory, AByteBudgetRaisesTheBaseLevelUpFront) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -4,12 +4,12 @@
 
 Goal: while a capture runs, the viewer shows the last 30 s of the capture scrolling, with the same timeline,
 Call Graph and Function List it uses for files, refreshed about twice a second. Linux (perf backend) and
-Windows (ETW real-time consumer) both feed it. The capture still produces its normal `.tachyon` at `stop`.
+Windows (ETW real-time consumer) both feed it. The capture still produces its normal `.hotvane` at `stop`.
 
 ## Split
 
 - **WP-65a** (Linux + mock, lane A): the backend-neutral live layer, the protocol, `libs/model` `LiveModel`,
-  the perf backend's live source, the mock backend's live source, `tachyon-cli live`.
+  the perf backend's live source, the mock backend's live source, `hotvane-cli live`.
 - **WP-65w** (Windows, after 65a): the ETW real-time consumer feeding the same live layer.
 - **WP-65b** (viewer, after 65a): the viewer "Live" mode.
 
@@ -90,7 +90,7 @@ Windows (ETW real-time consumer) both feed it. The capture still produces its no
 
 ## 5. Acceptance (whole WP-65)
 
-- Linux: `tachyon-agent --backend perf` + testbed `spin` live for 60 s: the viewer (headless test harness)
+- Linux: `hotvane-agent --backend perf` + testbed `spin` live for 60 s: the viewer (headless test harness)
   shows samples within 1 s of their timestamp (p95 latency, asserted at 2 s), the window never exceeds 30 s,
   shares of the spin functions in the live snapshot match the final trace within ±5 points, viewer memory flat
   (growth < 10% from second 20 to 60), no `live_gap` at 8 kHz on the dev VM.
@@ -122,7 +122,7 @@ Windows (ETW real-time consumer) both feed it. The capture still produces its no
 
 - Snapshot index options: base buckets of at least 8 sample intervals, at most 8 stacks per bucket, no fine strip level. Symbol epochs: a new or changed module starts one at once; frame-only growth at most every 3 s (`frameEpochIntervalMs`); 2 symbol workers per service.
 - An ended (static) live document resolves symbols like a file document; Resume stays enabled when the capture ended while paused (Resume shows the final window); an unused "open the trace" request is dropped when the agent goes idle, the connection is lost or a stop fails.
-- `tachyon-agent --mock-live-speed X` replays the mock fixture to live subscribers at X times real time (0 = nothing, the default).
+- `hotvane-agent --mock-live-speed X` replays the mock fixture to live subscribers at X times real time (0 = nothing, the default).
 - Measured (dev VM, perf 8 kHz spin, default 30 s viewer window, 60 s with ~150 short-lived noise threads per second): latency p95 0.74 s, live document ≤ 16 threads, RSS 96 MiB flat from second 35 (WP-65b without the new prune rule: 799 threads, 3.4 GB, p95 5.3 s); LivePerf 3.7 M samples, 16 threads: snapshot build 136–156 ms (was 213 ms); symbol epochs 54 → 21 per minute.
 
 ## Clarifications added with WP-65w (2026-11-14, binding)

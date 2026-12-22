@@ -1,13 +1,13 @@
-// WP-41: AgentSession against the real tachyon-agent (--backend mock, private socket), an in-process agent
+// WP-41: AgentSession against the real hotvane-agent (--backend mock, private socket), an in-process agent
 // with the scriptable launch backend (parked launches), a hung agent, and a dying agent.
 #include "capture_test_util.h"
 #include "viewer/capture/agent_session.h"
 
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -103,7 +103,7 @@ TEST(AgentSessionTest, RunStopDeliversCaptureDone) {
   session.connect(agent.address(), 5000);
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
 
-  const fs::path out = dir.path() / "cap.tachyon";
+  const fs::path out = dir.path() / "cap.hotvane";
   session.start(systemStart(out), "system");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Capturing));
   AgentSnapshot s = session.snapshot();
@@ -151,9 +151,9 @@ TEST(AgentSessionTest, RefusedCommandsComeBackAsCommandFailed) {
   EXPECT_EQ(session.snapshot().connection, ConnectionState::Connected)
       << "a refusal is not a lost connection";
 
-  session.start(systemStart(dir.path() / "a.tachyon"), "first");
+  session.start(systemStart(dir.path() / "a.hotvane"), "first");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Capturing));
-  session.start(systemStart(dir.path() / "b.tachyon"), "second");  // EBUSY
+  session.start(systemStart(dir.path() / "b.hotvane"), "second");  // EBUSY
   ASSERT_TRUE(waitFor([&] { return log.count(AgentEventKind::CommandFailed) >= 2; }));
   const AgentEvent* busy = nullptr;
   for (const AgentEvent& e : log.events)
@@ -163,7 +163,7 @@ TEST(AgentSessionTest, RefusedCommandsComeBackAsCommandFailed) {
   EXPECT_EQ(session.snapshot().phase, AgentPhase::Capturing);
   session.cancel();
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
-  EXPECT_FALSE(fs::exists(dir.path() / "a.tachyon")) << "cancel deletes the output";
+  EXPECT_FALSE(fs::exists(dir.path() / "a.hotvane")) << "cancel deletes the output";
 }
 
 TEST(AgentSessionTest, CommandsWithoutAConnectionFailCleanly) {
@@ -183,7 +183,7 @@ TEST(AgentSessionTest, KilledAgentBecomesLostAndReconnectsAfterARestart) {
   EventLog log(session);
   session.connect(address, 5000);
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
-  session.start(systemStart(dir.path() / "k.tachyon"), "system");
+  session.start(systemStart(dir.path() / "k.hotvane"), "system");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Capturing));
 
   agent->kill();
@@ -237,7 +237,7 @@ TEST(AgentSessionTest, ANewerCommandEndsTheConnectRetries) {
 
 TEST(AgentSessionTest, ParkedLaunchIsArmedUntilResumed) {
   TempDir dir("session_parked");
-  InProcessAgent agent(newAddress("parked"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("parked"), fixture("tiny.hotvane"));
   AgentSession session(fastOptions());
   EventLog log(session);
   session.connect(agent.address, 5000);
@@ -247,7 +247,7 @@ TEST(AgentSessionTest, ParkedLaunchIsArmedUntilResumed) {
   launch.mode = capture::CaptureMode::Launch;
   launch.exe = "game";
   launch.start_immediately = false;
-  launch.out_path = pathToUtf8(dir.path() / "parked.tachyon");
+  launch.out_path = pathToUtf8(dir.path() / "parked.hotvane");
   session.start(launch, "launch game");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Armed));
   EXPECT_EQ(session.snapshot().target, "launch game");
@@ -264,13 +264,13 @@ TEST(AgentSessionTest, ParkedLaunchIsArmedUntilResumed) {
   EXPECT_EQ(session.snapshot().target, "launch game");
   session.stop();
   ASSERT_TRUE(waitFor([&] { return log.has(AgentEventKind::CaptureDone); }));
-  EXPECT_TRUE(fs::exists(dir.path() / "parked.tachyon"));
+  EXPECT_TRUE(fs::exists(dir.path() / "parked.hotvane"));
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
 }
 
 TEST(AgentSessionTest, ACancelledParkedLaunchGoesBackToIdle) {
   TempDir dir("session_parked_cancel");
-  InProcessAgent agent(newAddress("parkedc"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("parkedc"), fixture("tiny.hotvane"));
   AgentSession session(fastOptions());
   session.connect(agent.address, 5000);
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
@@ -278,7 +278,7 @@ TEST(AgentSessionTest, ACancelledParkedLaunchGoesBackToIdle) {
   launch.mode = capture::CaptureMode::Launch;
   launch.exe = "game";
   launch.start_immediately = false;
-  launch.out_path = pathToUtf8(dir.path() / "parked.tachyon");
+  launch.out_path = pathToUtf8(dir.path() / "parked.hotvane");
   session.start(launch, "launch game");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Armed));
   session.cancel();
@@ -288,7 +288,7 @@ TEST(AgentSessionTest, ACancelledParkedLaunchGoesBackToIdle) {
 
 TEST(AgentSessionTest, AttachRequestsCarryTheMode) {
   TempDir dir("session_attach");
-  InProcessAgent agent(newAddress("attach"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("attach"), fixture("tiny.hotvane"));
   AgentSession session(fastOptions());
   session.connect(agent.address, 5000);
   ASSERT_TRUE(waitPhase(session, AgentPhase::Idle));
@@ -297,7 +297,7 @@ TEST(AgentSessionTest, AttachRequestsCarryTheMode) {
   attach.pid = 31337;
   attach.sampling_hz = 2000;
   attach.circular_mb = 0;
-  attach.out_path = pathToUtf8(dir.path() / "attach.tachyon");
+  attach.out_path = pathToUtf8(dir.path() / "attach.hotvane");
   session.start(attach, "attach pid 31337");
   ASSERT_TRUE(waitPhase(session, AgentPhase::Capturing));
   const capture::CaptureOptions seen = agent.backend->lastStart();

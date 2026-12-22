@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // ---------------------------------------------------------------------------------------------------------
 // Buffer sizing
@@ -93,9 +93,9 @@ std::vector<StackEventId> stackEventsFor(const CaptureOptions& options);
 // ---------------------------------------------------------------------------------------------------------
 // Session naming, GUIDs and orphan matching
 
-inline constexpr std::string_view kSessionNamePrefix = "Tachyon";
+inline constexpr std::string_view kSessionNamePrefix = "Hotvane";
 
-// Thread-safe: pure function. "Tachyon <pid> <counter>".
+// Thread-safe: pure function. "Hotvane <pid> <counter>".
 std::string makeSessionName(uint32_t pid, uint32_t counter);
 
 // Thread-safe: pure function. Unique per (pid, counter); `stamp` (any time-like value) breaks ties between
@@ -103,18 +103,18 @@ std::string makeSessionName(uint32_t pid, uint32_t counter);
 etlconvert::Guid makeSessionGuid(uint32_t pid, uint32_t counter, uint64_t stamp);
 
 struct SessionNameInfo {
-  bool tachyon = false;             // starts with "Tachyon " (prefix followed by a space)
+  bool hotvane = false;             // starts with "Hotvane " (prefix followed by a space)
   std::optional<uint32_t> pid;      // the first all-digit token after the prefix (non-zero)
   std::optional<uint32_t> counter;  // the digit token after the pid, if any
 };
 
-// Thread-safe: pure function. Understands "Tachyon <pid> <counter>" (this library) and "Tachyon etlstat
+// Thread-safe: pure function. Understands "Hotvane <pid> <counter>" (this library) and "Hotvane etlstat
 // <pid>" (WP-01 tool): the owning pid is the first all-digit token after the prefix.
 SessionNameInfo parseSessionName(std::string_view name);
 
 enum class OrphanVerdict : uint8_t {
-  NotTachyon,   // not ours: never touch
-  Unparseable,  // Tachyon-prefixed but no pid in the name: cannot prove it is dead, leave it alone
+  NotHotvane,   // not ours: never touch
+  Unparseable,  // Hotvane-prefixed but no pid in the name: cannot prove it is dead, leave it alone
   Alive,        // the owning process still exists (a live sibling agent or tool): leave it alone
   Orphan,       // the owning process is gone: safe to stop
 };
@@ -154,7 +154,7 @@ Result<SessionConfig> makeSessionConfig(const CaptureOptions& options, std::stri
 // nothing more, Attach needs a pid, Launch needs an exe; outPath must be set.
 Result<void> validateCaptureOptions(const CaptureOptions& options);
 
-// Thread-safe: pure function. Segment 0 is "<out>.etl" (for example "capture.tachyon.etl"); segment N > 0 is
+// Thread-safe: pure function. Segment 0 is "<out>.etl" (for example "capture.hotvane.etl"); segment N > 0 is
 // "<out>.<N>.etl". Every flush restarts the session on the next segment.
 std::filesystem::path etlSegmentPath(const std::filesystem::path& out, uint32_t segment);
 
@@ -166,4 +166,4 @@ bool isValidFlushName(std::string_view name);
 std::string captureOptionsJson(const CaptureOptions& options, const SessionConfig& config,
                                const std::vector<uint32_t>& targetPids = {});
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

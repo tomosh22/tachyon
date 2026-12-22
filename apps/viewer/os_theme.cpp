@@ -25,7 +25,7 @@
 extern char** environ;
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -214,4 +214,4 @@ void OsThemeWatcher::run() {
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

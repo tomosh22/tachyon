@@ -12,7 +12,7 @@
 #include <set>
 #include <tuple>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 namespace {
 
 using analysis::Filter;
@@ -344,7 +344,7 @@ TEST(ChromeTrace, PythonJsonSmoke) {
   if (std::system("python3 --version > /dev/null 2>&1") != 0) GTEST_SKIP() << "python3 not available";
   LoadedFixture f("scopes");
   const std::filesystem::path path =
-      std::filesystem::temp_directory_path() / "tachyon_wp63_chrome_smoke.json";
+      std::filesystem::temp_directory_path() / "hotvane_wp63_chrome_smoke.json";
   {
     std::ofstream os(path, std::ios::binary);
     ASSERT_TRUE(exportChromeTrace(f.m, *f.svc, {}, os).ok());
@@ -359,4 +359,4 @@ TEST(ChromeTrace, PythonJsonSmoke) {
 }
 
 }  // namespace
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

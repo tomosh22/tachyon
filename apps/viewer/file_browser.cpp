@@ -9,7 +9,7 @@
 #include <cfloat>
 #include <cstring>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -70,7 +70,7 @@ void FileBrowser::navigate(const std::filesystem::path& dir) {
   m_pathInput = {};
   const std::string utf8 = pathToUtf8(m_directory);
   std::memcpy(m_pathInput.data(), utf8.data(), std::min(utf8.size(), m_pathInput.size() - 1));
-  m_listing = listDirectory(m_directory, m_showAllFiles ? std::string() : std::string(".tachyon"));
+  m_listing = listDirectory(m_directory, m_showAllFiles ? std::string() : std::string(".hotvane"));
   m_selected = -1;
 }
 
@@ -148,4 +148,4 @@ std::optional<std::filesystem::path> FileBrowser::draw() {
   return chosen;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

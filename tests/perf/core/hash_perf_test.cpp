@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 TEST(HashPerf, PairHashThroughput) {
@@ -21,4 +21,4 @@ TEST(HashPerf, PairHashThroughput) {
 }
 
 }  // namespace
-}  // namespace tachyon::core
+}  // namespace hotvane::core

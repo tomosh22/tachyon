@@ -10,7 +10,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using json = nlohmann::json;
 
@@ -29,7 +29,7 @@ std::vector<std::string> readStringArray(const json& j, const char* key, std::ve
   const auto it = j.find(key);
   if (it == j.end()) return fallback;
   if (!it->is_array()) {
-    TACHYON_LOG_WARN("settings: '{}' is not an array, using default", key);
+    HOTVANE_LOG_WARN("settings: '{}' is not an array, using default", key);
     return fallback;
   }
   std::vector<std::string> out;
@@ -45,7 +45,7 @@ void readString(const json& j, const char* key, std::string& out) {
   if (it->is_string()) {
     out = it->get<std::string>();
   } else {
-    TACHYON_LOG_WARN("settings: 'capture.{}' is not a string, using default", key);
+    HOTVANE_LOG_WARN("settings: 'capture.{}' is not a string, using default", key);
   }
 }
 
@@ -55,7 +55,7 @@ void readBool(const json& j, const char* key, bool& out) {
   if (it->is_boolean()) {
     out = it->get<bool>();
   } else {
-    TACHYON_LOG_WARN("settings: 'capture.{}' is not a boolean, using default", key);
+    HOTVANE_LOG_WARN("settings: 'capture.{}' is not a boolean, using default", key);
   }
 }
 
@@ -65,14 +65,14 @@ void readUint(const json& j, const char* key, uint32_t& out, uint32_t maxValue) 
   if (it->is_number() && std::isfinite(it->get<double>()) && it->get<double>() >= 0.0) {
     out = static_cast<uint32_t>(std::min(it->get<double>(), static_cast<double>(maxValue)));
   } else {
-    TACHYON_LOG_WARN("settings: 'capture.{}' is not a non-negative number, using default", key);
+    HOTVANE_LOG_WARN("settings: 'capture.{}' is not a non-negative number, using default", key);
   }
 }
 
 CaptureSettings readCaptureSettings(const json& j) {
   CaptureSettings c;
   if (!j.is_object()) {
-    TACHYON_LOG_WARN("settings: 'capture' is not an object, using defaults");
+    HOTVANE_LOG_WARN("settings: 'capture' is not an object, using defaults");
     return c;
   }
   readString(j, "capturesDir", c.capturesDir);
@@ -129,14 +129,14 @@ Settings Settings::load(const std::filesystem::path& path) {
   if (!std::filesystem::exists(path, ec)) return s;
   std::ifstream in(path, std::ios::binary);
   if (!in) {
-    TACHYON_LOG_WARN("settings: cannot read {}, using defaults", pathToUtf8(path));
+    HOTVANE_LOG_WARN("settings: cannot read {}, using defaults", pathToUtf8(path));
     return s;
   }
   std::stringstream buffer;
   buffer << in.rdbuf();
   const json j = json::parse(buffer.str(), nullptr, /*allow_exceptions=*/false);
   if (j.is_discarded() || !j.is_object()) {
-    TACHYON_LOG_WARN("settings: {} is not valid JSON, using defaults", pathToUtf8(path));
+    HOTVANE_LOG_WARN("settings: {} is not valid JSON, using defaults", pathToUtf8(path));
     return s;
   }
 
@@ -150,7 +150,7 @@ Settings Settings::load(const std::filesystem::path& path) {
     if (it->is_string()) {
       s.cacheDir = it->get<std::string>();
     } else {
-      TACHYON_LOG_WARN("settings: 'cacheDir' is not a string, using default");
+      HOTVANE_LOG_WARN("settings: 'cacheDir' is not a string, using default");
     }
   }
   // WP-67e: "settingsVersion" 2 marks a file written with the System theme. Before it, "dark" was the default
@@ -165,7 +165,7 @@ Settings Settings::load(const std::filesystem::path& path) {
     } else if (name == "dark") {
       s.theme = legacyTheme ? ThemeKind::System : ThemeKind::Dark;
     } else if (name != "system") {
-      TACHYON_LOG_WARN("settings: unknown theme, using system");
+      HOTVANE_LOG_WARN("settings: unknown theme, using system");
     }
   }
   s.layoutVersion = 0;  // a file without the key predates the versioned default layout
@@ -181,14 +181,14 @@ Settings Settings::load(const std::filesystem::path& path) {
             std::clamp(v, static_cast<double>(kMinUiScale), static_cast<double>(kMaxUiScale)));
       }
     } else {
-      TACHYON_LOG_WARN("settings: 'uiScale' is not a number, using default");
+      HOTVANE_LOG_WARN("settings: 'uiScale' is not a number, using default");
     }
   }
   if (const auto it = j.find("blendScopes"); it != j.end()) {
     if (it->is_boolean()) {
       s.blendScopes = it->get<bool>();
     } else {
-      TACHYON_LOG_WARN("settings: 'blendScopes' is not a boolean, using default");
+      HOTVANE_LOG_WARN("settings: 'blendScopes' is not a boolean, using default");
     }
   }
   if (const auto it = j.find("statsClipOutliers"); it != j.end() && it->is_boolean())
@@ -202,7 +202,7 @@ Settings Settings::load(const std::filesystem::path& path) {
     if (it->is_number() && std::isfinite(it->get<double>()) && it->get<double>() > 0.0) {
       s.frameBudgetMs = std::clamp(it->get<double>(), 0.1, 10000.0);
     } else {
-      TACHYON_LOG_WARN("settings: 'frameBudgetMs' is not a positive number, using default");
+      HOTVANE_LOG_WARN("settings: 'frameBudgetMs' is not a positive number, using default");
     }
   }
   if (const auto it = j.find("memoryCeilingPercent"); it != j.end()) {
@@ -212,7 +212,7 @@ Settings Settings::load(const std::filesystem::path& path) {
           v == 0 ? 0u
                  : static_cast<uint32_t>(std::clamp<int64_t>(v, Settings::kMinMemoryCeilingPercent, 100));
     } else {
-      TACHYON_LOG_WARN("settings: 'memoryCeilingPercent' is not a non-negative integer, using default");
+      HOTVANE_LOG_WARN("settings: 'memoryCeilingPercent' is not a non-negative integer, using default");
     }
   }
   if (const auto it = j.find("capture"); it != j.end()) s.capture = readCaptureSettings(*it);
@@ -228,7 +228,7 @@ Settings Settings::load(const std::filesystem::path& path) {
         }
       }
     } else {
-      TACHYON_LOG_WARN("settings: 'sourcePathMappings' is not an array, using default");
+      HOTVANE_LOG_WARN("settings: 'sourcePathMappings' is not an array, using default");
     }
   }
   return s;
@@ -314,4 +314,4 @@ void Settings::addRecentFile(const std::string& path) {
   if (recentFiles.size() > kMaxRecentFiles) recentFiles.resize(kMaxRecentFiles);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

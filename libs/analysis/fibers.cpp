@@ -8,7 +8,7 @@
 #include <cstring>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace {
 
@@ -267,4 +267,4 @@ Result<std::shared_ptr<const PairedScopes>> pairedScopesFor(const QueryContext& 
   return value;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

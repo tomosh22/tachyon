@@ -13,7 +13,7 @@
 
 #include <set>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -72,7 +72,7 @@ TEST(SpoolRing, KeepsTheNewestDataWithinTheBoundAndDropsTheOldest) {
   options.ringBytes = 1 << 20;
   options.segmentBytes = 128 << 10;
   auto budget = std::make_shared<SpoolBudget>(1ull << 30);
-  auto spool = Spool::create(dir.path() / "inst-1.tachyon-inst", 0, budget, options);
+  auto spool = Spool::create(dir.path() / "inst-1.hotvane-inst", 0, budget, options);
   ASSERT_TRUE(spool.ok());
   EXPECT_TRUE((*spool)->ringMode());
 
@@ -120,7 +120,7 @@ TEST(SpoolRing, SmallStreamStaysInOneSegment) {
   TempDir dir;
   SpoolOptions options;
   options.ringBytes = 8 << 20;
-  auto spool = Spool::create(dir.path() / "inst-2.tachyon-inst", 0, nullptr, options);
+  auto spool = Spool::create(dir.path() / "inst-2.hotvane-inst", 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
   Feeder f;
   f.start(**spool);
@@ -128,7 +128,7 @@ TEST(SpoolRing, SmallStreamStaysInOneSegment) {
   ASSERT_TRUE((*spool)->close().ok());
   const auto segments = (*spool)->segments();
   ASSERT_EQ(segments.size(), 1u);
-  EXPECT_EQ(segments[0].file.filename(), "inst-2.ring-000001.tachyon-inst");
+  EXPECT_EQ(segments[0].file.filename(), "inst-2.ring-000001.hotvane-inst");
   EXPECT_EQ((*spool)->stats().segmentsDiscarded, 0u);
 }
 
@@ -137,7 +137,7 @@ TEST(SpoolRing, ASnapshotPinsItsSegmentsWhileTheRingKeepsRotating) {
   SpoolOptions options;
   options.ringBytes = 512 << 10;
   options.segmentBytes = 64 << 10;
-  auto spool = Spool::create(dir.path() / "inst-3.tachyon-inst", 0, nullptr, options);
+  auto spool = Spool::create(dir.path() / "inst-3.hotvane-inst", 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
   Feeder f;
   f.start(**spool);
@@ -170,7 +170,7 @@ TEST(SpoolRing, ANewStreamHeaderStartsFreshStringsAndNames) {
   SpoolOptions options;
   options.ringBytes = 512 << 10;
   options.segmentBytes = 64 << 10;
-  auto spool = Spool::create(dir.path() / "inst-4.tachyon-inst", 0, nullptr, options);
+  auto spool = Spool::create(dir.path() / "inst-4.hotvane-inst", 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
   Feeder first;
   first.start(**spool);
@@ -203,7 +203,7 @@ TEST(SpoolRing, TheSharedBudgetMakesARingDiscardItsOldestSegments) {
   options.ringBytes = 4 << 20;
   options.segmentBytes = 256 << 10;
   auto budget = std::make_shared<SpoolBudget>(1 << 20);  // far below the ring
-  auto spool = Spool::create(dir.path() / "inst-5.tachyon-inst", 0, budget, options);
+  auto spool = Spool::create(dir.path() / "inst-5.hotvane-inst", 0, budget, options);
   ASSERT_TRUE(spool.ok());
   Feeder f;
   f.start(**spool);
@@ -221,7 +221,7 @@ TEST(SpoolRing, MergingARotatedSpoolIntoAWindowGivesBalancedScopesInsideIt) {
   SpoolOptions options;
   options.ringBytes = 1 << 20;
   options.segmentBytes = 128 << 10;
-  auto spool = Spool::create(dir.path() / "inst-6.tachyon-inst", 0, nullptr, options);
+  auto spool = Spool::create(dir.path() / "inst-6.hotvane-inst", 0, nullptr, options);
   ASSERT_TRUE(spool.ok());
   // Nested scopes: outer(tid 7) { inner } repeated, so a window edge always cuts through something.
   StreamBuilder head;
@@ -255,7 +255,7 @@ TEST(SpoolRing, MergingARotatedSpoolIntoAWindowGivesBalancedScopesInsideIt) {
   // The flushed trace's window sits inside the retained data, starting in the middle of a scope.
   const uint64_t windowStart = ts - 20000 + 3;
   const uint64_t windowEnd = ts + 1;
-  const auto base = testing_util::writeBaseTrace(dir.path() / "flush.tachyon", windowStart, windowEnd);
+  const auto base = testing_util::writeBaseTrace(dir.path() / "flush.hotvane", windowStart, windowEnd);
   std::vector<MergeInput> inputs;
   for (const SpoolSegment& seg : snap->segments) inputs.push_back({seg.file, seg.bytes});
   MergeOptions merge;
@@ -293,7 +293,7 @@ TEST(SpoolRing, MergingARotatedSpoolIntoAWindowGivesBalancedScopesInsideIt) {
 
 TEST(SpoolRing, ACaptureInfoPatchAloneRewritesATraceWithoutInstrumentation) {
   TempDir dir;
-  const auto base = testing_util::writeBaseTrace(dir.path() / "plain.tachyon");
+  const auto base = testing_util::writeBaseTrace(dir.path() / "plain.hotvane");
   MergeOptions merge;
   merge.captureInfoPatch = "{\"flush_reason\":\"manual\",\"flush_window_s\":10}";
   auto merged = mergeInstrumentation(base.path, {}, merge);
@@ -308,4 +308,4 @@ TEST(SpoolRing, ACaptureInfoPatchAloneRewritesATraceWithoutInstrumentation) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Append-only bidirectional map FunctionKey <-> FunctionIdx. FunctionKey stays the identity of a function;
 // FunctionIdx is a dense handle (0, 1, 2, ... in interning order) that is cheap to store in a Filter. Indices
@@ -39,4 +39,4 @@ class FunctionRegistry {
   std::vector<symbols::FunctionKey> m_keys;
 };
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

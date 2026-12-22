@@ -13,7 +13,7 @@
 #include <variant>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 constexpr uint32_t kProtocolApiVersion = 65536;
 
@@ -73,7 +73,7 @@ struct FlushRequest {
   // Optional (WP-60). Why the flush was requested; travels into the flushed trace's CaptureInfo
   // ("flush_reason") and the `flushed` event. Empty: the name is used.
   std::string reason = {};
-  // Optional (WP-60). True for the SDK's Tachyon_RequestFlush: the agent then ignores `name` and `seconds`,
+  // Optional (WP-60). True for the SDK's Hotvane_RequestFlush: the agent then ignores `name` and `seconds`,
   // uses its own window (--flush-seconds), builds the name `<process>-<reason>-<YYYYMMDD-HHMMSS>` and
   // rate-limits the trigger (see agent.h).
   bool trigger = false;
@@ -303,4 +303,4 @@ std::string encodeEvent(const Event& event);
 Result<ServerMessage> decodeServerMessage(std::string_view line,
                                           std::optional<Cmd> pendingCmd = std::nullopt);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

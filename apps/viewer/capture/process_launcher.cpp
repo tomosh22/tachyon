@@ -5,7 +5,7 @@
 
 #include <mutex>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -28,11 +28,11 @@
 extern char** environ;
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 std::wstring widen(const std::string& utf8) {
   if (utf8.empty()) return {};
@@ -162,4 +162,4 @@ std::unique_ptr<IProcessLauncher> makeSystemProcessLauncher() {
   return std::make_unique<SystemLauncher>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -13,7 +13,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 size_t BlendIndex::heapBytes() const {
   size_t bytes = sizeof(BlendIndex) + vectorBytes(nodes) + vectorBytes(byThread);
@@ -355,4 +355,4 @@ Result<std::vector<NodeWeight>> accumulateBlendedWeights(const model::TraceModel
   return out;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

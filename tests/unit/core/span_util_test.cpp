@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 #pragma pack(push, 1)
@@ -39,4 +39,4 @@ TEST(SpanUtil, LittleEndianFromByteArray) {
 }
 
 }  // namespace
-}  // namespace tachyon::core
+}  // namespace hotvane::core

@@ -11,8 +11,8 @@
 #include <cstdio>
 #include <filesystem>
 
-using namespace tachyon;
-using namespace tachyon::viewer::interaction;
+using namespace hotvane;
+using namespace hotvane::viewer::interaction;
 
 namespace {
 
@@ -33,7 +33,7 @@ double bestOfMs(const model::TraceModel& m, const WaitQuery& q, int reps, WaitSc
 
 TEST(InteractionPerf, LongestWaitsOnMedium) {
   auto loaded =
-      model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "medium.tachyon");
+      model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "medium.hotvane");
   ASSERT_TRUE(loaded.ok()) << loaded.error().toString();
   model::TraceModel m = std::move(*loaded);
   ASSERT_TRUE(analysis::buildThreadStates(m).ok());

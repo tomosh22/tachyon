@@ -9,7 +9,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace tachyon::analysis::detail {
+namespace hotvane::analysis::detail {
 
 inline constexpr size_t kSortChunk = size_t{1} << 16;
 
@@ -39,4 +39,4 @@ bool cancellableSort(std::vector<T>& v, Less less, Cancel cancel) {
   return !cancel.requested();
 }
 
-}  // namespace tachyon::analysis::detail
+}  // namespace hotvane::analysis::detail

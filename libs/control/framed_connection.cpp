@@ -2,7 +2,7 @@
 
 #include <chrono>
 
-namespace tachyon::control::detail {
+namespace hotvane::control::detail {
 
 Result<bool> FramedConnection::readLine(std::string& line, int timeoutMs) {
   // The timeout bounds the whole line, not each read: a peer dribbling bytes must not hold the reader
@@ -48,4 +48,4 @@ Result<void> FramedConnection::writeLine(std::string_view line) {
   return writeAll(framed.data(), framed.size());
 }
 
-}  // namespace tachyon::control::detail
+}  // namespace hotvane::control::detail

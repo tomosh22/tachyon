@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <mutex>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 std::atomic<int> g_level{static_cast<int>(LogLevel::Info)};
@@ -50,4 +50,4 @@ void logMessage(LogLevel level, std::string_view message) {
                static_cast<int>(message.size()), message.data());
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

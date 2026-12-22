@@ -25,7 +25,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // UI category of a wait; feeds the WP-42 band colours (red sync, dark blue I/O, light blue memory, grey
 // other; Preempted is shown as the amber Ready band).
@@ -55,4 +55,4 @@ bool oldStateIsReady(uint8_t oldState);
 // Thread-safe: pure function. True when the switch-out is the thread's exit (old_state Terminated, 4).
 bool oldStateIsExit(uint8_t oldState);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

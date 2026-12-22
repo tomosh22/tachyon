@@ -7,7 +7,7 @@
 
 #include <string>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 struct NameParts {
   std::string function, module, full;
@@ -25,4 +25,4 @@ struct NameParts {
 NameParts splitFunctionName(const analysis::QueryContext* context, const symbols::FunctionKey& key,
                             bool rootIsNoStack = false);
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

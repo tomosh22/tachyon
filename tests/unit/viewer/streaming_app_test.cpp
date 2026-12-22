@@ -18,9 +18,9 @@
 #include <mutex>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 namespace fs = std::filesystem;
 
 namespace {
@@ -29,7 +29,7 @@ namespace {
 std::function<void(symbols::SymbolService&)> g_configureSymbols;
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 // Blocks the loading thread after each preview until the test lets it go (or the test is over).
@@ -78,7 +78,7 @@ class Harness {
     AppOptions o;
     o.persist = false;
     o.pacing = false;
-    o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_streaming_test_no_such_settings.json";
+    o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_streaming_test_no_such_settings.json";
     o.streamMinFileBytes = 0;  // stream even the small fixtures
     o.streamStages = std::move(stages);
     o.streamGate = [gate] { gate->block(); };
@@ -106,7 +106,7 @@ class Harness {
 TEST(StreamingApp, ThePreviewIsShownFirstAndTheCompleteDocumentReplacesItKeepingThePlace) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
   ASSERT_TRUE(h.app.loading()) << "the preview appears while the load goes on";
   const std::shared_ptr<Document> preview = h.app.document();
@@ -154,7 +154,7 @@ TEST(StreamingApp, ThePreviewIsShownFirstAndTheCompleteDocumentReplacesItKeeping
 TEST(StreamingApp, TheCompleteDocumentAdoptsThePreviewsFinishedSymbols) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && h.app.document()->symbols() != nullptr; }));
   const std::shared_ptr<Document> preview = h.app.document();
   ASSERT_TRUE(preview->isPreview());
@@ -191,7 +191,7 @@ TEST(StreamingApp, TheCompleteDocumentAdoptsThePreviewsFinishedSymbols) {
 TEST(StreamingApp, AViewThatShowedTheWholePreviewShowsTheWholeTraceOnceItIsComplete) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && h.timeline->widget().hasDocument(); }));
   h.frames(2);
   EXPECT_EQ(h.timeline->widget().view().span, h.timeline->widget().limits().total());
@@ -206,7 +206,7 @@ TEST(StreamingApp, AViewThatShowedTheWholePreviewShowsTheWholeTraceOnceItIsCompl
 TEST(StreamingApp, ClosingThePreviewAbandonsTheLoad) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
   ASSERT_TRUE(h.app.loading());
   h.app.commands().run("file.close");
@@ -222,25 +222,25 @@ TEST(StreamingApp, ClosingThePreviewAbandonsTheLoad) {
 TEST(StreamingApp, ANewOpenSupersedesALoadInFlight) {
   auto gate = std::make_shared<Gate>();
   Harness h(gate);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
   const uint64_t firstStream = h.app.document()->streamId();
-  h.app.openFile(fixture("tiny.tachyon"));  // a single Samples chunk: loaded in one go (no preview)
+  h.app.openFile(fixture("tiny.hotvane"));  // a single Samples chunk: loaded in one go (no preview)
   gate->open();
   ASSERT_TRUE(h.until([&] { return !h.app.loading(); }));
   ASSERT_NE(h.app.document(), nullptr);
-  EXPECT_EQ(h.app.document()->path().filename(), "tiny.tachyon");
+  EXPECT_EQ(h.app.document()->path().filename(), "tiny.hotvane");
   EXPECT_FALSE(h.app.document()->isPreview());
   EXPECT_NE(h.app.document()->streamId(), firstStream);
   h.frames(5);
-  EXPECT_EQ(h.app.document()->path().filename(), "tiny.tachyon") << "the cancelled stream must not come back";
+  EXPECT_EQ(h.app.document()->path().filename(), "tiny.hotvane") << "the cancelled stream must not come back";
 }
 
 TEST(StreamingApp, DestroyingTheAppWhileAPreviewIsHeldAtTheGateIsSafe) {
   auto gate = std::make_shared<Gate>();
   {
     Harness h(gate);
-    h.app.openFile(fixture("medium.tachyon"));
+    h.app.openFile(fixture("medium.hotvane"));
     ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
     ASSERT_TRUE(h.app.loading());
     // Leaves the scope with the loading job still blocked: the Harness opens the gate, the job sees its
@@ -257,7 +257,7 @@ TEST(StreamingApp, SmallFilesAndDisabledStreamingLoadInOneGo) {
     App app(makeNullRenderer(), o);
     std::string error;
     ASSERT_TRUE(app.init(error)) << error;
-    app.openFile(fixture("medium.tachyon"));
+    app.openFile(fixture("medium.hotvane"));
     int previews = 0;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
     while (app.loading() || !app.document()) {
@@ -307,7 +307,7 @@ TEST(StreamingApp, APreviewSymbolRunStillLoadingIsStoppedBeforeThePreviewIsFreed
     auto gate = std::make_shared<Gate>();
     Harness h(gate);
     for (PanelEntry& e : h.app.panels().entries()) e.open = false;
-    h.app.openFile(fixture("medium.tachyon"));
+    h.app.openFile(fixture("medium.hotvane"));
     ASSERT_TRUE(
         h.until([&] { return h.app.document() != nullptr && h.app.document()->symbols() != nullptr; }));
     ASSERT_TRUE(h.until([&] { return loads.load() > 0; }, 20)) << "the preview's run is loading a provider";

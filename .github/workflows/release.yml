@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Is this tree ready to be released?
         env:
-          VENDOR: ${{ vars.TACHYON_VENDOR }}
-          CONTACT: ${{ vars.TACHYON_SUPPORT_CONTACT }}
+          VENDOR: ${{ vars.HOTVANE_VENDOR }}
+          CONTACT: ${{ vars.HOTVANE_SUPPORT_CONTACT }}
         run: |
           ok=1
           version=$(sed -n 's/.*VERSION \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' CMakeLists.txt | head -1)
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, CMakeLists.txt says $version"; ok=0; }
           grep -q '\[\[' packaging/EULA.txt && { echo "::error::packaging/EULA.txt is still a draft"; ok=0; }
-          [ -n "$VENDOR" ] || { echo "::error::set the repository variable TACHYON_VENDOR"; ok=0; }
-          [ -n "$CONTACT" ] || { echo "::error::set the repository variable TACHYON_SUPPORT_CONTACT"; ok=0; }
+          [ -n "$VENDOR" ] || { echo "::error::set the repository variable HOTVANE_VENDOR"; ok=0; }
+          [ -n "$CONTACT" ] || { echo "::error::set the repository variable HOTVANE_SUPPORT_CONTACT"; ok=0; }
           grep -q "^## $version" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section $version"; ok=0; }
           [ $ok = 1 ]
 
@@ -54,4 +54,4 @@ jobs:
           cd packages
           rm -f *.sha256
           sha256sum * > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Tachyon $version" --notes-file ../notes.md *
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Hotvane $version" --notes-file ../notes.md *

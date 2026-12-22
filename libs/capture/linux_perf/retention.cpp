@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 uint64_t RetentionHorizon::note(uint64_t flushTs, uint32_t seconds) {
   if (seconds == 0) return 0;
@@ -45,4 +45,4 @@ std::vector<SealedSegment> selectReleasable(const std::vector<SealedSegment>& se
   return out;
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

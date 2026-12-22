@@ -24,7 +24,7 @@
 #include <string>
 #include <thread>
 
-namespace tachyon {
+namespace hotvane {
 namespace {
 
 namespace fs = std::filesystem;
@@ -98,7 +98,7 @@ int helloAsNobody(const std::string& address) {
   return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-// A real tachyon-agent (mock backend) whose socket directory and file are reachable by other users, so that
+// A real hotvane-agent (mock backend) whose socket directory and file are reachable by other users, so that
 // only the owner and the 0600 mode decide who gets in.
 struct OpenDirAgent {
   TempDir dir;
@@ -111,13 +111,13 @@ struct OpenDirAgent {
     sockDir = dir.path() / "run";
     fs::create_directories(sockDir);
     ::chmod(sockDir.c_str(), 0755);
-    address = (sockDir / "tachyon-agent.sock").string();
-    const fs::path fixture = dir.path() / "fixture.tachyon";
+    address = (sockDir / "hotvane-agent.sock").string();
+    const fs::path fixture = dir.path() / "fixture.hotvane";
     inst::testing_util::writeBaseTrace(fixture, 1000, 2'000'000);
     std::vector<std::string> args = {"--backend", "mock",           "--socket",
                                      address,     "--mock-fixture", fixture.string()};
     args.insert(args.end(), extraArgs.begin(), extraArgs.end());
-    process = Process::spawn(TACHYON_AGENT_EXE, args, dir.path() / "agent.log");
+    process = Process::spawn(HOTVANE_AGENT_EXE, args, dir.path() / "agent.log");
   }
   ~OpenDirAgent() {
     process.requestTerminate();
@@ -155,7 +155,7 @@ TEST(SocketOwnerLinux, ExplicitOwnerCanUseTheControlAndSdkSockets) {
   EXPECT_EQ(connectAsNobody(agent.address), kConnected) << agent.log();
 
   // A capture is needed before inst_hello is answered.
-  auto started = root->call(systemStart(agent.dir.path() / "own.tachyon"), 10000);
+  auto started = root->call(systemStart(agent.dir.path() / "own.hotvane"), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
   EXPECT_EQ(helloAsNobody(agent.address), kConnected) << agent.log();
@@ -165,9 +165,9 @@ TEST(SocketOwnerLinux, ExplicitOwnerCanUseTheControlAndSdkSockets) {
   fs::path instSocket;
   for (const auto& entry : fs::directory_iterator(agent.sockDir)) {
     const std::string name = entry.path().filename().string();
-    if (name.rfind("tachyon-inst-", 0) == 0) instSocket = entry.path();
+    if (name.rfind("hotvane-inst-", 0) == 0) instSocket = entry.path();
   }
-  ASSERT_FALSE(instSocket.empty()) << "no tachyon-inst-<pid>.sock next to the agent socket";
+  ASSERT_FALSE(instSocket.empty()) << "no hotvane-inst-<pid>.sock next to the agent socket";
   const struct stat inst = statOf(instSocket);
   EXPECT_EQ(inst.st_uid, kNobody);
   EXPECT_EQ(inst.st_mode & 07777, 0600u);
@@ -180,7 +180,7 @@ TEST(SocketOwnerLinux, ExplicitOwnerCanUseTheControlAndSdkSockets) {
   ASSERT_TRUE(done.ok());
   for (const std::string& w : std::get<control::CaptureDoneEvent>(*done).summary.warnings)
     EXPECT_EQ(w.find("refused"), std::string::npos) << w;
-  EXPECT_EQ(statOf(agent.dir.path() / "own.tachyon").st_uid, kNobody) << "the trace is the user's own";
+  EXPECT_EQ(statOf(agent.dir.path() / "own.hotvane").st_uid, kNobody) << "the trace is the user's own";
 }
 
 TEST(SocketOwnerLinux, WithoutTheOptionAnotherUserIsRefused) {
@@ -193,7 +193,7 @@ TEST(SocketOwnerLinux, WithoutTheOptionAnotherUserIsRefused) {
   EXPECT_EQ(statOf(agent.address).st_mode & 07777, 0600u);
   EXPECT_EQ(connectAsNobody(agent.address), kRefused);
 
-  auto started = root->call(systemStart(agent.dir.path() / "none.tachyon"), 10000);
+  auto started = root->call(systemStart(agent.dir.path() / "none.hotvane"), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
   EXPECT_EQ(helloAsNobody(agent.address), kRefused);
@@ -230,13 +230,13 @@ TEST(SocketOwnerLinux, SudoAndPkexecEnvironmentIsHonouredButTheOptionWins) {
 }
 
 TEST(SocketOwnerLinux, TheDefaultAddressIsTheOneTheOwnerLooksFor) {
-  ::unsetenv("TACHYON_AGENT_PIPE");
+  ::unsetenv("HOTVANE_AGENT_PIPE");
   // Pick a uid without a session: the address then falls back to /tmp, which every user shares.
-  EXPECT_EQ(control::defaultAgentAddress(3'999'999'999), "/tmp/tachyon-agent.sock");
+  EXPECT_EQ(control::defaultAgentAddress(3'999'999'999), "/tmp/hotvane-agent.sock");
   const std::string runDir = "/run/user/3999999998";
   std::error_code ec;
   if (::geteuid() != 0 || !fs::create_directories(runDir, ec)) GTEST_SKIP() << "cannot create " << runDir;
-  EXPECT_EQ(control::defaultAgentAddress(3'999'999'998), runDir + "/tachyon-agent.sock");
+  EXPECT_EQ(control::defaultAgentAddress(3'999'999'998), runDir + "/hotvane-agent.sock");
   fs::remove(runDir, ec);
 }
 
@@ -260,8 +260,8 @@ TEST(SocketOwnerLinux, ResolvesTheOwnerFromTheEnvironment) {
 }
 
 TEST(SocketOwnerLinux, BadOptionIsAUsageError) {
-  const fs::path log = fs::temp_directory_path() / ("tachyon-owner-" + std::to_string(::getpid()) + ".log");
-  const int code = agent::testing_util::runToCompletion(TACHYON_AGENT_EXE,
+  const fs::path log = fs::temp_directory_path() / ("hotvane-owner-" + std::to_string(::getpid()) + ".log");
+  const int code = agent::testing_util::runToCompletion(HOTVANE_AGENT_EXE,
                                                         {"--backend", "mock", "--socket-owner", "root"}, log);
   EXPECT_EQ(code, 2) << readTextFile(log);
   std::error_code ec;
@@ -269,4 +269,4 @@ TEST(SocketOwnerLinux, BadOptionIsAUsageError) {
 }
 
 }  // namespace
-}  // namespace tachyon
+}  // namespace hotvane

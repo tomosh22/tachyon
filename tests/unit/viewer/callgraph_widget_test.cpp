@@ -17,9 +17,9 @@
 #include <map>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace cg = tachyon::viewer::callgraph;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace cg = hotvane::viewer::callgraph;
 namespace fs = std::filesystem;
 using analysis::NodeAgg;
 using symbols::FunctionKey;
@@ -27,14 +27,14 @@ using symbols::FunctionKey;
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_callgraph_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_callgraph_test_no_such_settings.json";
   return o;
 }
 
@@ -186,7 +186,7 @@ NodeAgg deepChain(size_t depth) {
 
 TEST(CallGraphWidget, ResultsArriveAndMatchTheQuery) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const auto ref = h.reference(analysis::Filter{});
   ASSERT_TRUE(ref.ok());
   ASSERT_TRUE(h.panel->tree());
@@ -214,7 +214,7 @@ TEST(CallGraphWidget, ResultsArriveAndMatchTheQuery) {
 
 TEST(CallGraphWidget, ClickingARowSelectsItsFunctionOnTheBus) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const size_t row = h.rowNamed("main");
   ASSERT_NE(row, SIZE_MAX);
   const ImVec2 p = h.cellOf(row);
@@ -242,7 +242,7 @@ TEST(CallGraphWidget, ClickingARowSelectsItsFunctionOnTheBus) {
 
 TEST(CallGraphWidget, DoubleClickShowsTheSource) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const size_t row = h.rowNamed("Engine::update");
   ASSERT_NE(row, SIZE_MAX);
   const ImVec2 p = h.cellOf(row);
@@ -262,7 +262,7 @@ TEST(CallGraphWidget, DoubleClickShowsTheSource) {
 
 TEST(CallGraphWidget, RightClickSelectsAndOpensTheMenuWithTheRowAsTarget) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const size_t row = h.rowNamed("Engine::update");
   ASSERT_NE(row, SIZE_MAX);
   const ImVec2 p = h.cellOf(row);
@@ -277,7 +277,7 @@ TEST(CallGraphWidget, RightClickSelectsAndOpensTheMenuWithTheRowAsTarget) {
 
 TEST(CallGraphWidget, MenuActionsPublishOnTheBus) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   const size_t row = h.rowNamed("Engine::update");
   ASSERT_NE(row, SIZE_MAX);
@@ -313,7 +313,7 @@ TEST(CallGraphWidget, MenuActionsPublishOnTheBus) {
 
 TEST(CallGraphWidget, FilterToSubtreeRequeriesAndClears) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   const size_t row = h.rowNamed("Engine::update");
   ASSERT_NE(row, SIZE_MAX);
@@ -363,7 +363,7 @@ TEST(CallGraphWidget, FilterToSubtreeRequeriesAndClears) {
 
 TEST(CallGraphWidget, FilterToSubtreeKeepsTheTimeRangeOfTheBusFilter) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const model::TraceModel& m = h.model();
   ViewFilter range;
   range.t0 = m.header.start_ts;
@@ -390,7 +390,7 @@ TEST(CallGraphWidget, FilterToSubtreeKeepsTheTimeRangeOfTheBusFilter) {
 
 TEST(CallGraphWidget, ExternalSelectionExpandsScrollsAndHighlights) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const NodeAgg* draw = h.nodeNamed("Render::draw");
   ASSERT_NE(draw, nullptr);
   h.panel->collapseAllRows();
@@ -421,7 +421,7 @@ TEST(CallGraphWidget, ExternalSelectionExpandsScrollsAndHighlights) {
 
 TEST(CallGraphWidget, ExpandHotPathStartsAtTheSelectionAndExpandAllCollapseAllWork) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.panel->collapseAllRows();
   ASSERT_EQ(h.panel->rows().size(), 1u + h.panel->tree()->children.size());
   const PanelContext ctx = h.context();
@@ -462,7 +462,7 @@ TEST(CallGraphWidget, ExpandHotPathStartsAtTheSelectionAndExpandAllCollapseAllWo
 
 TEST(CallGraphWidget, PercentModeChangesTheColumnBase) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.panel->setPercentMode(cg::PercentMode::OfParent);
   EXPECT_EQ(h.panel->percentMode(), cg::PercentMode::OfParent);
   h.frames(2);  // draws with the other mode without trouble
@@ -472,7 +472,7 @@ TEST(CallGraphWidget, PercentModeChangesTheColumnBase) {
 
 TEST(CallGraphWidget, FilterChangeRequeriesAndShowsTheNewResult) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const model::TraceModel& m = h.model();
   const uint64_t queries = h.panel->issuedQueries();
   const uint64_t fullSamples = h.panel->tree()->sampleCount;
@@ -508,7 +508,7 @@ TEST(CallGraphWidget, FilterChangeRequeriesAndShowsTheNewResult) {
 
 TEST(CallGraphWidget, OnlyTheNewestOfQuicklySucceedingFiltersIsShown) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const model::TraceModel& m = h.model();
   const PanelContext ctx = h.context();
   const uint64_t span = m.header.end_ts - m.header.start_ts;
@@ -532,7 +532,7 @@ TEST(CallGraphWidget, OnlyTheNewestOfQuicklySucceedingFiltersIsShown) {
 
 TEST(CallGraphWidget, SymbolGenerationChangeRekeysTheQueryContext) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const AnalysisContext& analysis = h.app.document()->analysis();
   EXPECT_EQ(analysis.snapshotCount(), 1u);
   const uint64_t queries = h.panel->issuedQueries();
@@ -556,7 +556,7 @@ TEST(CallGraphWidget, SymbolGenerationChangeRekeysTheQueryContext) {
 
 TEST(CallGraphWidget, OptionTogglesRequeryOnTheirOwnContext) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const AnalysisContext& analysis = h.app.document()->analysis();
   EXPECT_EQ(analysis.snapshotCount(), 1u);
   const uint64_t queries = h.panel->issuedQueries();
@@ -584,7 +584,7 @@ TEST(CallGraphWidget, OptionTogglesRequeryOnTheirOwnContext) {
 
 TEST(CallGraphWidget, ClosingTheDocumentDropsTheTreeAndAnInFlightQuery) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   ASSERT_TRUE(h.panel->tree());
   ViewFilter f;
   f.t0 = h.model().header.start_ts;
@@ -598,7 +598,7 @@ TEST(CallGraphWidget, ClosingTheDocumentDropsTheTreeAndAnInFlightQuery) {
   EXPECT_TRUE(h.panel->rows().empty());
   EXPECT_FALSE(h.panel->pending());
   // And a new document starts from a clean slate.
-  h.app.openFile(fixture("tiny.tachyon"));
+  h.app.openFile(fixture("tiny.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr && !h.app.loading(); }));
   ASSERT_TRUE(h.until([&] { return h.settled(); }));
   EXPECT_EQ(h.panel->tree()->key, analysis::kRootKey);
@@ -606,7 +606,7 @@ TEST(CallGraphWidget, ClosingTheDocumentDropsTheTreeAndAnInFlightQuery) {
 
 TEST(CallGraphWidget, AHundredThousandDeepTreeIsDrawnWithoutRecursion) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const auto snapshot = h.app.document()->analysis().snapshot(
       analysis::AggregationOptions{}, h.app.symbolGeneration(), &h.app.queryExecutor());
   ASSERT_TRUE(snapshot);
@@ -679,7 +679,7 @@ void expectPathsKeepTheWholeNode(const analysis::QueryContext& qc, const NodeAgg
 
 TEST(CallGraphWidget, EveryNodeOfTinyIsKeptWholeByItsPathInAllModes) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const AnalysisContext& analysis = h.app.document()->analysis();
   for (const bool inl : {false, true}) {
     for (const auto kernel :
@@ -699,7 +699,7 @@ TEST(CallGraphWidget, EveryNodeOfTinyIsKeptWholeByItsPathInAllModes) {
 
 TEST(CallGraphWidget, NodesOfMediumAreKeptWholeByTheirPath) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const AnalysisContext& analysis = h.app.document()->analysis();
   const auto snapshot =
       analysis.snapshot(analysis::AggregationOptions{}, h.app.symbolGeneration(), &h.app.queryExecutor());
@@ -714,7 +714,7 @@ TEST(CallGraphWidget, NodesOfMediumAreKeptWholeByTheirPath) {
 // tree.
 TEST(CallGraphWidget, FilterToSubtreeKeepsAFunctionReachedViaSeveralCallstackNodes) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const model::TraceModel& m = h.model();
   const auto snapshot = h.app.document()->analysis().snapshot(
       analysis::AggregationOptions{}, h.app.symbolGeneration(), &h.app.queryExecutor());
@@ -771,7 +771,7 @@ TEST(CallGraphWidget, FilterToSubtreeKeepsAFunctionReachedViaSeveralCallstackNod
 
 TEST(CallGraphWidget, TogglingFrameOptionsDropsASubtreePathTakenUnderOtherOptions) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const PanelContext ctx = h.context();
   const size_t row = h.rowNamed("Engine::update");
   ASSERT_NE(row, SIZE_MAX);
@@ -786,7 +786,7 @@ TEST(CallGraphWidget, TogglingFrameOptionsDropsASubtreePathTakenUnderOtherOption
 
 TEST(CallGraphWidget, SelectedRowBeyondTheRowCapIsReported) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const auto snapshot = h.app.document()->analysis().snapshot(
       analysis::AggregationOptions{}, h.app.symbolGeneration(), &h.app.queryExecutor());
   ASSERT_TRUE(snapshot);

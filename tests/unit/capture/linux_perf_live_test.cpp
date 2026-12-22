@@ -13,7 +13,7 @@
 #include <map>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -351,7 +351,7 @@ TEST(LiveDecoder, DuplicateForkRecordsFromSeveralRingsAreIgnored) {
 // ---- scheduler events ----
 
 fs::path schedFixture(const std::string& name) {
-  return fs::path(TACHYON_FIXTURE_DIR) / "perf" / "sched" / name;
+  return fs::path(HOTVANE_FIXTURE_DIR) / "perf" / "sched" / name;
 }
 std::string readText(const fs::path& p) {
   std::ifstream in(p);
@@ -542,4 +542,4 @@ TEST(LiveSource, SampleChunksThatWaitedTooLongAreDroppedNotDecoded) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

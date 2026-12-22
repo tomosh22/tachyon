@@ -4,7 +4,7 @@
 
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using symbols::SymbolState;
 
@@ -100,4 +100,4 @@ std::string moduleInfoText(const model::Module& module, const ModuleSymbolRow& r
   return out;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

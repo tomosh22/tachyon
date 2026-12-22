@@ -1,4 +1,4 @@
-// Spool to .tachyon conversion for the perf backend (WP-70), the counterpart of etlconvert.
+// Spool to .hotvane conversion for the perf backend (WP-70), the counterpart of etlconvert.
 //
 // Pipeline (single pass over a k-way merge of the spool's per-ring streams, every record carries a timestamp
 // because sample_id_all is on):
@@ -42,7 +42,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct ConvertOptions {
   // Target processes. Empty: system mode, every non-idle sample is kept.
@@ -106,8 +106,8 @@ struct ConvertStats {
   std::vector<std::string> warnings;
 };
 
-// Converts a spool (the files named by `set`) to the .tachyon file `out`. Thread-safe (no shared state).
+// Converts a spool (the files named by `set`) to the .hotvane file `out`. Thread-safe (no shared state).
 Result<ConvertStats> convertSpool(const SpoolSet& set, const std::filesystem::path& out,
                                   const ConvertOptions& options);
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

@@ -12,12 +12,12 @@
 #include <numeric>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using Json = nlohmann::json;
 
-constexpr const char* kSchema = "tachyon-symbols-1";
+constexpr const char* kSchema = "hotvane-symbols-1";
 
 Error corrupt(const std::filesystem::path& file, const std::string& what) {
   return makeError(ErrorCode::CorruptData, file.string() + ": " + what);
@@ -151,7 +151,7 @@ JsonSymbolProvider::JsonSymbolProvider(SymbolStringTable& strings) : m_strings(s
 
 Result<std::vector<JsonModuleIdentity>> JsonSymbolProvider::readIdentities(
     const std::filesystem::path& symbolsJson) {
-  TACHYON_TRY_ASSIGN(Json doc, parseFile(symbolsJson));
+  HOTVANE_TRY_ASSIGN(Json doc, parseFile(symbolsJson));
   std::vector<JsonModuleIdentity> out;
   for (const Json& mod : doc["modules"]) {
     if (mod.is_object()) out.push_back(identityOf(mod));
@@ -160,7 +160,7 @@ Result<std::vector<JsonModuleIdentity>> JsonSymbolProvider::readIdentities(
 }
 
 Result<void> JsonSymbolProvider::load(const Module& module, const std::filesystem::path& symbolFile) {
-  TACHYON_TRY_ASSIGN(Json doc, parseFile(symbolFile));
+  HOTVANE_TRY_ASSIGN(Json doc, parseFile(symbolFile));
 
   // Prefer an id match over a path-only match.
   const Json* chosen = nullptr;
@@ -298,4 +298,4 @@ Result<FunctionBounds> JsonSymbolProvider::functionBounds(uint64_t rva) {
   return *b;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

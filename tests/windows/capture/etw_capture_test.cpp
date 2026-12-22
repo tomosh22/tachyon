@@ -6,7 +6,7 @@
 // gtest XML via RecordProperty and <build>/etw_capture_summary.txt).
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "agent/agent.h"
 #include "capture/windows_etw/etw_session.h"
@@ -40,7 +40,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -54,7 +54,7 @@ std::mutex g_summaryMutex;
 void note(const std::string& line) {
   std::lock_guard lock(g_summaryMutex);
   std::fprintf(stderr, "[etw-capture] %s\n", line.c_str());
-  std::ofstream f(fs::path(TACHYON_BINARY_DIR) / "etw_capture_summary.txt", std::ios::app);
+  std::ofstream f(fs::path(HOTVANE_BINARY_DIR) / "etw_capture_summary.txt", std::ios::app);
   f << line << '\n';
 }
 
@@ -76,7 +76,7 @@ class EtwCaptureTest : public ::testing::Test {
     if (!priv.ok()) {
       GTEST_SKIP() << "no SeSystemProfilePrivilege (not elevated): " << priv.error().message;
     }
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "etw_capture_tmp" / currentTestName();
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "etw_capture_tmp" / currentTestName();
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir);
@@ -149,7 +149,7 @@ uint32_t deadPid() {
 class Testbed {
  public:
   Testbed(const std::string& scenario, int durationSeconds) {
-    std::wstring cmd = L"\"" + fs::path(TACHYON_TESTBED_EXE).wstring() + L"\" --scenario " +
+    std::wstring cmd = L"\"" + fs::path(HOTVANE_TESTBED_EXE).wstring() + L"\" --scenario " +
                        fs::path(scenario).wstring() + L" --duration " + std::to_wstring(durationSeconds);
     STARTUPINFOW si{};
     si.cb = sizeof(si);
@@ -204,14 +204,14 @@ struct TraceFacts {
 };
 
 Result<TraceFacts> readFacts(const fs::path& path) {
-  TACHYON_TRY_ASSIGN(trace::TraceReader reader, trace::TraceReader::open(path));
+  HOTVANE_TRY_ASSIGN(trace::TraceReader reader, trace::TraceReader::open(path));
   TraceFacts f;
   f.freq = reader.header().clock_frequency_hz;
   f.platform = reader.header().platform;
   f.partial = reader.isPartial();
-  TACHYON_TRY_ASSIGN(auto threads, reader.readThreads());
+  HOTVANE_TRY_ASSIGN(auto threads, reader.readThreads());
   for (const trace::ThreadRec& t : threads) f.tidToPid[t.tid] = t.pid;
-  TACHYON_TRY_ASSIGN(trace::SampleBatch samples, reader.readSamples());
+  HOTVANE_TRY_ASSIGN(trace::SampleBatch samples, reader.readSamples());
   f.samples = samples.size();
   if (!samples.ts.empty()) {
     f.minTs = *std::min_element(samples.ts.begin(), samples.ts.end());
@@ -246,13 +246,13 @@ TEST_F(EtwCaptureTest, SystemModeStartStopProducesEtlAndOpenableTrace) {
   std::vector<std::pair<CaptureState, float>> progress;
   backend.setProgressCallback([&](CaptureState s, float p) { progress.emplace_back(s, p); });
 
-  const fs::path out = dir() / "sys.tachyon";
+  const fs::path out = dir() / "sys.hotvane";
   ASSERT_EQ(backend.state(), CaptureState::Idle);
   auto started = backend.start(systemOptions(out));
   ASSERT_TRUE(started.ok()) << started.error().toString();
   EXPECT_EQ(backend.state(), CaptureState::Capturing);
   const WindowsEtwDiagnostics live = backend.diagnostics();
-  EXPECT_EQ(live.sessionName.rfind("Tachyon ", 0), 0u) << live.sessionName;
+  EXPECT_EQ(live.sessionName.rfind("Hotvane ", 0), 0u) << live.sessionName;
 
   Load load;
   sleepFor(2.0);
@@ -267,7 +267,7 @@ TEST_F(EtwCaptureTest, SystemModeStartStopProducesEtlAndOpenableTrace) {
          ", intervalSetWithSessionHandle=" + (live.startInfo.intervalSetWithSessionHandle ? "yes" : "no") +
          ", stackTracing=" + (live.startInfo.stackTracingEnabled ? "yes" : "no"));
   report("start/stop 2 s: " + describe(diag.lastCounters) + ", etl " +
-         std::to_string(fileSize(result->rawPath)) + " bytes, tachyon " +
+         std::to_string(fileSize(result->rawPath)) + " bytes, hotvane " +
          std::to_string(fileSize(result->tracePath)) + " bytes, " +
          std::to_string(diag.lastConvertStats.eventsTotal) + " events, " +
          std::to_string(diag.lastConvertStats.samplesWritten) + " samples, convert " +
@@ -303,7 +303,7 @@ TEST_F(EtwCaptureTest, SystemModeStartStopProducesEtlAndOpenableTrace) {
   EXPECT_FLOAT_EQ(progress.back().second, 1.0f);
 
   // A second capture works on the same backend object.
-  ASSERT_TRUE(backend.start(systemOptions(dir() / "sys2.tachyon")).ok());
+  ASSERT_TRUE(backend.start(systemOptions(dir() / "sys2.hotvane")).ok());
   sleepFor(0.5);
   auto second = backend.stop();
   ASSERT_TRUE(second.ok()) << second.error().toString();
@@ -313,8 +313,8 @@ TEST_F(EtwCaptureTest, SystemModeStartStopProducesEtlAndOpenableTrace) {
 TEST_F(EtwCaptureTest, SecondStartWhileCapturingIsBusyAndStopWithoutStartIsNotFound) {
   WindowsEtwBackend backend;
   EXPECT_EQ(backend.stop().error().code, ErrorCode::NotFound);
-  ASSERT_TRUE(backend.start(systemOptions(dir() / "busy.tachyon")).ok());
-  auto again = backend.start(systemOptions(dir() / "busy2.tachyon"));
+  ASSERT_TRUE(backend.start(systemOptions(dir() / "busy.hotvane")).ok());
+  auto again = backend.start(systemOptions(dir() / "busy2.hotvane"));
   ASSERT_FALSE(again.ok());
   EXPECT_EQ(again.error().code, ErrorCode::Busy);
   auto flush = backend.flush("x", 1);  // not circular
@@ -326,7 +326,7 @@ TEST_F(EtwCaptureTest, SecondStartWhileCapturingIsBusyAndStopWithoutStartIsNotFo
 TEST_F(EtwCaptureTest, LaunchOfAMissingExecutableIsNotFoundAndLeavesTheBackendIdle) {
   // Launch itself is covered by tests/windows/cli (WP-13).
   WindowsEtwBackend backend;
-  CaptureOptions o = systemOptions(dir() / "launch.tachyon");
+  CaptureOptions o = systemOptions(dir() / "launch.hotvane");
   o.mode = CaptureMode::Launch;
   o.exe = (dir() / "no-such-program.exe").string();
   auto r = backend.start(o);
@@ -341,7 +341,7 @@ TEST_F(EtwCaptureTest, NoEventsLostDuringTestbedSpin) {
   // 5 s here (the work package asks for 30 s on a dev box; see the report for the command).
   constexpr int kSeconds = 5;
   WindowsEtwBackend backend;
-  ASSERT_TRUE(backend.start(systemOptions(dir() / "spin.tachyon")).ok());
+  ASSERT_TRUE(backend.start(systemOptions(dir() / "spin.hotvane")).ok());
   Testbed testbed("spin", kSeconds);
   ASSERT_TRUE(testbed.started());
   ASSERT_TRUE(testbed.wait((kSeconds + 20) * 1000)) << "testbed did not finish";
@@ -371,7 +371,7 @@ TEST_F(EtwCaptureTest, AttachModeKeepsOnlyTheTargetProcess) {
   Testbed testbed("spin", 3);
   ASSERT_TRUE(testbed.started());
   WindowsEtwBackend backend;
-  CaptureOptions o = systemOptions(dir() / "attach.tachyon");
+  CaptureOptions o = systemOptions(dir() / "attach.hotvane");
   o.mode = CaptureMode::Attach;
   o.pid = testbed.pid();
   auto started = backend.start(o);
@@ -403,7 +403,7 @@ TEST_F(EtwCaptureTest, AttachModeKeepsOnlyTheTargetProcess) {
 
 TEST_F(EtwCaptureTest, CircularFileStaysWithinTheCap) {
   constexpr uint32_t kCapMb = 8;
-  CaptureOptions o = systemOptions(dir() / "circ.tachyon", kCapMb);
+  CaptureOptions o = systemOptions(dir() / "circ.hotvane", kCapMb);
   auto cfg = etw::makeSessionConfig(o, etw::makeSessionName(etw::EtwSession::currentPid(), 900),
                                     etw::makeSessionGuid(etw::EtwSession::currentPid(), 900, 1),
                                     etw::etlSegmentPath(o.outPath, 0), etw::EtwSession::logicalCoreCount());
@@ -442,7 +442,7 @@ TEST_F(EtwCaptureTest, CircularFileStaysWithinTheCap) {
 TEST_F(EtwCaptureTest, FlushKeepsTheLastSecondsAndRestartsTheSession) {
   constexpr uint32_t kWindowS = 2;
   WindowsEtwBackend backend;
-  const fs::path out = dir() / "flush.tachyon";
+  const fs::path out = dir() / "flush.hotvane";
   ASSERT_TRUE(backend.start(systemOptions(out, /*circularMb=*/128)).ok());
   Load load;
   sleepFor(6.0);
@@ -452,7 +452,7 @@ TEST_F(EtwCaptureTest, FlushKeepsTheLastSecondsAndRestartsTheSession) {
   const double flushSeconds = std::chrono::duration<double>(Clock::now() - t0).count();
   ASSERT_TRUE(flushed.ok()) << flushed.error().toString();
   EXPECT_EQ(backend.state(), CaptureState::Capturing) << "a flush must not end the capture";
-  EXPECT_EQ(flushed->tracePath, dir() / "hitch-one.tachyon");
+  EXPECT_EQ(flushed->tracePath, dir() / "hitch-one.hotvane");
   EXPECT_TRUE(fs::exists(flushed->tracePath));
 
   auto facts = readFacts(flushed->tracePath);
@@ -502,7 +502,7 @@ TEST_F(EtwCaptureTest, FlushKeepsTheLastSecondsAndRestartsTheSession) {
   EXPECT_TRUE(fs::exists(dir() / "hitch-two.etl"));
 
   // Bad names never reach the session.
-  ASSERT_TRUE(backend.start(systemOptions(dir() / "again.tachyon", 64)).ok());
+  ASSERT_TRUE(backend.start(systemOptions(dir() / "again.hotvane", 64)).ok());
   EXPECT_EQ(backend.flush("../escape", 1).error().code, ErrorCode::InvalidArgument);
   EXPECT_TRUE(backend.stop().ok());
 }
@@ -558,18 +558,18 @@ etw::SessionConfig sessionConfigNamed(const std::string& name, const fs::path& e
   return cfg.ok() ? *cfg : etw::SessionConfig{};
 }
 
-TEST_F(EtwCaptureTest, OrphanCleanupStopsOnlyTachyonSessionsOfDeadProcesses) {
+TEST_F(EtwCaptureTest, OrphanCleanupStopsOnlyHotvaneSessionsOfDeadProcesses) {
   const uint32_t dead = deadPid();
   ASSERT_NE(dead, 0u);
   ASSERT_FALSE(etw::EtwSession::processAlive(dead));
   ASSERT_TRUE(etw::EtwSession::processAlive(etw::EtwSession::currentPid()));
 
-  // 1. A "crashed agent": a Tachyon session whose pid is dead. The object is leaked on purpose (released
+  // 1. A "crashed agent": a Hotvane session whose pid is dead. The object is leaked on purpose (released
   //    without stop) the way a crash would leave it.
   const std::string orphanName = etw::makeSessionName(dead, 0);
   auto orphan = etw::EtwSession::start(sessionConfigNamed(orphanName, dir() / "orphan.etl", 701));
   ASSERT_TRUE(orphan.ok()) << orphan.error().toString();
-  // 2. A live sibling: a Tachyon session of this (running) process.
+  // 2. A live sibling: a Hotvane session of this (running) process.
   const std::string liveName = etw::makeSessionName(etw::EtwSession::currentPid(), 4242);
   auto live = etw::EtwSession::start(sessionConfigNamed(liveName, dir() / "live.etl", 702));
   ASSERT_TRUE(live.ok()) << live.error().toString();
@@ -594,13 +594,13 @@ TEST_F(EtwCaptureTest, OrphanCleanupStopsOnlyTachyonSessionsOfDeadProcesses) {
   EXPECT_TRUE(contains(report1->skippedAlive, liveName));
   EXPECT_TRUE(report1->failed.empty());
   for (const std::string& s : report1->stopped)
-    EXPECT_EQ(s.rfind("Tachyon ", 0), 0u) << "stopped a non-Tachyon session: " << s;
+    EXPECT_EQ(s.rfind("Hotvane ", 0), 0u) << "stopped a non-Hotvane session: " << s;
 
   auto after = etw::EtwSession::listSessions();
   ASSERT_TRUE(after.ok());
   EXPECT_FALSE(contains(*after, orphanName)) << "the orphan is still running";
   EXPECT_TRUE(contains(*after, liveName)) << "a live sibling's session must survive";
-  EXPECT_TRUE(contains(*after, "Contoso " + std::to_string(dead))) << "a non-Tachyon session must survive";
+  EXPECT_TRUE(contains(*after, "Contoso " + std::to_string(dead))) << "a non-Hotvane session must survive";
 
   // The orphan's EtwSession object now refers to a session that is gone: stopping reports NotFound, not a
   // crash.
@@ -619,7 +619,7 @@ TEST_F(EtwCaptureTest, BackendRestartsAfterACrashedAgentLeftASessionBehind) {
   ASSERT_TRUE(orphan.ok()) << orphan.error().toString();
 
   WindowsEtwBackend backend;  // cleanupOrphans defaults to true
-  auto started = backend.start(systemOptions(dir() / "restart.tachyon"));
+  auto started = backend.start(systemOptions(dir() / "restart.hotvane"));
   ASSERT_TRUE(started.ok()) << started.error().toString();
   const WindowsEtwDiagnostics diag = backend.diagnostics();
   EXPECT_TRUE(contains(diag.lastOrphanReport.stopped, orphanName)) << "the stale session was not cleaned up";
@@ -646,8 +646,8 @@ TEST_F(EtwCaptureTest, SessionNamesAreUniqueWhenTwoBackendsRunInOneProcess) {
   // Two backend objects in one process share the pid; the counter retry must keep their names apart. (Two
   // kernel system loggers can coexist: up to 8.)
   WindowsEtwBackend a, b;
-  ASSERT_TRUE(a.start(systemOptions(dir() / "a.tachyon")).ok());
-  auto bStart = b.start(systemOptions(dir() / "b.tachyon"));
+  ASSERT_TRUE(a.start(systemOptions(dir() / "a.hotvane")).ok());
+  auto bStart = b.start(systemOptions(dir() / "b.hotvane"));
   ASSERT_TRUE(bStart.ok()) << bStart.error().toString();
   EXPECT_NE(a.diagnostics().sessionName, b.diagnostics().sessionName);
   EXPECT_TRUE(a.stop().ok());
@@ -657,7 +657,7 @@ TEST_F(EtwCaptureTest, SessionNamesAreUniqueWhenTwoBackendsRunInOneProcess) {
 // ---- the agent end to end ---------------------------------------------------------------------------------
 
 TEST_F(EtwCaptureTest, AgentDrivesTheEtwBackendOverTheControlPipe) {
-  const std::string address = R"(\\.\pipe\tachyon-etw-test-)" + std::to_string(GetCurrentProcessId());
+  const std::string address = R"(\\.\pipe\hotvane-etw-test-)" + std::to_string(GetCurrentProcessId());
   agent::AgentConfig ac;
   ac.backendName = "etw";
   ac.agentAddress = address;
@@ -673,7 +673,7 @@ TEST_F(EtwCaptureTest, AgentDrivesTheEtwBackendOverTheControlPipe) {
   ASSERT_TRUE(client.ok()) << client.error().toString();
   control::StartRequest start;
   start.mode = CaptureMode::System;
-  start.out_path = (dir() / "agent.tachyon").string();
+  start.out_path = (dir() / "agent.hotvane").string();
   auto r = client->call(start, 30000);
   ASSERT_TRUE(r.ok()) << r.error().toString();
   ASSERT_TRUE(r->ok) << r->error;
@@ -698,6 +698,6 @@ TEST_F(EtwCaptureTest, AgentDrivesTheEtwBackendOverTheControlPipe) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

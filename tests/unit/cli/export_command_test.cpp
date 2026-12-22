@@ -1,4 +1,4 @@
-// WP-63: `tachyon-cli export`. Offline: none of these tests starts an agent.
+// WP-63: `hotvane-cli export`. Offline: none of these tests starts an agent.
 #include "../control/test_util.h"
 #include "cli/cli.h"
 #include "model/model.h"
@@ -11,7 +11,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -33,7 +33,7 @@ CliResult runCli(const std::vector<std::string>& args) {
 }
 
 std::string fixture(const char* name) {
-  return (fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name).string();
+  return (fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name).string();
 }
 
 json readJson(const fs::path& p) {
@@ -43,7 +43,7 @@ json readJson(const fs::path& p) {
 
 class ExportCommand : public ::testing::Test {
  protected:
-  std::string tiny() const { return fixture("tiny.tachyon"); }
+  std::string tiny() const { return fixture("tiny.hotvane"); }
   std::string tinySymbols() const { return fixture("tiny.symbols.json"); }
   std::string out(const char* name) const { return (dir.path() / name).string(); }
   TempDir dir;
@@ -67,7 +67,7 @@ TEST_F(ExportCommand, UsageErrorsExitThree) {
     const CliResult r = runCli(args);
     EXPECT_EQ(r.code, kExitUsage) << args.size()
                                   << " args, first extra: " << (args.size() > 1 ? args[1] : "");
-    EXPECT_NE(r.err.find("usage: tachyon-cli export"), std::string::npos);
+    EXPECT_NE(r.err.find("usage: hotvane-cli export"), std::string::npos);
   }
   EXPECT_FALSE(fs::exists(out("a.json")));
 }
@@ -82,11 +82,11 @@ TEST_F(ExportCommand, UsageErrorWithJsonPrintsErrorObject) {
 
 TEST_F(ExportCommand, MissingAndCorruptTraceExitOne) {
   CliResult r =
-      runCli({"--json", "export", out("nope.tachyon"), "--format", "chrome", "--out", out("a.json")});
+      runCli({"--json", "export", out("nope.hotvane"), "--format", "chrome", "--out", out("a.json")});
   EXPECT_EQ(r.code, kExitProtocolError);
   EXPECT_EQ(json::parse(r.out)["error"]["code"], "ENOTFOUND");
 
-  const std::string garbage = out("garbage.tachyon");
+  const std::string garbage = out("garbage.hotvane");
   { std::ofstream(garbage, std::ios::binary) << "this is not a trace file at all, just text"; }
   r = runCli({"--json", "export", garbage, "--format", "speedscope", "--out", out("a.json")});
   EXPECT_EQ(r.code, kExitProtocolError);
@@ -95,8 +95,8 @@ TEST_F(ExportCommand, MissingAndCorruptTraceExitOne) {
 }
 
 TEST_F(ExportCommand, SymbolsNextToTheTraceAreUsedWithoutAFlag) {
-  // The viewer and tachyon-report pick up "<stem>.symbols.json"; the export must give the same names.
-  const std::string alone = out("alone.tachyon"), paired = out("paired.tachyon");
+  // The viewer and hotvane-report pick up "<stem>.symbols.json"; the export must give the same names.
+  const std::string alone = out("alone.hotvane"), paired = out("paired.hotvane");
   fs::copy_file(tiny(), alone);
   fs::copy_file(tiny(), paired);
   fs::copy_file(tinySymbols(), out("paired.symbols.json"));
@@ -144,9 +144,9 @@ TEST_F(ExportCommand, SpeedscopeExport) {
 }
 
 TEST_F(ExportCommand, SpeedscopeWithoutSymbolsWarnsAndNamesByAddress) {
-  fs::copy_file(tiny(), out("nosymbols.tachyon"));  // away from its tiny.symbols.json
+  fs::copy_file(tiny(), out("nosymbols.hotvane"));  // away from its tiny.symbols.json
   const CliResult r =
-      runCli({"export", out("nosymbols.tachyon"), "--format", "speedscope", "--out", out("s.json")});
+      runCli({"export", out("nosymbols.hotvane"), "--format", "speedscope", "--out", out("s.json")});
   ASSERT_EQ(r.code, kExitOk) << r.err;
   EXPECT_NE(r.err.find("no symbols for"), std::string::npos);
   const json doc = readJson(out("s.json"));
@@ -233,9 +233,9 @@ TEST_F(ExportCommand, OutputIsDeterministic) {
   EXPECT_EQ(sa.str(), sb.str());
 }
 
-#if defined(TACHYON_CLI_EXE) && !defined(_WIN32)
+#if defined(HOTVANE_CLI_EXE) && !defined(_WIN32)
 TEST_F(ExportCommand, BinaryExitCodes) {
-  const std::string exe = TACHYON_CLI_EXE;
+  const std::string exe = HOTVANE_CLI_EXE;
   EXPECT_EQ(std::system(("\"" + exe + "\" export \"" + tiny() + "\" --format chrome --out \"" +
                          out("e.json") + "\" > /dev/null 2>&1")
                             .c_str()),
@@ -247,4 +247,4 @@ TEST_F(ExportCommand, BinaryExitCodes) {
 #endif
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

@@ -10,7 +10,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 enum class JobOutcome : uint8_t { Completed, Cancelled };
 
@@ -83,4 +83,4 @@ class JobQueue {
   JobId m_nextId = 1;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

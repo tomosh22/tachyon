@@ -1,6 +1,6 @@
 <!-- Orchestrator-owned. Part 3.6, kept in sync with libs/symbols/symbol_provider.h, function_key.h, symbol_service.h and symbol_locator.h. Changes only via orchestrator. -->
 
-### 3.6 Symbol provider interface (`libs/symbols/symbol_provider.h`, namespace `tachyon::symbols`)
+### 3.6 Symbol provider interface (`libs/symbols/symbol_provider.h`, namespace `hotvane::symbols`)
 ```cpp
 struct ModuleId { uint8_t kind; std::array<uint8_t,32> bytes; uint8_t len; uint32_t age; };   // lives in libs/model/model.h: PDB GUID+age (1), GNU build-id (2), PE timestamp+size (3), 0 = none
 struct InlineFrame { StringIdx function; StringIdx file; uint32_t line; };

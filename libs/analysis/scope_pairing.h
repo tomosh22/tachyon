@@ -10,7 +10,7 @@
 //   * a Begin still open after the last event is unterminated: it ends at header.end_ts (or at its own begin
 //     when that is later) and is flagged;
 //   * events whose tid maps to no thread (tid 0 or unknown) are dropped and counted.
-// Lock scopes (color sentinel 0x4C4F43FF, id "Tachyon.LockAcquire") are ordinary scopes here.
+// Lock scopes (color sentinel 0x4C4F43FF, id "Hotvane.LockAcquire") are ordinary scopes here.
 #pragma once
 
 #include "analysis/query.h"
@@ -23,12 +23,12 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
-// ScopeEventRec::color_rgba of a lock wait (TACHYON_LOCK_COLOR_SENTINEL in the SDK) and the reserved id used
-// by Tachyon_LockAcquireBegin when the lock has no name (docs/specs/sdk-api.md).
+// ScopeEventRec::color_rgba of a lock wait (HOTVANE_LOCK_COLOR_SENTINEL in the SDK) and the reserved id used
+// by Hotvane_LockAcquireBegin when the lock has no name (docs/specs/sdk-api.md).
 inline constexpr uint32_t kLockColorSentinel = 0x4C4F43FFu;
-inline constexpr const char* kLockReservedId = "Tachyon.LockAcquire";
+inline constexpr const char* kLockReservedId = "Hotvane.LockAcquire";
 
 // One paired scope. Note: distinct from model::ScopeInstance (which WP-53 fills and which has data, color).
 struct ScopeInstance {
@@ -72,4 +72,4 @@ class TidLookup {
 // Returns Cancelled if `cancel` fires (checked every 65536 events).
 Result<PairedScopes> pairScopes(const model::TraceModel& model, Cancel cancel = {});
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

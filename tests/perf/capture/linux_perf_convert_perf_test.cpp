@@ -1,4 +1,4 @@
-// Perf budget (WP-70): converting a perf spool to .tachyon, 24-deep user callchains.
+// Perf budget (WP-70): converting a perf spool to .hotvane, 24-deep user callchains.
 //   Skewed: 2 M samples over 20 k unique stacks (a few hot stacks dominate, like real sampling data): target
 //           500 k samples/s, asserted at 2x (250 k/s). Most samples hit the converter's stack cache.
 //   Unique: 400 k samples that all have a different stack (8 random leaf-side frames on top of one of 2000
@@ -24,7 +24,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -39,7 +39,7 @@ constexpr uint32_t kRings = 4;
 void runBenchmark(const char* label, uint64_t samples, size_t uniqueStacks, bool skewed,
                   double targetSamplesPerSecond) {
   const fs::path dir = fs::temp_directory_path() /
-                       ("tachyon-perf-bench-" + std::string(label) + "-" + std::to_string(::getpid()));
+                       ("hotvane-perf-bench-" + std::string(label) + "-" + std::to_string(::getpid()));
   fs::remove_all(dir);
   fs::create_directories(dir);
 
@@ -118,7 +118,7 @@ void runBenchmark(const char* label, uint64_t samples, size_t uniqueStacks, bool
   options.rootPids = {kPid};
   options.procRoot = dir / "noproc";
   const uint64_t t0 = core::nowTicks();
-  auto stats = convertSpool(*set, dir / "out.tachyon", options);
+  auto stats = convertSpool(*set, dir / "out.hotvane", options);
   const double seconds = core::ticksToSeconds(core::nowTicks() - t0, core::ticksFrequency());
   ASSERT_TRUE(stats.ok()) << stats.error().toString();
   ASSERT_EQ(stats->samplesWritten, samples / kRings * kRings);
@@ -142,4 +142,4 @@ TEST(LinuxPerfConvertPerf, AllUniqueStacks) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

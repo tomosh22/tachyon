@@ -13,7 +13,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace {
 
@@ -302,4 +302,4 @@ std::string throttleAdvice(const SysctlInfo& sys, uint32_t samplingHz) {
          "`sysctl kernel.perf_cpu_time_max_percent=P`";
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

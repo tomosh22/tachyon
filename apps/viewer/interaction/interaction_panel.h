@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class ThreadInteractionPanel final : public IPanel {
  public:
@@ -70,4 +70,4 @@ class ThreadInteractionPanel final : public IPanel {
   uint64_t m_focusRequests = 0;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

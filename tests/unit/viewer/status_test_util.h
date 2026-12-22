@@ -24,12 +24,12 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::viewer::status_test {
+namespace hotvane::viewer::status_test {
 
 namespace fs = std::filesystem;
 
 inline fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 // A fresh empty directory under the build tree, removed with the object.
@@ -43,7 +43,7 @@ class TempDir {
     const long pid = static_cast<long>(::getpid());
 #endif
     // The pid keeps parallel copies of the same test binary apart.
-    m_path = fs::path(TACHYON_BINARY_DIR) / "viewer_status_tmp" /
+    m_path = fs::path(HOTVANE_BINARY_DIR) / "viewer_status_tmp" /
              (name + "_" + std::to_string(pid) + "_" + std::to_string(counter++));
     std::error_code ec;
     fs::remove_all(m_path, ec);
@@ -66,7 +66,7 @@ inline AppOptions headlessOptions(const char* tag = "status") {
   o.persist = false;
   o.pacing = false;
   o.configPath =
-      fs::path(TACHYON_BINARY_DIR) / (std::string("viewer_") + tag + "_test_no_such_settings.json");
+      fs::path(HOTVANE_BINARY_DIR) / (std::string("viewer_") + tag + "_test_no_such_settings.json");
   return o;
 }
 
@@ -137,7 +137,7 @@ class Harness {
 };
 
 // Writes a small sampled trace with the given CaptureInfo JSON (skipped when empty). `finish` false leaves a
-// partial file. `droppedMarkers` adds that many "tachyon.dropped" markers.
+// partial file. `droppedMarkers` adds that many "hotvane.dropped" markers.
 inline void writeTrace(const fs::path& path, const std::string& captureInfo, bool finish = true,
                        uint32_t droppedMarkers = 0) {
   using namespace trace;
@@ -194,7 +194,7 @@ inline void writeTrace(const fs::path& path, const std::string& captureInfo, boo
     samples.push(h.start_ts + i * 10, 1234, leaf, static_cast<uint16_t>(i % 4));
   w->append(samples);
   if (droppedMarkers > 0) {
-    const StringIdx name = w->internString("tachyon.dropped");
+    const StringIdx name = w->internString("hotvane.dropped");
     std::vector<MarkerRec> markers(droppedMarkers);
     for (uint32_t i = 0; i < droppedMarkers; ++i) {
       markers[i] = MarkerRec{};
@@ -208,4 +208,4 @@ inline void writeTrace(const fs::path& path, const std::string& captureInfo, boo
   if (finish) EXPECT_TRUE(w->finish().ok());
 }
 
-}  // namespace tachyon::viewer::status_test
+}  // namespace hotvane::viewer::status_test

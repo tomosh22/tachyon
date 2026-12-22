@@ -1,6 +1,6 @@
-# Tachyon viewer guide
+# Hotvane viewer guide
 
-`tachyon-viewer` opens `.tachyon` traces and shows where the time went: which threads were running, ready or
+`hotvane-viewer` opens `.hotvane` traces and shows where the time went: which threads were running, ready or
 waiting, which functions the samples hit, how long each instance of a function took, and which thread woke
 which. It also drives captures (the agent) and shows a running capture live. It is a Dear ImGui application on
 SDL2 and OpenGL 3.3 and runs on Windows and Linux.
@@ -21,12 +21,12 @@ Contents: [Starting](#starting-the-viewer) · [Layout](#the-default-layout) · [
 ## Starting the viewer
 
 ```sh
-tachyon-viewer                       # empty window: File > Open (Ctrl+O) or drop a .tachyon file on it
-tachyon-viewer capture.tachyon       # open a trace
+hotvane-viewer                       # empty window: File > Open (Ctrl+O) or drop a .hotvane file on it
+hotvane-viewer capture.hotvane       # open a trace
 ```
 
-- **File > Open...** (Ctrl+O) opens a file browser (`.tachyon` files; "Show all files" lists everything), **File >
-  Open Recent** lists the last 12 files, and a `.tachyon` file dropped on the window opens it. **File > Close**
+- **File > Open...** (Ctrl+O) opens a file browser (`.hotvane` files; "Show all files" lists everything), **File >
+  Open Recent** lists the last 12 files, and a `.hotvane` file dropped on the window opens it. **File > Close**
   or the x on the session tab closes the trace; **File > Quit** (Ctrl+Q) exits.
 - One trace is open at a time. The tab strip under the menu shows its file name ("Live capture" while a live
   view is open).
@@ -34,7 +34,7 @@ tachyon-viewer capture.tachyon       # open a trace
   the status bar) and swaps in the complete trace when it has loaded.
 - **Open the sample trace** in the empty window, or **File > Open Sample Trace**, shows a small trace with one slow
   frame, so you can look around before you record anything. **Run a program...** beside it starts a capture.
-- **Help > User Guide** (F1) opens this documentation, **Help > About Tachyon...** shows the version to quote in a
+- **Help > User Guide** (F1) opens this documentation, **Help > About Hotvane...** shows the version to quote in a
   support request (**Copy version details**) and the licences of the third-party software.
 
 ## The default layout
@@ -158,7 +158,7 @@ For traces captured with the SDK the timeline can also show:
 
 - **Scope lanes** under a thread's band (*Rows*: Sampled, Scopes or Both; per row from the right-click menu).
   Click a scope to select it as a function.
-- The **frame graph**: one bar per frame of a frame-mark series (`TACHYON_FRAME`), the frame budget as a line
+- The **frame graph**: one bar per frame of a frame-mark series (`HOTVANE_FRAME`), the frame budget as a line
   (default 16.67 ms, the `frameBudgetMs` setting; the *Budget ms* field overrides it per series), bars over the
   budget in red, a series chooser (for example `Main` and `Render`), and **Slowest frame in filter**, which jumps
   to the longest frame in the current time filter.
@@ -190,7 +190,7 @@ records) gives the intervals; a pixel column covering several states is mixed in
 [apps/agent/LINUX.md](../apps/agent/LINUX.md)) the agent records context switches from `PERF_RECORD_SWITCH`
 records. These say when a thread stopped and started running, but not why, so every wait has reason 0 and the
 tooltip reads "Waiting - Unknown (no sched tracepoint) (Other)". There are then no blocking stacks and no wakers
-either. `tachyon-cli doctor` reports which mode your machine uses, and the capture's warnings say so too.
+either. `hotvane-cli doctor` reports which mode your machine uses, and the capture's warnings say so too.
 
 Preempted threads are drawn amber, not as a wait (a thread that is runnable is Ready by definition).
 
@@ -315,8 +315,8 @@ unless you configure a server; there is **no default symbol server**.
 - **Add symbol server...** (Symbols panel) takes a URL or a local symbol store directory, and offers Microsoft's server
   for the names of Windows functions and a debuginfod server for Linux system libraries. A server sees the names and ids
   of the modules it is asked for. The list is saved as `symbolServers`. The viewer does not read `DEBUGINFOD_URLS`.
-- Downloads are cached in `cacheDir` (default `%LOCALAPPDATA%\Tachyon\symbols` on Windows,
-  `$XDG_CACHE_HOME/tachyon/symbols` or `~/.cache/tachyon/symbols` on Linux).
+- Downloads are cached in `cacheDir` (default `%LOCALAPPDATA%\Hotvane\symbols` on Windows,
+  `$XDG_CACHE_HOME/hotvane/symbols` or `~/.cache/hotvane/symbols` on Linux).
 - A trace from another machine resolves as long as the debug files are reachable by identity; for a remote
   trace, `.gnu_debuglink` names cannot be followed (the link lives in the image).
 
@@ -327,9 +327,9 @@ The **Capture** menu: *Run...*, *Attach...*, *System capture...*, *Live...*, *Re
 *Use Local Agent*. The **Capture** panel shows the agent connection, the state of the capture and the buttons;
 the status bar shows the agent segment (click it for the Capture window) with Stop / Resume / Reconnect.
 
-**The agent.** Captures are done by `tachyon-agent`; the viewer connects to the default socket / pipe
+**The agent.** Captures are done by `hotvane-agent`; the viewer connects to the default socket / pipe
 (`agentAddress` overrides it) when it starts (`autoConnect`) and can start one for you: *Start Agent* runs the
-`tachyon-agent` next to the viewer binary (`agentExe`) with the platform's backend (`agentBackend`: `etw` on
+`hotvane-agent` next to the viewer binary (`agentExe`) with the platform's backend (`agentBackend`: `etw` on
 Windows, `perf` on Linux, or `mock`) and any `agentArgs`. When the viewer itself lacks the privileges the backend
 needs, the Capture window offers **Start with pkexec** (Linux) or **Start agent (administrator)** (Windows UAC),
 and **Start without elevation**. An agent started with pkexec runs the program you record with your
@@ -347,11 +347,11 @@ one (paths and processes are then on the agent's machine).
 | Circular buffer (MB, 0 = off) | > 0 makes a [flight recorder](#flight-recorder) capture |
 | Follow children, Child filter | also profile child processes (optionally only those matching a glob, for example `*.exe`) |
 | Kernel stacks | include kernel frames |
-| Output file | empty = `<captures dir>/<name>-<date>.tachyon`; for a remote agent only a file name |
+| Output file | empty = `<captures dir>/<name>-<date>.hotvane`; for a remote agent only a file name |
 
 *Start capture* runs; when you press Stop (or the target exits) the agent converts the capture ("Converting"
 progress), and the trace opens automatically (`autoOpen`). Captures go to the captures directory (default
-`%LOCALAPPDATA%\Tachyon\captures` or `$XDG_DATA_HOME/tachyon/captures`, set `capturesDir`). The **Session
+`%LOCALAPPDATA%\Hotvane\captures` or `$XDG_DATA_HOME/hotvane/captures`, set `capturesDir`). The **Session
 Explorer** panel (View menu, or "Capture: Show Session Explorer" in the palette) lists the traces there with name, time,
 size, mode, target, sampling rate, duration, events lost and agent, with filter, sorting, **Open**, **Reveal**
 and **Delete** (**Forget** for entries whose file is gone).
@@ -385,7 +385,7 @@ Start a capture with **Circular buffer (MB) > 0**: the agent records continuousl
 The **Flight Recorder** panel (opens when such a capture starts) shows *ARMED* with the target and ring size,
 a **seconds** field with **Flush now** (also *Capture: Flush Flight Recorder Now* in the palette), and the list
 of flushed traces (name, duration, how many triggers were coalesced) with **Open**. A flush also happens when the
-instrumented program calls `Tachyon_RequestFlush("reason")` (see
+instrumented program calls `Hotvane_RequestFlush("reason")` (see
 [engine-integration.md](engine-integration.md#59-hitch-trigger-and-flight-recorder)); those files appear in the same list.
 When the viewer did not start the capture it cannot tell whether it is circular ("Capturing (started elsewhere)").
 
@@ -423,8 +423,8 @@ shortcuts, which is the authoritative, current list.
 
 ## Settings
 
-`settings.json` lives in `%APPDATA%\Tachyon\` on Windows and `$XDG_CONFIG_HOME/tachyon/` (default
-`~/.config/tachyon/`) on Linux, next to `imgui.ini` (the window layout). `--config PATH` uses another file
+`settings.json` lives in `%APPDATA%\Hotvane\` on Windows and `$XDG_CONFIG_HOME/hotvane/` (default
+`~/.config/hotvane/`) on Linux, next to `imgui.ini` (the window layout). `--config PATH` uses another file
 (and keeps `imgui.ini` beside it). The viewer rewrites it as you change things; a missing or corrupt file gives
 defaults (a corrupt one logs a warning). Unknown keys are dropped on the next save.
 
@@ -449,20 +449,20 @@ defaults (a corrupt one logs a warning). Unknown keys are dropped on the next sa
 | `capture` | object | see below |
 
 `capture` keys: `capturesDir` (default under the user data dir), `agentAddress` (socket path / pipe name; empty =
-default), `agentExe` (empty = `tachyon-agent` beside the viewer), `agentBackend` (`"mock"`, `"perf"`, `"etw"`;
+default), `agentExe` (empty = `hotvane-agent` beside the viewer), `agentBackend` (`"mock"`, `"perf"`, `"etw"`;
 empty = the platform's real backend), `agentArgs` (extra arguments for an agent the viewer starts, for example
-`["--mock-fixture", "x.tachyon"]`), `remoteAddress`, `remoteTokenFile` (path only), `autoConnect`
+`["--mock-fixture", "x.hotvane"]`), `remoteAddress`, `remoteTokenFile` (path only), `autoConnect`
 (`true`), `autoOpen` (`true`), and the last-used values of the capture dialogs: `exe`, `args`, `cwd`, `env`,
 `startImmediately` (`true`), `samplingHz` (`8000`), `circularMb` (`0`), `followChildren`, `childFilter`,
 `kernelStacks` (`true`).
 
-Environment: `TACHYON_WINDOW_SIZE=<w>x<h>` sets the initial window size (default 1600x900; meant for
-screenshots), `TACHYON_AGENT_PIPE` is the default agent address.
+Environment: `HOTVANE_WINDOW_SIZE=<w>x<h>` sets the initial window size (default 1600x900; meant for
+screenshots), `HOTVANE_AGENT_PIPE` is the default agent address.
 
 ## Command line
 
 ```
-tachyon-viewer [options] [trace.tachyon]
+hotvane-viewer [options] [trace.hotvane]
   --config <path>     settings file to use (default: the user config dir)
   --selftest <trace>  headless: open the trace, run 100 frames, exit 0 on success
   --bench <trace>     headless frame-time benchmark: open the trace, then measure steady,

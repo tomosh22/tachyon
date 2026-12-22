@@ -10,7 +10,7 @@
 #include "etw_stats.h"
 #include "etw_types.h"
 
-namespace tachyon::etlstat::testing {
+namespace hotvane::etlstat::testing {
 
 using ByteVec = std::vector<std::byte>;
 
@@ -84,4 +84,4 @@ inline EtwEvent makeEvent(const Guid& provider, uint8_t opcode, uint8_t version,
   return e;
 }
 
-}  // namespace tachyon::etlstat::testing
+}  // namespace hotvane::etlstat::testing

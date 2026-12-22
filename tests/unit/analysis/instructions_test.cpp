@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using namespace linetest;
@@ -88,4 +88,4 @@ TEST(InstructionsTest, UnmappedKeyUsesTheAbsoluteAddress) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -4,11 +4,11 @@
 #include "etlconvert/etl_driver.h"
 #include "etlconvert/hex_events.h"
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 Result<ConvertStats> EtlConverter::convert(const std::filesystem::path& etl, const std::filesystem::path& out,
                                            const ConvertOptions& options) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   return detail::convertEtlFile(etl, out, options);
 #else
   (void)etl;
@@ -22,8 +22,8 @@ Result<ConvertStats> EtlConverter::convert(const std::filesystem::path& etl, con
 Result<ConvertStats> EtlConverter::convertHexEvents(const std::filesystem::path& hexEvents,
                                                     const std::filesystem::path& out,
                                                     const ConvertOptions& options, const EtlFileInfo& info) {
-  TACHYON_TRY_ASSIGN(std::vector<HexEvent> events, loadHexEventFile(hexEvents));
-  TACHYON_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
+  HOTVANE_TRY_ASSIGN(std::vector<HexEvent> events, loadHexEventFile(hexEvents));
+  HOTVANE_TRY_ASSIGN(std::unique_ptr<ConversionPipeline> pipeline,
                      ConversionPipeline::create(out, options, info));
   if (options.twoPass) {
     pipeline->beginPass(PipelinePass::Metadata);
@@ -35,4 +35,4 @@ Result<ConvertStats> EtlConverter::convertHexEvents(const std::filesystem::path&
   return pipeline->finish();
 }
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

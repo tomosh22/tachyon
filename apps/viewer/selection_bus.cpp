@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 SelectionBus::SubscriptionId SelectionBus::subscribe(Callback callback) {
   if (!callback) return kNoSubscription;
@@ -160,4 +160,4 @@ void SelectionBus::publish(SelectionField field) {
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

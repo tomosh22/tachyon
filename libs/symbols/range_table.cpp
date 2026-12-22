@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 FunctionRangeTable::FunctionRangeTable(std::vector<FunctionBounds> functions)
     : m_functions(std::move(functions)) {
@@ -40,4 +40,4 @@ const LineRange* findLineRange(std::span<const LineRange> ranges, uint64_t rva) 
   return &*it;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

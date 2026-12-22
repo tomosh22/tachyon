@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // A function (or public symbol) as the backend reports it. Names are as stored in the PDB: DIA's name for a
 // function is already undecorated; a public symbol may still be a decorated "?..." name.
@@ -68,7 +68,7 @@ class IDiaSessionOpener {
 };
 
 // Thread-safe. The msdia140-backed opener, or nullptr when DIA is not compiled in (non-Windows builds,
-// TACHYON_ENABLE_DIA=OFF) or msdia140.dll cannot be loaded (the reason goes to *error when given).
+// HOTVANE_ENABLE_DIA=OFF) or msdia140.dll cannot be loaded (the reason goes to *error when given).
 std::shared_ptr<IDiaSessionOpener> makeComDiaOpener(std::string* error = nullptr);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

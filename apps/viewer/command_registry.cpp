@@ -4,7 +4,7 @@
 #include <cctype>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -66,4 +66,4 @@ bool CommandRegistry::run(const std::string& id) const {
   return false;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

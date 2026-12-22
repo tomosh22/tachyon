@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct LaunchSpec {
   std::string exe;
@@ -85,4 +85,4 @@ class LaunchedProcess {
   mutable int m_status = 0;
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

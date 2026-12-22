@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 namespace {
 
 using nlohmann::json;
@@ -196,4 +196,4 @@ TEST(CompareJson, ToleranceAndExactness) {
 }
 
 }  // namespace
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace fl = functions;
 using common::drawSpinner;
@@ -590,4 +590,4 @@ std::unique_ptr<IPanel> makeFunctionListPanel() {
   return std::make_unique<FunctionListPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

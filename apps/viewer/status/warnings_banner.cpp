@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 constexpr size_t kMaxShownLines = 4;
@@ -151,4 +151,4 @@ void WarningsBanner::draw() {
   ImGui::PopStyleColor(2);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

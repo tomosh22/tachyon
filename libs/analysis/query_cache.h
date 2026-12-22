@@ -10,7 +10,7 @@
 #include <mutex>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Which query produced an entry. Weights is the internal per-leaf-node weight table that the tree and row
 // queries share; the others are result kinds. WP-34 / WP-35 queries use the reserved kinds.
@@ -131,4 +131,4 @@ class QueryCache {
   CacheCounters m_counters[kKinds];
 };
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

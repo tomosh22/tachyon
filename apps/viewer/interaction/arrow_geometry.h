@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 struct Vec2 {
   float x = 0, y = 0;
@@ -46,4 +46,4 @@ struct ArrowHead {
 };
 ArrowHead arrowHead(Vec2 from, Vec2 to, float size);
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

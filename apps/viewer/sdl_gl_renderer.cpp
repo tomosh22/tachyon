@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -21,9 +21,9 @@ class SdlGlRenderer final : public IRenderer {
 
   bool init(std::string& error) override {
 #if defined(SDL_HINT_APP_NAME) && defined(__linux__)
-    // The window class / Wayland app id that packaging/linux/tachyon-viewer.desktop names (StartupWMClass).
-    SDL_setenv("SDL_VIDEO_X11_WMCLASS", "tachyon-viewer", 0);
-    SDL_setenv("SDL_VIDEO_WAYLAND_WMCLASS", "tachyon-viewer", 0);
+    // The window class / Wayland app id that packaging/linux/hotvane-viewer.desktop names (StartupWMClass).
+    SDL_setenv("SDL_VIDEO_X11_WMCLASS", "hotvane-viewer", 0);
+    SDL_setenv("SDL_VIDEO_WAYLAND_WMCLASS", "hotvane-viewer", 0);
 #endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
       error = std::string("SDL_Init failed: ") + SDL_GetError();
@@ -38,9 +38,9 @@ class SdlGlRenderer final : public IRenderer {
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
 
-    // Initial window size: 1600x900, or TACHYON_WINDOW_SIZE=<w>x<h> (a developer hook, e.g. for screenshots).
+    // Initial window size: 1600x900, or HOTVANE_WINDOW_SIZE=<w>x<h> (a developer hook, e.g. for screenshots).
     int width = 1600, height = 900;
-    if (const char* size = SDL_getenv("TACHYON_WINDOW_SIZE")) {
+    if (const char* size = SDL_getenv("HOTVANE_WINDOW_SIZE")) {
       char* end = nullptr;
       const long w = std::strtol(size, &end, 10);
       if (end != size && (*end == 'x' || *end == 'X')) {
@@ -52,7 +52,7 @@ class SdlGlRenderer final : public IRenderer {
         }
       }
     }
-    m_window = SDL_CreateWindow("Tachyon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height,
+    m_window = SDL_CreateWindow("Hotvane", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height,
                                 SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     if (!m_window) {
       error = std::string("SDL_CreateWindow failed: ") + SDL_GetError();
@@ -192,4 +192,4 @@ std::unique_ptr<IRenderer> makeSdlGlRenderer() {
   return std::make_unique<SdlGlRenderer>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

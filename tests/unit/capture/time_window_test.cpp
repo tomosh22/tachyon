@@ -9,7 +9,7 @@
 
 #include <cstring>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 using namespace etlconvert;
@@ -76,7 +76,7 @@ struct Run {
 };
 
 Result<ConvertStats> convertFixture(const std::string& outName, uint64_t windowTicks) {
-  auto events = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
+  auto events = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
   EXPECT_TRUE(events.ok());
   static const DevicePathMapper mapper;  // Linux: paths are used as logged
   ConvertOptions o;
@@ -85,7 +85,7 @@ Result<ConvertStats> convertFixture(const std::string& outName, uint64_t windowT
   o.deviceMapper = &mapper;
   EtlFileInfo info;
   info.clockFrequencyHz = 10'000'000;
-  const auto out = std::filesystem::path(TACHYON_BINARY_DIR) / outName;
+  const auto out = std::filesystem::path(HOTVANE_BINARY_DIR) / outName;
   ReplayFn replay = [&](EventSink& sink) -> Result<void> {
     for (const HexEvent& e : *events) sink.onEvent(e.view());
     return ok();
@@ -94,7 +94,7 @@ Result<ConvertStats> convertFixture(const std::string& outName, uint64_t windowT
 }
 
 TEST(ConvertWindowed, ZeroWindowKeepsEverything) {
-  auto st = convertFixture("window_all.tachyon", 0);
+  auto st = convertFixture("window_all.hotvane", 0);
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 3u);
   EXPECT_EQ(st->cswitchesWritten, 1u);
@@ -104,7 +104,7 @@ TEST(ConvertWindowed, ZeroWindowKeepsEverything) {
 TEST(ConvertWindowed, KeepsOnlyTheLastTicksButAllMetadata) {
   // Newest event is at 60000; a 25000 tick window starts at 35000: only the switch and the ready event
   // remain.
-  auto st = convertFixture("window_tail.tachyon", 25000);
+  auto st = convertFixture("window_tail.hotvane", 25000);
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 0u);
   EXPECT_EQ(st->cswitchesWritten, 1u);
@@ -114,7 +114,7 @@ TEST(ConvertWindowed, KeepsOnlyTheLastTicksButAllMetadata) {
   EXPECT_GE(st->threadsWritten, 2u);
   EXPECT_GE(st->startTs, 35000u);
 
-  auto reader = trace::TraceReader::open(std::filesystem::path(TACHYON_BINARY_DIR) / "window_tail.tachyon");
+  auto reader = trace::TraceReader::open(std::filesystem::path(HOTVANE_BINARY_DIR) / "window_tail.hotvane");
   ASSERT_TRUE(reader.ok());
   auto procs = reader->readProcesses();
   ASSERT_TRUE(procs.ok());
@@ -124,7 +124,7 @@ TEST(ConvertWindowed, KeepsOnlyTheLastTicksButAllMetadata) {
 TEST(ConvertWindowed, MiddleWindowKeepsTheLaterSamplesAndTheirStacks) {
   // Cutoff 15000: the samples at 20100 and 30000 stay (the one at 10000 goes, the idle one is filtered
   // anyway).
-  auto st = convertFixture("window_mid.tachyon", 45000);
+  auto st = convertFixture("window_mid.hotvane", 45000);
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 2u);
   EXPECT_EQ(st->cswitchesWritten, 1u);
@@ -132,7 +132,7 @@ TEST(ConvertWindowed, MiddleWindowKeepsTheLaterSamplesAndTheirStacks) {
 }
 
 TEST(ConvertWindowed, WindowLargerThanTheFileKeepsEverything) {
-  auto st = convertFixture("window_big.tachyon", 10'000'000);
+  auto st = convertFixture("window_big.hotvane", 10'000'000);
   ASSERT_TRUE(st.ok()) << st.error().toString();
   EXPECT_EQ(st->samplesWritten, 3u);
 }
@@ -143,18 +143,18 @@ TEST(ConvertWindowed, ReplayFailurePropagates) {
   EtlFileInfo info;
   ReplayFn fail = [](EventSink&) -> Result<void> { return makeError(ErrorCode::IoError, "boom"); };
   auto st =
-      convertWindowed(std::filesystem::path(TACHYON_BINARY_DIR) / "window_fail.tachyon", o, info, 10, fail);
+      convertWindowed(std::filesystem::path(HOTVANE_BINARY_DIR) / "window_fail.hotvane", o, info, 10, fail);
   ASSERT_FALSE(st.ok());
   EXPECT_EQ(st.error().code, ErrorCode::IoError);
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 TEST(ConvertEtlLastSeconds, UnsupportedOffWindows) {
-  auto st = convertEtlLastSeconds("x.etl", "y.tachyon", {}, 5);
+  auto st = convertEtlLastSeconds("x.etl", "y.hotvane", {}, 5);
   ASSERT_FALSE(st.ok());
   EXPECT_EQ(st.error().code, ErrorCode::Unsupported);
 }
 #endif
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

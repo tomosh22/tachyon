@@ -6,9 +6,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 TEST(StatusBarFormat, Durations) {
   EXPECT_EQ(formatDuration(850'000'000, 1'000'000'000), "850 ms");
@@ -55,7 +55,7 @@ TEST(StatusBar, SymbolCountsGrowMonotonicallyWhileResolving) {
   AppOptions options = headlessOptions("statusbar");
   options.configureSymbols = slowProviders(60);
   Harness h(std::move(options));
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.app.document() != nullptr; }));
 
   uint32_t lastResolved = 0, lastDone = 0;
@@ -94,11 +94,11 @@ TEST(StatusBar, HoverListsEveryModuleWithItsState) {
   TempDir dir("statusbar_hover");
   // medium without its sidecar: nothing resolves, every module is NotFound with a reason.
   std::error_code ec;
-  fs::copy_file(fixture("medium.tachyon"), dir.path() / "medium.tachyon", ec);
+  fs::copy_file(fixture("medium.hotvane"), dir.path() / "medium.hotvane", ec);
   ASSERT_FALSE(ec);
 
   Harness h;
-  ASSERT_TRUE(h.open(dir.path() / "medium.tachyon"));
+  ASSERT_TRUE(h.open(dir.path() / "medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
   h.frames(3);
   const SymbolSummary& s = h.app.statusBar().summary();
@@ -125,10 +125,10 @@ TEST(StatusBar, HoverListsEveryModuleWithItsState) {
 
 TEST(StatusBar, ShowsDurationSamplesAndFilter) {
   Harness h;
-  ASSERT_TRUE(h.open(fixture("tiny.tachyon")));
+  ASSERT_TRUE(h.open(fixture("tiny.hotvane")));
   h.frames(2);
   const std::string text = describeDocument(*h.app.document());
-  EXPECT_EQ(text.rfind("tiny.tachyon", 0), 0u);
+  EXPECT_EQ(text.rfind("tiny.hotvane", 0), 0u);
   EXPECT_NE(text.find(std::to_string(h.app.document()->model().threads.size()) + " threads"),
             std::string::npos);
   EXPECT_NE(text.find("samples"), std::string::npos);
@@ -146,9 +146,9 @@ TEST(StatusBar, ShowsDurationSamplesAndFilter) {
 TEST(StatusBar, ClickOpensSymbolsPanel) {
   TempDir dir("statusbar_click");
   std::error_code ec;
-  fs::copy_file(fixture("tiny.tachyon"), dir.path() / "tiny.tachyon", ec);
+  fs::copy_file(fixture("tiny.hotvane"), dir.path() / "tiny.hotvane", ec);
   Harness h;
-  ASSERT_TRUE(h.open(dir.path() / "tiny.tachyon"));
+  ASSERT_TRUE(h.open(dir.path() / "tiny.hotvane"));
   ASSERT_TRUE(h.until([&] { return h.symbolsDone(); }));
   h.frames(3);
   PanelEntry* symbols = h.app.panels().find("Symbols");

@@ -17,7 +17,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::model {
+namespace hotvane::model {
 
 // PDB GUID+age or GNU build-id (Part 3.6). Lives here because libs/symbols depends on model.
 struct ModuleId {
@@ -219,4 +219,4 @@ struct TraceModel {
 // Thread-safe: pure function. Applies the ThreadRole heuristic documented above.
 ThreadRole classifyThreadRole(std::string_view name);
 
-}  // namespace tachyon::model
+}  // namespace hotvane::model

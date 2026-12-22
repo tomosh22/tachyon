@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // Final or current counters of a session (from EVENT_TRACE_PROPERTIES after ControlTrace).
 struct SessionCounters {
@@ -39,10 +39,10 @@ struct SessionStartInfo {
 };
 
 struct OrphanReport {
-  std::vector<std::string> stopped;       // Tachyon sessions of dead processes that were stopped
-  std::vector<std::string> skippedAlive;  // Tachyon sessions whose owner still runs (left alone)
+  std::vector<std::string> stopped;       // Hotvane sessions of dead processes that were stopped
+  std::vector<std::string> skippedAlive;  // Hotvane sessions whose owner still runs (left alone)
   std::vector<std::string> failed;        // orphans that could not be stopped ("name: reason")
-  size_t inspected = 0;                   // all sessions enumerated, Tachyon or not
+  size_t inspected = 0;                   // all sessions enumerated, Hotvane or not
 };
 
 class EtwSession {
@@ -77,7 +77,7 @@ class EtwSession {
   // Thread-safe. Names of all active loggers (QueryAllTraces).
   static Result<std::vector<std::string>> listSessions();
 
-  // Thread-safe. Orphan cleanup (see classifySession): stops every logger whose name starts with "Tachyon "
+  // Thread-safe. Orphan cleanup (see classifySession): stops every logger whose name starts with "Hotvane "
   // and whose owning pid (parsed from the name) is no longer alive. Never touches other loggers, never stops
   // a session whose owner is alive (a sibling agent). Intended to run at agent startup and before start().
   static Result<OrphanReport> cleanupOrphans();
@@ -99,4 +99,4 @@ class EtwSession {
   bool m_running = false;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

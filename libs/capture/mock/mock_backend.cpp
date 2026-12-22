@@ -11,7 +11,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 namespace fs = std::filesystem;
 
@@ -28,20 +28,20 @@ Result<void> MockBackend::checkPrivileges() {
 Result<fs::path> MockBackend::resolveFixture() const {
   fs::path fixture = m_config.fixture;
   if (fixture.empty()) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     char* env = nullptr;
     size_t len = 0;
-    if (_dupenv_s(&env, &len, "TACHYON_MOCK_FIXTURE") == 0 && env != nullptr) {
+    if (_dupenv_s(&env, &len, "HOTVANE_MOCK_FIXTURE") == 0 && env != nullptr) {
       fixture = env;
       free(env);
     }
 #else
-    const char* env = std::getenv("TACHYON_MOCK_FIXTURE");
+    const char* env = std::getenv("HOTVANE_MOCK_FIXTURE");
     if (env != nullptr) fixture = env;
 #endif
   }
   if (fixture.empty())
-    return makeError(ErrorCode::InvalidArgument, "mock backend has no fixture (set TACHYON_MOCK_FIXTURE)");
+    return makeError(ErrorCode::InvalidArgument, "mock backend has no fixture (set HOTVANE_MOCK_FIXTURE)");
   std::error_code ec;
   if (!fs::is_regular_file(fixture, ec))
     return makeError(ErrorCode::NotFound, "mock fixture not found: " + fixture.string());
@@ -137,7 +137,7 @@ Result<CaptureResult> MockBackend::flush(std::string name, uint32_t seconds) {
     return makeError(ErrorCode::InvalidArgument, "invalid flush name");
   auto fixture = resolveFixture();
   if (!fixture.ok()) return fixture.error();
-  const fs::path out = options.outPath.parent_path() / (name + ".tachyon");
+  const fs::path out = options.outPath.parent_path() / (name + ".hotvane");
   std::error_code ec;
   fs::copy_file(*fixture, out, fs::copy_options::overwrite_existing, ec);
   if (ec) return makeError(ErrorCode::IoError, "copy to " + out.string() + ": " + ec.message());
@@ -437,4 +437,4 @@ uint64_t MockBackend::liveEndTs() const {
   return m_replay ? m_replay->endTs : 0;
 }
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

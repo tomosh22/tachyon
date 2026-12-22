@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 struct PeFunctionRange {
   uint32_t beginRva = 0;
@@ -49,4 +49,4 @@ Result<std::vector<PeFunctionRange>> readPeFunctionRanges(const PeReadFn& read, 
 // Thread-safe: reads a file.
 Result<std::vector<PeFunctionRange>> readPeFunctionRangesFromFile(const std::filesystem::path& path);
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

@@ -19,24 +19,24 @@
 #include <fstream>
 #include <thread>
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
 
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
 #endif
 #if defined(__SANITIZE_ADDRESS__)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
-#ifndef TACHYON_TEST_ASAN
-#define TACHYON_TEST_ASAN 0
+#ifndef HOTVANE_TEST_ASAN
+#define HOTVANE_TEST_ASAN 0
 #endif
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -80,7 +80,7 @@ struct RemoteHarness {
 
   explicit RemoteHarness(uint64_t fixtureBytes = 1'500'000, bool allowLaunch = false,
                          AuthPolicy policy = {}) {
-    fixture = dir.path() / "fixture.tachyon";
+    fixture = dir.path() / "fixture.hotvane";
     writeBlob(fixture, fixtureBytes);
     outDir = dir.path() / "out";
     localDir = dir.path() / "local";
@@ -153,7 +153,7 @@ CaptureSummary captureOnce(Client& client, const StartRequest& start) {
 TEST(RemoteAgent, AttachAndSystemAreAllowedRemotely) {
   RemoteHarness h;
   auto c = h.remote();
-  const CaptureSummary a = captureOnce(c, attachStart("a.tachyon"));
+  const CaptureSummary a = captureOnce(c, attachStart("a.hotvane"));
   EXPECT_FALSE(a.path.empty());
   StartRequest system;
   system.mode = capture::CaptureMode::System;
@@ -178,7 +178,7 @@ TEST(RemoteAgent, LaunchIsRefusedUnlessTheAgentAllowsIt) {
     ASSERT_TRUE(status.ok());
     EXPECT_EQ(std::get<StatusBody>(status->body).state, capture::CaptureState::Idle);
     auto local = h.local();
-    launch.out_path = (h.dir.path() / "local-launch.tachyon").string();
+    launch.out_path = (h.dir.path() / "local-launch.hotvane").string();
     auto lr = local.call(launch, 10000);
     ASSERT_TRUE(lr.ok());
     EXPECT_TRUE(lr->ok) << lr->error;
@@ -202,20 +202,20 @@ TEST(RemoteAgent, RemoteClientsCannotChooseWhereTracesAreWritten) {
   auto c = h.remote();
   const fs::path elsewhere = h.dir.path() / "elsewhere";
   fs::create_directories(elsewhere);
-  const CaptureSummary s = captureOnce(c, attachStart((elsewhere / "evil.tachyon").string()));
+  const CaptureSummary s = captureOnce(c, attachStart((elsewhere / "evil.hotvane").string()));
   EXPECT_EQ(fs::path(s.path).parent_path(), h.outDir);
   EXPECT_TRUE(fs::exists(s.path));
-  EXPECT_FALSE(fs::exists(elsewhere / "evil.tachyon"));
-  EXPECT_EQ(fs::path(s.path).filename(), "evil.tachyon");
+  EXPECT_FALSE(fs::exists(elsewhere / "evil.hotvane"));
+  EXPECT_EQ(fs::path(s.path).filename(), "evil.hotvane");
   // A second capture with the same name does not overwrite the first.
-  const CaptureSummary again = captureOnce(c, attachStart((elsewhere / "evil.tachyon").string()));
+  const CaptureSummary again = captureOnce(c, attachStart((elsewhere / "evil.hotvane").string()));
   EXPECT_NE(again.path, s.path);
   // Traversal in the name cannot escape either.
-  const CaptureSummary t = captureOnce(c, attachStart("../../../tmp/up.tachyon"));
+  const CaptureSummary t = captureOnce(c, attachStart("../../../tmp/up.hotvane"));
   EXPECT_EQ(fs::path(t.path).parent_path(), h.outDir);
   // A local client still decides for itself.
   auto local = h.local();
-  const fs::path mine = h.dir.path() / "mine.tachyon";
+  const fs::path mine = h.dir.path() / "mine.hotvane";
   EXPECT_EQ(fs::path(captureOnce(local, attachStart(mine.string())).path), mine);
 }
 
@@ -239,7 +239,7 @@ TEST(RemoteAgent, EventsReachRemoteAndLocalClients) {
   RemoteHarness h;
   auto remote = h.remote();
   auto local = h.local();
-  auto started = local.call(attachStart((h.dir.path() / "events.tachyon").string()), 10000);
+  auto started = local.call(attachStart((h.dir.path() / "events.hotvane").string()), 10000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok);
   auto stop = local.call(StopRequest{}, 10000);
@@ -253,8 +253,8 @@ TEST(RemoteAgent, EventsReachRemoteAndLocalClients) {
 TEST(RemoteFetch, TransfersAFileAndVerifiesIt) {
   RemoteHarness h(1'700'000);  // several chunks
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("cap.tachyon"));
-  const fs::path dest = h.localDir / "fetched.tachyon";
+  const CaptureSummary s = captureOnce(c, attachStart("cap.hotvane"));
+  const fs::path dest = h.localDir / "fetched.hotvane";
   uint64_t lastDone = 0;
   FetchOptions options;
   options.progress = [&](uint64_t done, uint64_t total) {
@@ -278,8 +278,8 @@ TEST(RemoteFetch, EmptyAndTinyFiles) {
   for (const uint64_t size : {uint64_t{0}, uint64_t{1}, kMaxFetchChunkBytes, kMaxFetchChunkBytes + 1}) {
     RemoteHarness h(size);
     auto c = h.remote();
-    const CaptureSummary s = captureOnce(c, attachStart("edge.tachyon"));
-    auto r = fetchFile(c, s.path, h.localDir / "edge.tachyon");
+    const CaptureSummary s = captureOnce(c, attachStart("edge.hotvane"));
+    auto r = fetchFile(c, s.path, h.localDir / "edge.hotvane");
     ASSERT_TRUE(r.ok()) << size << ": " << r.error().toString();
     EXPECT_EQ(slurp(r->path), slurp(h.fixture)) << size;
   }
@@ -288,8 +288,8 @@ TEST(RemoteFetch, EmptyAndTinyFiles) {
 TEST(RemoteFetch, AnInterruptedTransferResumesFromThePartFile) {
   RemoteHarness h(3'000'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("resume.tachyon"));
-  const fs::path dest = h.localDir / "resume.tachyon";
+  const CaptureSummary s = captureOnce(c, attachStart("resume.hotvane"));
+  const fs::path dest = h.localDir / "resume.hotvane";
 
   int chunks = 0;
   FetchOptions cancelAfterTwo;
@@ -322,8 +322,8 @@ TEST(RemoteFetch, AnInterruptedTransferResumesFromThePartFile) {
 TEST(RemoteFetch, ADroppedConnectionLeavesAResumablePartFile) {
   RemoteHarness h(2'200'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("drop.tachyon"));
-  const fs::path dest = h.localDir / "drop.tachyon";
+  const CaptureSummary s = captureOnce(c, attachStart("drop.hotvane"));
+  const fs::path dest = h.localDir / "drop.hotvane";
   int chunks = 0;
   FetchOptions options;
   options.callTimeoutMs = 2000;
@@ -344,8 +344,8 @@ TEST(RemoteFetch, ADroppedConnectionLeavesAResumablePartFile) {
 TEST(RemoteFetch, ACorruptPartFileIsDetectedAndFetchedAgain) {
   RemoteHarness h(2'000'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("corrupt.tachyon"));
-  const fs::path dest = h.localDir / "corrupt.tachyon";
+  const CaptureSummary s = captureOnce(c, attachStart("corrupt.hotvane"));
+  const fs::path dest = h.localDir / "corrupt.hotvane";
   int chunks = 0;
   FetchOptions cancelEarly;
   cancelEarly.progress = [&](uint64_t, uint64_t) { return ++chunks <= 2; };
@@ -409,7 +409,7 @@ TEST(RemoteFetch, AChecksumMismatchOfAFreshTransferIsAnError) {
   server.start();
   auto c = Client::connectWithRetry(address, 5000);
   ASSERT_TRUE(c.ok());
-  const fs::path dest = dir.path() / "liar.tachyon";
+  const fs::path dest = dir.path() / "liar.hotvane";
   auto r = fetchFile(*c, "/anything", dest);
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::CorruptData);
@@ -423,8 +423,8 @@ TEST(RemoteFetch, AChecksumMismatchOfAFreshTransferIsAnError) {
 TEST(RemoteFetch, AStalePartFileLongerThanTheRemoteFileStartsOver) {
   RemoteHarness h(100'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("stale.tachyon"));
-  const fs::path dest = h.localDir / "stale.tachyon";
+  const CaptureSummary s = captureOnce(c, attachStart("stale.hotvane"));
+  const fs::path dest = h.localDir / "stale.hotvane";
   writeBlob(dest.string() + ".part", 500'000, 99);
   auto r = fetchFile(c, s.path, dest);
   ASSERT_TRUE(r.ok()) << r.error().toString();
@@ -435,7 +435,7 @@ TEST(RemoteFetch, AStalePartFileLongerThanTheRemoteFileStartsOver) {
 TEST(RemoteFetch, OnlyFilesTheAgentProducedAreServed) {
   RemoteHarness h(50'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("good.tachyon"));
+  const CaptureSummary s = captureOnce(c, attachStart("good.hotvane"));
   const fs::path produced = s.path;
 
   auto fetchStatus = [&](const std::string& path) {
@@ -448,17 +448,17 @@ TEST(RemoteFetch, OnlyFilesTheAgentProducedAreServed) {
   };
   // The real thing works, also spelled with "..".
   EXPECT_TRUE(fetchStatus(produced.string()).ok);
-  EXPECT_TRUE(fetchStatus((produced.parent_path() / ".." / "out" / "good.tachyon").string()).ok);
+  EXPECT_TRUE(fetchStatus((produced.parent_path() / ".." / "out" / "good.hotvane").string()).ok);
 
   // A file that exists but was not produced by this agent.
-  const fs::path other = h.dir.path() / "other.tachyon";
+  const fs::path other = h.dir.path() / "other.hotvane";
   writeBlob(other, 1000, 7);
   for (const std::string& bad :
        {other.string(), h.fixture.string(), std::string("/etc/passwd"), std::string("/etc/passwd/../passwd"),
-        (produced.parent_path() / ".." / "fixture.tachyon").string(),
+        (produced.parent_path() / ".." / "fixture.hotvane").string(),
         (produced.parent_path() / ".." / ".." / "etc" / "passwd").string(),
-        (h.outDir / "missing.tachyon").string(), std::string("good.tachyon"),
-        std::string("../out/good.tachyon"), std::string("/proc/self/environ"), std::string(".")}) {
+        (h.outDir / "missing.hotvane").string(), std::string("good.hotvane"),
+        std::string("../out/good.hotvane"), std::string("/proc/self/environ"), std::string(".")}) {
     const Response r = fetchStatus(bad);
     EXPECT_FALSE(r.ok) << bad;
     EXPECT_EQ(r.code, ErrorCode::NotFound) << bad;
@@ -475,12 +475,12 @@ TEST(RemoteFetch, OnlyFilesTheAgentProducedAreServed) {
 TEST(RemoteFetch, SymlinksCannotLeadOutOfTheServedSet) {
   RemoteHarness h(50'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("real.tachyon"));
+  const CaptureSummary s = captureOnce(c, attachStart("real.hotvane"));
   const fs::path secret = h.dir.path() / "secret.txt";
   std::ofstream(secret) << "top secret";
 
   std::error_code ec;
-  fs::create_symlink(secret, h.outDir / "link.tachyon", ec);
+  fs::create_symlink(secret, h.outDir / "link.hotvane", ec);
   if (ec) GTEST_SKIP() << "cannot create symlinks here: " << ec.message();
   fs::create_symlink(h.dir.path(), h.outDir / "dirlink", ec);
 
@@ -492,13 +492,13 @@ TEST(RemoteFetch, SymlinksCannotLeadOutOfTheServedSet) {
     return std::move(*r);
   };
   // A symlink inside the output directory that points at a file nobody produced.
-  EXPECT_EQ(status((h.outDir / "link.tachyon").string()).code, ErrorCode::NotFound);
+  EXPECT_EQ(status((h.outDir / "link.hotvane").string()).code, ErrorCode::NotFound);
   // Through a symlinked directory.
   EXPECT_EQ(status((h.outDir / "dirlink" / "secret.txt").string()).code, ErrorCode::NotFound);
-  EXPECT_EQ(status((h.outDir / "dirlink" / "fixture.tachyon").string()).code, ErrorCode::NotFound);
+  EXPECT_EQ(status((h.outDir / "dirlink" / "fixture.hotvane").string()).code, ErrorCode::NotFound);
   // A symlink that points at a produced file is just another spelling of it.
-  fs::create_symlink(s.path, h.localDir / "alias.tachyon", ec);
-  EXPECT_TRUE(status((h.localDir / "alias.tachyon").string()).ok);
+  fs::create_symlink(s.path, h.localDir / "alias.hotvane", ec);
+  EXPECT_TRUE(status((h.localDir / "alias.hotvane").string()).ok);
 
   // The produced file replaced by a symlink to something else afterwards is refused.
   fs::remove(s.path);
@@ -509,7 +509,7 @@ TEST(RemoteFetch, SymlinksCannotLeadOutOfTheServedSet) {
 TEST(RemoteFetch, FlushedTracesAreServedToo) {
   RemoteHarness h(40'000);
   auto c = h.remote();
-  StartRequest start = attachStart("ring.tachyon");
+  StartRequest start = attachStart("ring.hotvane");
   start.circular_mb = 8;
   auto started = c.call(start, 10000);
   ASSERT_TRUE(started.ok());
@@ -523,12 +523,12 @@ TEST(RemoteFetch, FlushedTracesAreServedToo) {
   const auto* summary = std::get_if<CaptureSummary>(&flushed->body);
   ASSERT_NE(summary, nullptr);
   EXPECT_EQ(fs::path(summary->path).parent_path(), h.outDir);
-  auto r = fetchFile(c, summary->path, h.localDir / "hitch.tachyon");
+  auto r = fetchFile(c, summary->path, h.localDir / "hitch.hotvane");
   ASSERT_TRUE(r.ok()) << r.error().toString();
   (void)c.call(CancelRequest{}, 10000);
 }
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 size_t residentBytes() {
   std::ifstream in("/proc/self/statm");
   size_t total = 0, resident = 0;
@@ -541,9 +541,9 @@ TEST(RemoteFetch, LargeFilesStreamWithBoundedMemory) {
   constexpr uint64_t kSize = 72ull * 1024 * 1024;  // more than 64 MiB
   RemoteHarness h(kSize);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("big.tachyon"));
+  const CaptureSummary s = captureOnce(c, attachStart("big.hotvane"));
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   const size_t before = residentBytes();
   std::atomic<size_t> peak{before};
   std::atomic<bool> running{true};
@@ -557,23 +557,23 @@ TEST(RemoteFetch, LargeFilesStreamWithBoundedMemory) {
     }
   });
 #endif
-  auto r = fetchFile(c, s.path, h.localDir / "big.tachyon");
-#if TACHYON_PLATFORM_LINUX
+  auto r = fetchFile(c, s.path, h.localDir / "big.hotvane");
+#if HOTVANE_PLATFORM_LINUX
   running.store(false);
   sampler.join();
 #endif
   ASSERT_TRUE(r.ok()) << r.error().toString();
   EXPECT_EQ(r->size, kSize);
-  EXPECT_EQ(fs::file_size(h.localDir / "big.tachyon"), kSize);
+  EXPECT_EQ(fs::file_size(h.localDir / "big.hotvane"), kSize);
   EXPECT_EQ(r->sha256, *sha256OfFile(h.fixture));
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   // Client and agent share this process: a chunk is 512 KiB raw, ~700 KiB base64, a few copies in flight.
   // Streaming 72 MiB must not grow the process by anything close to that (ASan's quarantine inflates RSS, so
   // the bound is not checked there).
   const size_t growth = peak.load() > before ? peak.load() - before : 0;
   std::printf("[ measured ] resident growth while fetching %llu MiB: %.1f MiB\n",
               static_cast<unsigned long long>(kSize >> 20), static_cast<double>(growth) / (1024.0 * 1024.0));
-  if (!TACHYON_TEST_ASAN) EXPECT_LT(growth, 24u * 1024 * 1024);
+  if (!HOTVANE_TEST_ASAN) EXPECT_LT(growth, 24u * 1024 * 1024);
 #endif
 }
 
@@ -585,7 +585,7 @@ TEST(RemoteProcesses, ListsTheAgentsProcesses) {
   auto list = fetchProcessList(c);
   ASSERT_TRUE(list.ok()) << list.error().toString();
   ASSERT_FALSE(list->empty());
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   bool foundSelf = false;
   for (const ProcessEntry& p : *list) {
     EXPECT_NE(p.pid, 0u);
@@ -614,7 +614,7 @@ TEST(RemoteProcesses, ListsTheAgentsProcesses) {
 
 // ---- WP-66: output files and fetch handles ----
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 TEST(RemoteOutput, ASymlinkPlantedAtThePlannedNameIsNeverWrittenThrough) {
   RemoteHarness h(30'000);
   const fs::path victimDir = h.dir.path() / "victim";
@@ -624,22 +624,22 @@ TEST(RemoteOutput, ASymlinkPlantedAtThePlannedNameIsNeverWrittenThrough) {
   const fs::path dangling = victimDir / "created-by-attack.txt";  // does not exist
 
   std::error_code ec;
-  fs::create_symlink(dangling, h.outDir / "evil.tachyon", ec);
+  fs::create_symlink(dangling, h.outDir / "evil.hotvane", ec);
   if (ec) GTEST_SKIP() << "cannot create symlinks here: " << ec.message();
-  fs::create_symlink(existing, h.outDir / "evil-1.tachyon", ec);
+  fs::create_symlink(existing, h.outDir / "evil-1.hotvane", ec);
   ASSERT_FALSE(ec);
 
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("evil.tachyon"));
-  EXPECT_EQ(fs::path(s.path), h.outDir / "evil-2.tachyon") << "both planted names count as taken";
+  const CaptureSummary s = captureOnce(c, attachStart("evil.hotvane"));
+  EXPECT_EQ(fs::path(s.path), h.outDir / "evil-2.hotvane") << "both planted names count as taken";
   EXPECT_FALSE(fs::is_symlink(s.path));
   EXPECT_EQ(slurp(s.path), slurp(h.fixture));
   EXPECT_EQ(slurp(existing), "KEEP ME") << "the file behind the symlink is untouched";
   EXPECT_FALSE(fs::exists(dangling)) << "the dangling target was not created";
-  EXPECT_TRUE(fs::is_symlink(h.outDir / "evil.tachyon"));
-  EXPECT_TRUE(fs::is_symlink(h.outDir / "evil-1.tachyon"));
+  EXPECT_TRUE(fs::is_symlink(h.outDir / "evil.hotvane"));
+  EXPECT_TRUE(fs::is_symlink(h.outDir / "evil-1.hotvane"));
   // The produced file is still served.
-  auto fetched = fetchFile(c, s.path, h.localDir / "evil.tachyon");
+  auto fetched = fetchFile(c, s.path, h.localDir / "evil.hotvane");
   ASSERT_TRUE(fetched.ok()) << fetched.error().toString();
 }
 
@@ -649,12 +649,12 @@ TEST(RemoteOutput, ASymlinkPlantedAtAFlushNameIsNeverWrittenThrough) {
   std::ofstream(existing) << "KEEP ME";
   const fs::path dangling = h.dir.path() / "flush-victim-created.txt";
   std::error_code ec;
-  fs::create_symlink(existing, h.outDir / "hitch.tachyon", ec);
+  fs::create_symlink(existing, h.outDir / "hitch.hotvane", ec);
   if (ec) GTEST_SKIP() << "cannot create symlinks here: " << ec.message();
-  fs::create_symlink(dangling, h.outDir / "hitch-1.tachyon", ec);
+  fs::create_symlink(dangling, h.outDir / "hitch-1.hotvane", ec);
 
   auto c = h.remote();
-  StartRequest start = attachStart("ring.tachyon");
+  StartRequest start = attachStart("ring.hotvane");
   start.circular_mb = 8;
   auto started = c.call(start, 10000);
   ASSERT_TRUE(started.ok());
@@ -666,7 +666,7 @@ TEST(RemoteOutput, ASymlinkPlantedAtAFlushNameIsNeverWrittenThrough) {
   ASSERT_TRUE(flushed.ok());
   ASSERT_TRUE(flushed->ok) << flushed->error;
   const std::string path = std::get<CaptureSummary>(flushed->body).path;
-  EXPECT_EQ(fs::path(path), h.outDir / "hitch-2.tachyon");
+  EXPECT_EQ(fs::path(path), h.outDir / "hitch-2.hotvane");
   EXPECT_FALSE(fs::is_symlink(path));
   EXPECT_EQ(slurp(path), slurp(h.fixture));
   EXPECT_EQ(slurp(existing), "KEEP ME");
@@ -677,20 +677,20 @@ TEST(RemoteOutput, ASymlinkPlantedAtAFlushNameIsNeverWrittenThrough) {
 TEST(RemoteOutput, AFailedStartLeavesNoReservedFileBehind) {
   RemoteHarness h(30'000);
   auto c = h.remote();
-  auto first = c.call(attachStart("busy.tachyon"), 10000);
+  auto first = c.call(attachStart("busy.hotvane"), 10000);
   ASSERT_TRUE(first.ok());
   ASSERT_TRUE(first->ok);
   // A second start is refused (a capture is running): the name it picked must not stay behind.
-  auto second = c.call(attachStart("other.tachyon"), 10000);
+  auto second = c.call(attachStart("other.hotvane"), 10000);
   ASSERT_TRUE(second.ok());
   EXPECT_FALSE(second->ok);
   EXPECT_EQ(second->code, ErrorCode::Busy);
-  EXPECT_FALSE(fs::exists(h.outDir / "other.tachyon"));
+  EXPECT_FALSE(fs::exists(h.outDir / "other.hotvane"));
   (void)c.call(CancelRequest{}, 10000);
 }
 #endif
 
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
 TEST(RemoteOutput, ASharedWritableDirectoryWarnsAndOnlyAForeignOwnerIsRefused) {
   TempDir dir;
   const fs::path d = dir.path() / "out";
@@ -724,22 +724,22 @@ TEST(RemoteOutput, ASharedWritableDirectoryWarnsAndOnlyAForeignOwnerIsRefused) {
 TEST(RemoteOutput, NoteProducedRecordsTheReservedFileAndNeverALinkToIt) {
   RemoteHarness h(1000);
   Agent& agent = *h.agent;
-  const fs::path file = h.outDir / "real.tachyon";
+  const fs::path file = h.outDir / "real.hotvane";
   auto id = createExclusive(file);
   ASSERT_TRUE(id.ok());
   EXPECT_FALSE(agent.isProduced(file));
   agent.noteProduced(file, *id);
   EXPECT_TRUE(agent.isProduced(file));
-  EXPECT_TRUE(agent.isProduced(h.outDir / "." / "real.tachyon")) << "same key however the path is spelled";
+  EXPECT_TRUE(agent.isProduced(h.outDir / "." / "real.hotvane")) << "same key however the path is spelled";
 
   // A symlink to a produced file is not itself recorded (the old code canonicalised it onto the target).
-  const fs::path link = h.outDir / "link.tachyon";
+  const fs::path link = h.outDir / "link.hotvane";
   fs::create_symlink(file, link);
   agent.noteProduced(link);
   EXPECT_FALSE(agent.isProduced(link));
 
   // Reserved, then swapped for a symlink to a file that is produced anyway: refused.
-  const fs::path swapped = h.outDir / "swapped.tachyon";
+  const fs::path swapped = h.outDir / "swapped.hotvane";
   auto swappedId = createExclusive(swapped);
   ASSERT_TRUE(swappedId.ok());
   fs::remove(swapped);
@@ -748,7 +748,7 @@ TEST(RemoteOutput, NoteProducedRecordsTheReservedFileAndNeverALinkToIt) {
   EXPECT_FALSE(agent.isProduced(swapped));
 
   // Reserved, then replaced by another regular file: the identity differs, so it is not recorded.
-  const fs::path replaced = h.outDir / "replaced.tachyon";
+  const fs::path replaced = h.outDir / "replaced.hotvane";
   auto replacedId = createExclusive(replaced);
   ASSERT_TRUE(replacedId.ok());
   writeBlob(h.outDir / "other.tmp", 10, 3);  // made first, so the freed inode is not reused
@@ -764,7 +764,7 @@ TEST(RemoteOutput, NoteProducedRecordsTheReservedFileAndNeverALinkToIt) {
 TEST(RemoteFetch, TheFileOpenedMustBeTheFileThatWasProduced) {
   RemoteHarness h(60'000);
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("swap.tachyon"));
+  const CaptureSummary s = captureOnce(c, attachStart("swap.hotvane"));
   auto ask = [&](const std::string& path) {
     FetchRequest req;
     req.path = path;
@@ -786,7 +786,7 @@ TEST(RemoteFetch, TheFileOpenedMustBeTheFileThatWasProduced) {
 TEST(RemoteFetch, TheWholeFileHashIsComputedOncePerFileVersion) {
   RemoteHarness h(1'900'000);  // four chunks
   auto c = h.remote();
-  const CaptureSummary s = captureOnce(c, attachStart("hash.tachyon"));
+  const CaptureSummary s = captureOnce(c, attachStart("hash.hotvane"));
   const std::string expected = *sha256OfFile(h.fixture);
   ASSERT_EQ(h.agent->hashComputations(), 0u);
   for (uint64_t offset = 0; offset < 1'900'000; offset += kMaxFetchChunkBytes) {
@@ -801,7 +801,7 @@ TEST(RemoteFetch, TheWholeFileHashIsComputedOncePerFileVersion) {
   }
   EXPECT_EQ(h.agent->hashComputations(), 1u) << "sha256:true on every chunk hashes the file once";
   // A full fetch (resumable client) afterwards still does not rehash.
-  auto fetched = fetchFile(c, s.path, h.localDir / "hash.tachyon");
+  auto fetched = fetchFile(c, s.path, h.localDir / "hash.hotvane");
   ASSERT_TRUE(fetched.ok()) << fetched.error().toString();
   EXPECT_EQ(fetched->sha256, expected);
   EXPECT_EQ(h.agent->hashComputations(), 1u);
@@ -822,4 +822,4 @@ TEST(RemoteFetch, TheWholeFileHashIsComputedOncePerFileVersion) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-using namespace tachyon::viewer::stats;
+using namespace hotvane::viewer::stats;
 
 namespace {
 

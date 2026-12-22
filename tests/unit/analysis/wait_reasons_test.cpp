@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 constexpr uint32_t kWin = trace::kPlatformWindows;
@@ -76,4 +76,4 @@ TEST(WaitReasons, OldStateClassification) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

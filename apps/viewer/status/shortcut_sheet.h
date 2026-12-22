@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct ShortcutEntry {
   std::string group;  // panel or area, e.g. "Timeline"
@@ -65,4 +65,4 @@ class ShortcutSheet {
   std::vector<ShortcutGroup> m_groups;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

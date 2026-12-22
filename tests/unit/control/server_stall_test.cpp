@@ -9,7 +9,7 @@
 #include <chrono>
 #include <thread>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using testing_util::testAddress;
@@ -124,4 +124,4 @@ TEST(ServerStall, ResponsesAndEventsKeepTheirOrderPerClient) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

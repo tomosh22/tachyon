@@ -12,7 +12,7 @@
 #include <fstream>
 #include <iterator>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -40,12 +40,12 @@ TEST(Spool, StoresFramesByteForByte) {
     b.scopeBegin(100 + i * 10, 5, key);
     b.scopeEnd(105 + i * 10, 5);
   }
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", kDefaultMaxSpoolBytes);
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", kDefaultMaxSpoolBytes);
   ASSERT_TRUE(spool.ok());
   (*spool)->noteConnection();
   feed(**spool, b);
   ASSERT_TRUE((*spool)->close().ok());
-  EXPECT_EQ(readAll(dir.path() / "s.tachyon-inst"), b.bytes());
+  EXPECT_EQ(readAll(dir.path() / "s.hotvane-inst"), b.bytes());
   const SpoolStats st = (*spool)->stats();
   EXPECT_EQ(st.framesWritten, b.frames());
   EXPECT_EQ(st.bytesWritten, b.bytes().size());
@@ -59,19 +59,19 @@ TEST(Spool, FlushReturnsASizeAtAFrameBoundary) {
   b.header();
   const uint64_t key = b.string("w");
   b.scopeBegin(10, 1, key);
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", kDefaultMaxSpoolBytes);
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", kDefaultMaxSpoolBytes);
   ASSERT_TRUE(spool.ok());
   feed(**spool, b);
   auto size = (*spool)->flush();
   ASSERT_TRUE(size.ok());
   EXPECT_EQ(*size, b.bytes().size());
-  EXPECT_EQ(fs::file_size(dir.path() / "s.tachyon-inst"), b.bytes().size());
+  EXPECT_EQ(fs::file_size(dir.path() / "s.hotvane-inst"), b.bytes().size());
   // More frames after a flush keep appending.
   StreamBuilder more;
   more.scopeEnd(20, 1);
   feed(**spool, more);
   ASSERT_TRUE((*spool)->close().ok());
-  EXPECT_EQ(fs::file_size(dir.path() / "s.tachyon-inst"), b.bytes().size() + more.bytes().size());
+  EXPECT_EQ(fs::file_size(dir.path() / "s.hotvane-inst"), b.bytes().size() + more.bytes().size());
 }
 
 TEST(Spool, CapDropsLaterFramesAndCloseAppendsADroppedFrame) {
@@ -86,7 +86,7 @@ TEST(Spool, CapDropsLaterFramesAndCloseAppendsADroppedFrame) {
   prefix.header();
   prefix.string("work");
   for (uint64_t i = 0; i < 10; ++i) prefix.scopeBegin(1000 + i, 7, key);
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", prefix.bytes().size());
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", prefix.bytes().size());
   ASSERT_TRUE(spool.ok());
   feed(**spool, b);
   ASSERT_TRUE((*spool)->close().ok());
@@ -95,10 +95,10 @@ TEST(Spool, CapDropsLaterFramesAndCloseAppendsADroppedFrame) {
   EXPECT_EQ(st.framesDropped, 41u);
   EXPECT_EQ(st.recordsDropped, 41u);
 
-  // The file is the prefix plus one Dropped frame that decodes to a tachyon.dropped marker at the first
+  // The file is the prefix plus one Dropped frame that decodes to a hotvane.dropped marker at the first
   // dropped record's time on its thread.
   InstDecoder decoder;
-  ASSERT_TRUE(decoder.addFile(dir.path() / "s.tachyon-inst").ok());
+  ASSERT_TRUE(decoder.addFile(dir.path() / "s.hotvane-inst").ok());
   const DecodedInstrumentation out = decoder.finish();
   EXPECT_EQ(out.stats.scopeBegins, 10u);
   EXPECT_EQ(out.stats.droppedRecords, 41u);
@@ -114,7 +114,7 @@ TEST(Spool, DroppedFramesPastTheCapAddTheirOwnCount) {
   TempDir dir;
   StreamBuilder b;
   b.header();
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", b.bytes().size());
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", b.bytes().size());
   ASSERT_TRUE(spool.ok());
   StreamBuilder over;
   over.header();
@@ -130,7 +130,7 @@ TEST(Spool, OverflowIsStickyEvenForSmallLaterFrames) {
   StreamBuilder head;
   head.header();
   // Room for the header and 30 more bytes: a big frame does not fit, a small one afterwards would.
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", head.bytes().size() + 30);
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", head.bytes().size() + 30);
   ASSERT_TRUE(spool.ok());
   StreamBuilder b;
   b.header();
@@ -144,7 +144,7 @@ TEST(Spool, OverflowIsStickyEvenForSmallLaterFrames) {
   EXPECT_EQ(st.recordsDropped, 2u);
   // The file: header, then the synthetic Dropped frame.
   InstDecoder decoder;
-  ASSERT_TRUE(decoder.addFile(dir.path() / "s.tachyon-inst").ok());
+  ASSERT_TRUE(decoder.addFile(dir.path() / "s.hotvane-inst").ok());
   const DecodedInstrumentation out = decoder.finish();
   EXPECT_EQ(out.stats.scopeEnds, 0u);
   EXPECT_EQ(out.stats.droppedRecords, 2u);
@@ -152,7 +152,7 @@ TEST(Spool, OverflowIsStickyEvenForSmallLaterFrames) {
 
 TEST(Spool, TruncatedTailAndCorruptBytesAreCounted) {
   TempDir dir;
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", kDefaultMaxSpoolBytes);
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", kDefaultMaxSpoolBytes);
   ASSERT_TRUE(spool.ok());
   (*spool)->noteTruncatedTail(17);
   (*spool)->noteCorrupt(99);
@@ -163,7 +163,7 @@ TEST(Spool, TruncatedTailAndCorruptBytesAreCounted) {
 
 TEST(Spool, AppendAfterCloseIsIgnored) {
   TempDir dir;
-  auto spool = Spool::create(dir.path() / "s.tachyon-inst", kDefaultMaxSpoolBytes);
+  auto spool = Spool::create(dir.path() / "s.hotvane-inst", kDefaultMaxSpoolBytes);
   ASSERT_TRUE(spool.ok());
   ASSERT_TRUE((*spool)->close().ok());
   StreamBuilder b;
@@ -174,4 +174,4 @@ TEST(Spool, AppendAfterCloseIsIgnored) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

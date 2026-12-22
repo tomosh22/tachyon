@@ -2,7 +2,7 @@
 
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -11,7 +11,7 @@
 #include <cctype>
 #include <cwchar>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 namespace {
 bool startsWithNoCase(std::string_view text, std::string_view prefix) {
@@ -50,7 +50,7 @@ std::string DevicePathMapper::toDosPath(std::string_view path) const {
   return std::string(path);
 }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 namespace {
 std::string wideToUtf8(const wchar_t* text, int length) {
@@ -86,4 +86,4 @@ DevicePathMapper DevicePathMapper::fromSystem() {
 
 #endif
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

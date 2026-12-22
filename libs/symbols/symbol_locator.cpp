@@ -17,7 +17,7 @@
 #include <sstream>
 #include <system_error>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace fs = std::filesystem;
 
@@ -164,7 +164,7 @@ struct SymbolLocator::Impl {
     std::error_code ec;
     fs::path tmp = fs::temp_directory_path(ec);
     if (ec) tmp = ".";
-    return tmp / "tachyon-symcache";
+    return tmp / "hotvane-symcache";
   }
 
   // --- layout
@@ -433,7 +433,7 @@ struct SymbolLocator::Impl {
     FlightGuard guard(*this, normalizedAbsolute(dest).string(), cancel);
     if (!guard.held()) return makeError(ErrorCode::Cancelled, "cancelled");
     if (fileExists(dest)) return dest;  // another thread got it
-    TACHYON_LOG_INFO("symbols: downloading {}", redactUrl(url));
+    HOTVANE_LOG_INFO("symbols: downloading {}", redactUrl(url));
     Result<HttpStatus> r = boundedGet(url, dest, cancel, nullptr);
     if (!r.ok()) return r.error();
     return dest;
@@ -680,4 +680,4 @@ CancellableLocateFn makeDefaultCancellableLocate(SymbolLocatorConfig config) {
   return [locator](const Module& m, const std::atomic<bool>* cancel) { return locator->locate(m, cancel); };
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

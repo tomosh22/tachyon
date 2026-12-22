@@ -1,7 +1,7 @@
-// ETL to .tachyon converter (WP-12).
+// ETL to .hotvane converter (WP-12).
 //
 // EtlConverter::convert() is the Windows entry point (ProcessTrace over an .etl file). The
-// platform-independent core is ConversionPipeline: decoded kernel events go in through EventSink, a .tachyon
+// platform-independent core is ConversionPipeline: decoded kernel events go in through EventSink, a .hotvane
 // file comes out. Linux tests feed it from .hexevents fixtures; a future real-time consumer (v1.1) and the
 // WP-11 backend can reuse it.
 //
@@ -29,7 +29,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 enum class CaptureMode : uint8_t {
   Process,  // keep the target processes' samples; context switches / readies touching a target thread
@@ -178,7 +178,7 @@ class ConversionPipeline : public EventSink {
 class EtlConverter {
  public:
   // Not thread-safe (one ProcessTrace consumer per call; concurrent calls on different files are fine).
-  // Windows: converts the ETL at `etl` to a .tachyon file at `out`. Elsewhere: ErrorCode::Unsupported.
+  // Windows: converts the ETL at `etl` to a .hotvane file at `out`. Elsewhere: ErrorCode::Unsupported.
   static Result<ConvertStats> convert(const std::filesystem::path& etl, const std::filesystem::path& out,
                                       const ConvertOptions& options);
 
@@ -188,4 +188,4 @@ class EtlConverter {
                                                const ConvertOptions& options, const EtlFileInfo& info = {});
 };
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

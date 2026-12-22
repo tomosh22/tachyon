@@ -12,7 +12,7 @@
 
 #include <cstdint>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 using Color32 = uint32_t;  // 0xAABBGGRR
 
@@ -69,4 +69,4 @@ Color32 withAlpha(Color32 color, uint8_t alpha);
 // Black or white, whichever reads better on `background`.
 Color32 textColorFor(Color32 background);
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

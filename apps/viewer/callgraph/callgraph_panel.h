@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class CallGraphPanel final : public IPanel {
  public:
@@ -210,4 +210,4 @@ class CallGraphPanel final : public IPanel {
   uint64_t m_focusRequests = 0;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

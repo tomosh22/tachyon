@@ -19,7 +19,7 @@
 #include <string_view>
 #include <thread>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // What the probe of an App returns. Blocking is fine: it runs on the watcher's thread.
 using OsSchemeProbe = std::function<ColorScheme()>;
@@ -78,4 +78,4 @@ class OsThemeWatcher {
   std::thread m_thread;  // last: starts in the constructor body
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

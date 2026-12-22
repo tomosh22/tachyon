@@ -7,7 +7,7 @@
 #include <system_error>
 #include <utility>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -20,7 +20,7 @@
 #include <array>
 #include <string>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // The platform-independent copies of the flag values must match the SDK.
 static_assert(kFlagProcess == EVENT_TRACE_FLAG_PROCESS);
@@ -189,12 +189,12 @@ EtwSession::~EtwSession() {
   if (m_running) {
     auto r = stop();
     if (!r.ok())
-      TACHYON_LOG_WARN("etw: stopping session '{}' in destructor: {}", m_config.name, r.error().toString());
+      HOTVANE_LOG_WARN("etw: stopping session '{}' in destructor: {}", m_config.name, r.error().toString());
   }
 }
 
 Result<std::unique_ptr<EtwSession>> EtwSession::start(const SessionConfig& config) {
-  TACHYON_TRY(enableProfilePrivilege());
+  HOTVANE_TRY(enableProfilePrivilege());
 
   std::error_code ec;
   if (config.etlPath.has_parent_path()) std::filesystem::create_directories(config.etlPath.parent_path(), ec);
@@ -232,7 +232,7 @@ Result<std::unique_ptr<EtwSession>> EtwSession::start(const SessionConfig& confi
   status = TraceSetInformation(0, TraceSampledProfileIntervalInfo, &interval,
                                static_cast<ULONG>(sizeof(interval)));
   session->m_startInfo.intervalSetWithSessionHandle = false;
-  TACHYON_LOG_INFO("etw: TraceSetInformation(SampledProfileInterval, handle 0, {} x 100 ns) -> {}",
+  HOTVANE_LOG_INFO("etw: TraceSetInformation(SampledProfileInterval, handle 0, {} x 100 ns) -> {}",
                    config.profileIntervalUnits, status);
   if (status != ERROR_SUCCESS)
     return winError(ErrorCode::NoPrivilege, "TraceSetInformation(TraceSampledProfileIntervalInfo)", status);
@@ -285,25 +285,25 @@ Result<SessionCounters> EtwSession::stop() {
 }
 
 Result<std::vector<std::string>> EtwSession::listSessions() {
-  TACHYON_TRY_ASSIGN(std::vector<ListedSession> all, queryAll());
+  HOTVANE_TRY_ASSIGN(std::vector<ListedSession> all, queryAll());
   std::vector<std::string> names;
   for (const ListedSession& s : all) names.push_back(s.name);
   return names;
 }
 
 Result<OrphanReport> EtwSession::cleanupOrphans() {
-  TACHYON_TRY_ASSIGN(std::vector<ListedSession> all, queryAll());
+  HOTVANE_TRY_ASSIGN(std::vector<ListedSession> all, queryAll());
   OrphanReport report;
   report.inspected = all.size();
   for (ListedSession& s : all) {
     switch (classifySession(s.name, [](uint32_t pid) { return processAlive(pid); })) {
-      case OrphanVerdict::NotTachyon:
+      case OrphanVerdict::NotHotvane:
       case OrphanVerdict::Unparseable: break;
       case OrphanVerdict::Alive: report.skippedAlive.push_back(s.name); break;
       case OrphanVerdict::Orphan: {
         const ULONG status = controlByHandle(0, s.wname, s.props, EVENT_TRACE_CONTROL_STOP);
         if (status == ERROR_SUCCESS) {
-          TACHYON_LOG_INFO("etw: stopped orphaned session '{}'", s.name);
+          HOTVANE_LOG_INFO("etw: stopped orphaned session '{}'", s.name);
           report.stopped.push_back(s.name);
         } else {
           report.failed.push_back(s.name + ": Windows error " + std::to_string(status));
@@ -333,13 +333,13 @@ uint32_t EtwSession::currentPid() {
   return static_cast<uint32_t>(GetCurrentProcessId());
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
-#else  // !TACHYON_PLATFORM_WINDOWS
+#else  // !HOTVANE_PLATFORM_WINDOWS
 
 #include <unistd.h>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 Error unsupported() {
@@ -383,6 +383,6 @@ uint32_t EtwSession::currentPid() {
   return static_cast<uint32_t>(getpid());
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw
 
 #endif

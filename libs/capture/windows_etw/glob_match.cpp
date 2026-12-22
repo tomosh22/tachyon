@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 namespace {
 
@@ -36,4 +36,4 @@ bool globMatch(std::string_view pattern, std::string_view text, bool caseInsensi
   return p == pattern.size();
 }
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

@@ -19,7 +19,7 @@
 #include <set>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -42,7 +42,7 @@ struct FlightHarness {
   std::unique_ptr<Server> server;
 
   explicit FlightHarness(AgentConfig tweaks = {}) {
-    fixture = dir.path() / "fixture.tachyon";
+    fixture = dir.path() / "fixture.hotvane";
     inst::testing_util::writeBaseTrace(fixture, kTraceStart, kTraceEnd);
     capture::MockBackendConfig cfg;
     cfg.fixture = fixture;
@@ -128,7 +128,7 @@ TEST(FlightRecorder, AFlushEmitsFlushedToEveryClientAndTagsTheTrace) {
   FlightHarness h;
   Client a = h.connect();
   Client observer = h.connect();
-  ASSERT_TRUE(a.call(h.startRequest("fr.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(a.call(h.startRequest("fr.hotvane", 64), 10000)->ok);
 
   FlushRequest f = flushRequest("hitch-12345", 7);
   f.reason = "console";
@@ -137,7 +137,7 @@ TEST(FlightRecorder, AFlushEmitsFlushedToEveryClientAndTagsTheTrace) {
   ASSERT_TRUE(r->ok) << r->error;
   const auto* summary = std::get_if<CaptureSummary>(&r->body);
   ASSERT_NE(summary, nullptr);
-  EXPECT_EQ(fs::path(summary->path), h.dir.path() / "hitch-12345.tachyon");
+  EXPECT_EQ(fs::path(summary->path), h.dir.path() / "hitch-12345.hotvane");
 
   for (Client* c : {&a, &observer}) {
     auto flushed = nextFlushed(*c);
@@ -158,7 +158,7 @@ TEST(FlightRecorder, AFlushEmitsFlushedToEveryClientAndTagsTheTrace) {
 TEST(FlightRecorder, NamesAreSanitizedAndCollisionsGetASuffix) {
   FlightHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("names.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("names.hotvane", 64), 10000)->ok);
   auto flush = [&](const std::string& name) {
     auto r = c.call(flushRequest(name), 10000);
     EXPECT_TRUE(r.ok());
@@ -166,20 +166,20 @@ TEST(FlightRecorder, NamesAreSanitizedAndCollisionsGetASuffix) {
     const auto* s = std::get_if<CaptureSummary>(&r->body);
     return s != nullptr ? fs::path(s->path).filename().string() : std::string();
   };
-  EXPECT_EQ(flush("plain"), "plain.tachyon");
-  EXPECT_EQ(flush("plain"), "plain-1.tachyon");
-  EXPECT_EQ(flush("plain"), "plain-2.tachyon");
-  EXPECT_EQ(flush("a b/c\\d:e*f"), "a_b_c_d_e_f.tachyon");
-  EXPECT_EQ(flush("../escape"), "_escape.tachyon");
-  EXPECT_EQ(flush(".."), "flush.tachyon");
-  EXPECT_EQ(flush(""), "flush-1.tachyon");
-  EXPECT_EQ(flush(std::string(300, 'x')), std::string(120, 'x') + ".tachyon");
-  EXPECT_EQ(flush("h\xC3\xA9llo"), "h__llo.tachyon");
-  EXPECT_EQ(flush("CON"), "_CON.tachyon");  // Windows device names
-  EXPECT_EQ(flush("nul.x"), "_nul.x.tachyon");
-  EXPECT_EQ(flush("com7"), "_com7.tachyon");
-  EXPECT_EQ(flush("COM0"), "COM0.tachyon");
-  EXPECT_EQ(flush("console"), "console.tachyon");
+  EXPECT_EQ(flush("plain"), "plain.hotvane");
+  EXPECT_EQ(flush("plain"), "plain-1.hotvane");
+  EXPECT_EQ(flush("plain"), "plain-2.hotvane");
+  EXPECT_EQ(flush("a b/c\\d:e*f"), "a_b_c_d_e_f.hotvane");
+  EXPECT_EQ(flush("../escape"), "_escape.hotvane");
+  EXPECT_EQ(flush(".."), "flush.hotvane");
+  EXPECT_EQ(flush(""), "flush-1.hotvane");
+  EXPECT_EQ(flush(std::string(300, 'x')), std::string(120, 'x') + ".hotvane");
+  EXPECT_EQ(flush("h\xC3\xA9llo"), "h__llo.hotvane");
+  EXPECT_EQ(flush("CON"), "_CON.hotvane");  // Windows device names
+  EXPECT_EQ(flush("nul.x"), "_nul.x.hotvane");
+  EXPECT_EQ(flush("com7"), "_com7.hotvane");
+  EXPECT_EQ(flush("COM0"), "COM0.hotvane");
+  EXPECT_EQ(flush("console"), "console.hotvane");
   for (const auto& entry : fs::directory_iterator(h.dir.path()))
     EXPECT_EQ(entry.path().parent_path(), h.dir.path()) << "nothing escaped the output directory";
 }
@@ -187,7 +187,7 @@ TEST(FlightRecorder, NamesAreSanitizedAndCollisionsGetASuffix) {
 TEST(FlightRecorder, FlushNeedsACircularCapture) {
   FlightHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("plain.tachyon", 0), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("plain.hotvane", 0), 10000)->ok);
   for (const FlushRequest& f : {flushRequest("nope"), triggerRequest("hitch")}) {
     auto r = c.call(f, 10000);
     ASSERT_TRUE(r.ok());
@@ -197,7 +197,7 @@ TEST(FlightRecorder, FlushNeedsACircularCapture) {
   std::error_code ec;
   size_t traces = 0;
   for (const auto& entry : fs::directory_iterator(h.dir.path(), ec))
-    traces += entry.path().extension() == ".tachyon" ? 1 : 0;
+    traces += entry.path().extension() == ".hotvane" ? 1 : 0;
   EXPECT_EQ(traces, 1u) << "only the fixture";
   h.stopAndWait(c);
 }
@@ -208,7 +208,7 @@ TEST(FlightRecorder, ATriggerAnswersAtOnceAndFlushesInTheBackground) {
   cfg.flushSettleMs = 0;
   FlightHarness h(cfg);
   Client c = h.connect();
-  StartRequest start = h.startRequest("trig.tachyon", 64);
+  StartRequest start = h.startRequest("trig.hotvane", 64);
   start.mode = capture::CaptureMode::Launch;
   start.exe = "/usr/games/My Game.exe";  // the mock backend does not launch anything
   ASSERT_TRUE(c.call(start, 10000)->ok);
@@ -220,7 +220,7 @@ TEST(FlightRecorder, ATriggerAnswersAtOnceAndFlushesInTheBackground) {
   ASSERT_NE(planned, nullptr);
   // <process>-<reason>-<YYYYMMDD-HHMMSS>
   const std::string file = fs::path(planned->path).filename().string();
-  EXPECT_TRUE(std::regex_match(file, std::regex("My_Game-hitch-[0-9]{8}-[0-9]{6}\\.tachyon"))) << file;
+  EXPECT_TRUE(std::regex_match(file, std::regex("My_Game-hitch-[0-9]{8}-[0-9]{6}\\.hotvane"))) << file;
   EXPECT_EQ(fs::path(planned->path).parent_path(), h.dir.path());
 
   auto flushed = nextFlushed(c);
@@ -241,7 +241,7 @@ TEST(FlightRecorder, TriggersInsideTheCoalescingWindowAreCountedNotFlushed) {
   cfg.flushSettleMs = 0;
   FlightHarness h(cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("coal.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("coal.hotvane", 64), 10000)->ok);
 
   auto first = c.call(triggerRequest("hitch"), 10000);
   ASSERT_TRUE(first.ok());
@@ -267,7 +267,7 @@ TEST(FlightRecorder, TriggersInsideTheCoalescingWindowAreCountedNotFlushed) {
   EXPECT_EQ(second->coalesced, 3u);
   size_t traces = 0;
   for (const auto& entry : fs::directory_iterator(h.dir.path()))
-    traces += entry.path().extension() == ".tachyon" ? 1 : 0;
+    traces += entry.path().extension() == ".hotvane" ? 1 : 0;
   EXPECT_EQ(traces, 3u) << "fixture, the first trigger, the manual flush";
 }
 
@@ -276,7 +276,7 @@ TEST(FlightRecorder, StopWaitsForABackgroundFlushAndTheCaptureCompletes) {
   cfg.flushSettleMs = 300;  // the flush is still pending when stop arrives
   FlightHarness h(cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("stopwait.tachyon", 64), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("stopwait.hotvane", 64), 10000)->ok);
   auto r = c.call(triggerRequest("late"), 10000);
   ASSERT_TRUE(r.ok());
   ASSERT_TRUE(r->ok);
@@ -290,8 +290,8 @@ TEST(FlightRecorder, TwentyFlushesOfARunningCaptureDoNotGrowDescriptorsOrDisk) {
   cfg.minRingBytes = 1 << 20;  // 1 MiB ring per process, 128 KiB segments
   FlightHarness h(cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("many.tachyon", 1), 10000)->ok);
-  const fs::path spoolDir = h.dir.path() / "many.tachyon.inst";
+  ASSERT_TRUE(c.call(h.startRequest("many.hotvane", 1), 10000)->ok);
+  const fs::path spoolDir = h.dir.path() / "many.hotvane.inst";
 
   constexpr uint32_t kPid = 77;
   const std::string address = h.hello(c, kPid);
@@ -358,7 +358,7 @@ TEST(FlightRecorder, TwentyFlushesOfARunningCaptureDoNotGrowDescriptorsOrDisk) {
     if (i == 1) fdsAfterFirst = openFds();
     maxSpool = std::max(maxSpool, spoolBytes());
   }
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   EXPECT_LE(openFds(), fdsAfterFirst + 2) << "descriptors grew over " << kFlushes << " flushes";
 #else
   (void)fdsAfterFirst;
@@ -372,7 +372,7 @@ TEST(FlightRecorder, TheRingKeepsTheNewestInstrumentationForTheFinalTraceToo) {
   cfg.minRingBytes = 1 << 20;
   FlightHarness h(cfg);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("final.tachyon", 1), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("final.hotvane", 1), 10000)->ok);
   constexpr uint32_t kPid = 78;
   RawClient sdk;
   ASSERT_TRUE(sdk.connect(h.hello(c, kPid)));
@@ -393,7 +393,7 @@ TEST(FlightRecorder, TheRingKeepsTheNewestInstrumentationForTheFinalTraceToo) {
   const uint64_t lastBegin = ts - 8;
   sdk.close();
   h.stopAndWait(c);
-  auto reader = trace::TraceReader::open(h.dir.path() / "final.tachyon");
+  auto reader = trace::TraceReader::open(h.dir.path() / "final.hotvane");
   ASSERT_TRUE(reader.ok());
   const auto scopes = reader->readScopeEvents().value();
   ASSERT_FALSE(scopes.empty());
@@ -405,4 +405,4 @@ TEST(FlightRecorder, TheRingKeepsTheNewestInstrumentationForTheFinalTraceToo) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

@@ -19,7 +19,7 @@
 #include <mutex>
 #include <set>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -86,7 +86,7 @@ class BackendTest : public ::testing::Test {
     o.mode = CaptureMode::Launch;
     o.exe = exe;
     o.args = std::move(args);
-    o.outPath = m_dir.path() / "capture.tachyon";
+    o.outPath = m_dir.path() / "capture.hotvane";
     o.samplingHz = 8000;
     return o;
   }
@@ -594,7 +594,7 @@ TEST_F(BackendTest, AttachOpensEveryThreadAndSurvivesTheProcessGoingAway) {
   CaptureOptions o;
   o.mode = CaptureMode::Attach;
   o.pid = 500;
-  o.outPath = m_dir.path() / "attach.tachyon";
+  o.outPath = m_dir.path() / "attach.hotvane";
   ASSERT_TRUE(backend->start(o).ok());
   EXPECT_EQ(backend->rootPid(), 500u);
   std::set<int> tids;
@@ -649,7 +649,7 @@ TEST_F(BackendTest, PerThreadAttachChecksDescriptorsAgainstTheLimit) {
   CaptureOptions o;
   o.mode = CaptureMode::Attach;
   o.pid = 600;
-  o.outPath = m_dir.path() / "wide.tachyon";
+  o.outPath = m_dir.path() / "wide.hotvane";
 
   // Run in a child so the lowered limits cannot leak into the other tests (the hard limit cannot be raised
   // again without privileges).
@@ -705,7 +705,7 @@ TEST_F(BackendTest, AttachToAGoneProcessFailsWithNotFound) {
   CaptureOptions o;
   o.mode = CaptureMode::Attach;
   o.pid = 777;
-  o.outPath = m_dir.path() / "a.tachyon";
+  o.outPath = m_dir.path() / "a.hotvane";
   EXPECT_EQ(backend->start(o).error().code, ErrorCode::NotFound);
   EXPECT_EQ(backend->state(), CaptureState::Idle);
 }
@@ -766,7 +766,7 @@ TEST_F(BackendTest, CircularFlushWritesTheWindowAndStartsOver) {
 
   auto flushed = backend->flush("hitch-1", 0);
   ASSERT_TRUE(flushed.ok()) << flushed.error().toString();
-  EXPECT_EQ(flushed->tracePath, m_dir.path() / "hitch-1.tachyon");
+  EXPECT_EQ(flushed->tracePath, m_dir.path() / "hitch-1.hotvane");
   EXPECT_TRUE(fs::exists(flushed->rawPath));
   EXPECT_EQ(backend->state(), CaptureState::Capturing) << "a flush does not stop the capture";
   auto one = model::TraceModel::load(flushed->tracePath);
@@ -813,4 +813,4 @@ TEST_F(BackendTest, CircularFlushWritesTheWindowAndStartsOver) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

@@ -34,9 +34,9 @@
 #include <time.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 
 namespace {
 
@@ -190,7 +190,7 @@ void replicateThreads(model::TraceModel& m, size_t rows) {
 
 // A fixture on 64 rows with thread states: the sampled part of every frame.
 std::shared_ptr<model::TraceModel> loadBase(const char* fixture) {
-  auto loaded = model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / fixture);
+  auto loaded = model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / fixture);
   EXPECT_TRUE(loaded.ok());
   auto m = std::make_shared<model::TraceModel>(std::move(*loaded));
   EXPECT_TRUE(analysis::buildThreadStates(*m).ok());
@@ -266,7 +266,7 @@ struct Scenario {
 void run(const Scenario& sc) {
   ImGuiHeadless imgui;
   std::shared_ptr<const model::TraceModel> model = sc.model;
-  Document doc("perf.tachyon", model);
+  Document doc("perf.hotvane", model);
   SelectionBus bus;
   PanelContext context;
   context.document = &doc;
@@ -302,7 +302,7 @@ void run(const Scenario& sc) {
 }  // namespace
 
 TEST(InstPerf, ScopeLanesOnAMillionScopesAt64Rows) {
-  auto m = loadBase("medium.tachyon");
+  auto m = loadBase("medium.hotvane");
   auto paired = syntheticScopes(*m, 15625);
   uint64_t total = 0;
   for (const auto& v : paired->byThread) total += v.size();
@@ -321,13 +321,13 @@ TEST(InstPerf, ScopeLanesOnAMillionScopesAt64Rows) {
 }
 
 TEST(InstPerf, ScopesAndFibersFixturesAt64Rows) {
-  for (const char* fixture : {"scopes.tachyon", "fibers.tachyon"}) {
-    auto loaded = model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / fixture);
+  for (const char* fixture : {"scopes.hotvane", "fibers.hotvane"}) {
+    auto loaded = model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / fixture);
     ASSERT_TRUE(loaded.ok());
     auto m = std::make_shared<model::TraceModel>(std::move(*loaded));
     ASSERT_TRUE(analysis::buildThreadStates(*m).ok());
     const size_t base = m->threads.size();
-    const bool fibers = std::string(fixture) == "fibers.tachyon";
+    const bool fibers = std::string(fixture) == "fibers.hotvane";
     std::shared_ptr<ScopeLaneSet> set;
     if (fibers) {
       auto paired = analysis::pairScopesByFiber(*m);
@@ -365,7 +365,7 @@ TEST(InstPerf, ScopesAndFibersFixturesAt64Rows) {
 }
 
 TEST(InstPerf, FrameStripWith100kFrames) {
-  auto m = loadBase("medium.tachyon");
+  auto m = loadBase("medium.hotvane");
   m->frameMarks.push_back(model::FrameMark{m->header.start_ts, ThreadIdx(0), m->strings.intern("Frame"), 0});
   auto data = std::make_shared<FrameGraphData>();
   const uint64_t total = m->header.end_ts - m->header.start_ts;
@@ -405,7 +405,7 @@ TEST(InstPerf, FrameStripWith100kFrames) {
 }
 
 TEST(InstPerf, PlotLaneWith10MSamplesAndAMarkersLane) {
-  auto m = loadBase("medium.tachyon");
+  auto m = loadBase("medium.hotvane");
   const uint64_t total = m->header.end_ts - m->header.start_ts;
   model::PlotSeries p;
   p.name = m->strings.intern("frame_ms");

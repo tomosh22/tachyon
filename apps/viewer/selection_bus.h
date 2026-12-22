@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // The frame options (AggregationOptions subset) under which a subtree path's keys were taken: inline keys
 // only exist with inline expansion, kernel keys depend on the kernel handling and scope keys on blending. A
@@ -201,4 +201,4 @@ class SelectionBus {
   uint64_t m_nextSerial = 1;  // survives clear() so a new request never repeats an old serial
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

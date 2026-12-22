@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace tachyon::disasm {
+namespace hotvane::disasm {
 
 namespace {
 
@@ -87,4 +87,4 @@ std::vector<Instruction> disassemble(std::span<const uint8_t> bytes, uint64_t ba
   return out;
 }
 
-}  // namespace tachyon::disasm
+}  // namespace hotvane::disasm

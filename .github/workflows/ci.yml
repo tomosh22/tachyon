@@ -16,13 +16,16 @@ concurrency:
 # What a package says about its publisher: repository variables (Settings > Secrets and variables > Actions).
 env:
   PRODUCT_ARGS: >-
-    -DTACHYON_REQUIRE_DOCS=ON
-    "-DTACHYON_VENDOR=${{ vars.TACHYON_VENDOR || 'Tachyon' }}"
-    "-DTACHYON_SUPPORT_CONTACT=${{ vars.TACHYON_SUPPORT_CONTACT }}"
+    -DHOTVANE_REQUIRE_DOCS=ON
+    "-DHOTVANE_VENDOR=${{ vars.HOTVANE_VENDOR || 'Hotvane' }}"
+    "-DHOTVANE_SUPPORT_CONTACT=${{ vars.HOTVANE_SUPPORT_CONTACT }}"
 
 jobs:
   linux:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: /home/runner/hotvane
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +34,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+      # The folder's name ends up in the debug information that is packaged, so it does not depend on the repository's.
+      - name: Copy the tree to the build folder
+        working-directory: ${{ github.workspace }}
+        run: git clone --quiet . /home/runner/hotvane
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -41,7 +48,7 @@ jobs:
           sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
       - uses: actions/cache@v4
         with:
-          path: build/_deps
+          path: /home/runner/hotvane/build/_deps
           key: deps-${{ runner.os }}-${{ hashFiles('cmake/dependencies.cmake') }}
       - name: Configure
         run: |
@@ -83,32 +90,39 @@ jobs:
         if: matrix.preset == 'linux-release'
         with:
           name: packages-linux
-          path: build/linux-release/packages
+          path: /home/runner/hotvane/build/linux-release/packages
       - name: Collect the debug information of this build
         if: matrix.preset == 'linux-release'
         run: |
           mkdir symbols
           for p in agent cli report viewer; do
-            objcopy --only-keep-debug --compress-debug-sections build/linux-release/bin/tachyon-$p symbols/tachyon-$p.debug
+            objcopy --only-keep-debug --compress-debug-sections build/linux-release/bin/hotvane-$p symbols/hotvane-$p.debug
           done
       - uses: actions/upload-artifact@v4
         if: matrix.preset == 'linux-release'
         with:
           name: symbols-linux
-          path: symbols
+          path: /home/runner/hotvane/symbols
 
   windows:
     runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: D:/hotvane
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
+      # The folder's name ends up in the debug information that is packaged, so it does not depend on the repository's.
+      - name: Copy the tree to the build folder
+        working-directory: ${{ github.workspace }}
+        run: git clone --quiet . D:/hotvane
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
       - uses: actions/cache@v4
         with:
-          path: build/_deps
+          path: D:/hotvane/build/_deps
           key: deps-${{ runner.os }}-${{ hashFiles('cmake/dependencies.cmake') }}
       - name: Configure
         shell: bash
@@ -121,21 +135,21 @@ jobs:
         run: cmake --build --preset windows-release
       - name: Test
         run: ctest --preset windows-release
-      # Signing is off until the repository variable TACHYON_SIGN_COMMAND is set: a PowerShell command line that gets the
-      # files to sign appended. It can use $env:TACHYON_SIGN_SECRET.
+      # Signing is off until the repository variable HOTVANE_SIGN_COMMAND is set: a PowerShell command line that gets the
+      # files to sign appended. It can use $env:HOTVANE_SIGN_SECRET.
       - name: Sign the programs
-        if: vars.TACHYON_SIGN_COMMAND != ''
-        env: { TACHYON_SIGN_SECRET: "${{ secrets.TACHYON_SIGN_SECRET }}", SIGN: "${{ vars.TACHYON_SIGN_COMMAND }}" }
-        run: packaging/windows/sign.ps1 build/windows-release/bin/tachyon-*.exe
+        if: vars.HOTVANE_SIGN_COMMAND != ''
+        env: { HOTVANE_SIGN_SECRET: "${{ secrets.HOTVANE_SIGN_SECRET }}", SIGN: "${{ vars.HOTVANE_SIGN_COMMAND }}" }
+        run: packaging/windows/sign.ps1 build/windows-release/bin/hotvane-*.exe
       - name: Package
         shell: bash
         # Not "cpack": Chocolatey puts a program of that name first in PATH.
         run: |
           cmake --build --preset windows-release --target package
-          mkdir packages && mv build/windows-release/tachyon-*-windows-x64.{exe,zip} packages/
+          mkdir packages && mv build/windows-release/hotvane-*-windows-x64.{exe,zip} packages/
       - name: Sign the installer
-        if: vars.TACHYON_SIGN_COMMAND != ''
-        env: { TACHYON_SIGN_SECRET: "${{ secrets.TACHYON_SIGN_SECRET }}", SIGN: "${{ vars.TACHYON_SIGN_COMMAND }}" }
+        if: vars.HOTVANE_SIGN_COMMAND != ''
+        env: { HOTVANE_SIGN_SECRET: "${{ secrets.HOTVANE_SIGN_SECRET }}", SIGN: "${{ vars.HOTVANE_SIGN_COMMAND }}" }
         run: packaging/windows/sign.ps1 packages/*.exe
       - name: Install and use the package
         run: |
@@ -145,8 +159,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: packages-windows
-          path: packages
+          path: D:/hotvane/packages
       - uses: actions/upload-artifact@v4
         with:
           name: symbols-windows
-          path: build/windows-release/bin/tachyon-*.pdb
+          path: D:/hotvane/build/windows-release/bin/hotvane-*.pdb

@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 using namespace live_wire;
@@ -155,4 +155,4 @@ TEST(LiveModelPerf, WindowTrimmingKeepsMemoryFlatAndApplyFast) {
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

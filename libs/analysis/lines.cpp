@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 namespace detail {
 
@@ -335,4 +335,4 @@ Result<std::vector<LineAgg>> linesForFunction(const QueryContext& ctx, const Fil
   return std::vector<LineAgg>(**r);
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

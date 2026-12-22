@@ -13,7 +13,7 @@
 #include <map>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -147,7 +147,7 @@ struct Env {
     static int counter = 0;
     const auto path =
         std::filesystem::temp_directory_path() /
-        ("tachyon-dwarf-synth-" + std::to_string(::getpid()) + "-" + std::to_string(counter++) + ".elf");
+        ("hotvane-dwarf-synth-" + std::to_string(::getpid()) + "-" + std::to_string(counter++) + ".elf");
     writeSyntheticElf(path, syntheticBias);
     init(path, setup);
     std::filesystem::remove(path);
@@ -397,7 +397,7 @@ TEST(DwarfProviderLogic, LoadErrorsAreMapped) {
     EXPECT_EQ(p.load(model::Module{}, "/no/such/file").error().code, ErrorCode::NotFound);
   }
   {  // Not an ELF file.
-    const auto text = std::filesystem::temp_directory_path() / "tachyon-dwarf-notelf.txt";
+    const auto text = std::filesystem::temp_directory_path() / "hotvane-dwarf-notelf.txt";
     {
       std::ofstream out(text);
       out << "hello";
@@ -530,7 +530,7 @@ TEST(DwarfServiceIntegration, WrongBuildIdIsNotFoundAndJsonStillWorks) {
   EXPECT_EQ(m.modules[0].state, model::SymbolState::NotFound);
 
   // A file that is neither ELF nor JSON gets no provider (Failed).
-  const auto junk = std::filesystem::temp_directory_path() / "tachyon-dwarf-junk.bin";
+  const auto junk = std::filesystem::temp_directory_path() / "hotvane-dwarf-junk.bin";
   {
     std::ofstream out(junk);
     out << "junk";
@@ -607,4 +607,4 @@ TEST(DwarfProviderLogic, SourceNameIsPreferredOverTheLinkageName) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

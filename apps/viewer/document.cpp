@@ -5,7 +5,7 @@
 #include <atomic>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 std::atomic<int> g_alive{0};
@@ -37,4 +37,4 @@ uint64_t Document::totalSamples() const {
   return total;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

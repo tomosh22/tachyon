@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct SessionExplorerHost {
   Settings* settings = nullptr;
@@ -101,4 +101,4 @@ class SessionExplorerPanel final : public IPanel {
 // Thread-safe: factory.
 std::unique_ptr<IPanel> makeSessionExplorerPanel(SessionExplorerHost host);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -8,7 +8,7 @@
 #include <fstream>
 #include <map>
 
-using namespace tachyon::viewer;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
@@ -16,7 +16,7 @@ namespace {
 class SettingsTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "viewer_settings_test" /
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "viewer_settings_test" /
             ::testing::UnitTest::GetInstance()->current_test_info()->name();
     fs::remove_all(m_dir);
     fs::create_directories(m_dir);
@@ -37,8 +37,8 @@ TEST_F(SettingsTest, RoundTrip) {
   s.sourcePathMappings = {{"C:/build/src", "/home/me/src"}, {"D:/x", "/y"}};
   s.theme = ThemeKind::Light;
   s.uiScale = 1.5f;
-  s.addRecentFile("/a.tachyon");
-  s.addRecentFile("/b.tachyon");
+  s.addRecentFile("/a.hotvane");
+  s.addRecentFile("/b.hotvane");
 
   const fs::path file = m_dir / "nested" / "settings.json";  // parent directory is created
   ASSERT_TRUE(s.save(file).ok());
@@ -62,11 +62,11 @@ TEST_F(SettingsTest, CorruptFileFallsBackToDefaults) {
 
 TEST_F(SettingsTest, MissingFieldsAreDefaulted) {
   const fs::path file = m_dir / "settings.json";
-  write(file, R"({"theme":"light","recentFiles":["x.tachyon"]})");
+  write(file, R"({"theme":"light","recentFiles":["x.hotvane"]})");
   const Settings s = Settings::load(file);
   Settings expected;
   expected.theme = ThemeKind::Light;
-  expected.recentFiles = {"x.tachyon"};
+  expected.recentFiles = {"x.hotvane"};
   expected.layoutVersion = 0;  // WP-67e: a file without the key predates the versioned default layout
   EXPECT_EQ(s, expected);
 }
@@ -116,9 +116,9 @@ TEST(ConfigDir, FollowsPlatformConventions) {
     };
   };
   EXPECT_EQ(configDirFromEnv(env({{"XDG_CONFIG_HOME", "/xdg"}, {"HOME", "/home/u"}}), false),
-            fs::path("/xdg") / "tachyon");
-  EXPECT_EQ(configDirFromEnv(env({{"HOME", "/home/u"}}), false), fs::path("/home/u") / ".config" / "tachyon");
+            fs::path("/xdg") / "hotvane");
+  EXPECT_EQ(configDirFromEnv(env({{"HOME", "/home/u"}}), false), fs::path("/home/u") / ".config" / "hotvane");
   EXPECT_EQ(configDirFromEnv(env({}), false), fs::path());
-  EXPECT_EQ(configDirFromEnv(env({{"APPDATA", "/ad"}}), true), fs::path("/ad") / "Tachyon");
+  EXPECT_EQ(configDirFromEnv(env({{"APPDATA", "/ad"}}), true), fs::path("/ad") / "Hotvane");
   EXPECT_EQ(configDirFromEnv(env({}), true), fs::path());
 }

@@ -4,8 +4,8 @@
 #include "etw_stats.h"
 #include "test_util.h"
 
-using namespace tachyon::etlstat;
-using namespace tachyon::etlstat::testing;
+using namespace hotvane::etlstat;
+using namespace hotvane::etlstat::testing;
 
 namespace {
 
@@ -209,7 +209,7 @@ TEST(Stats, DetectsSetNameEvents) {
 }
 
 TEST(Stats, SyntheticFixtureEndToEnd) {
-  auto events = loadHexEventFile(std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
+  auto events = loadHexEventFile(std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents");
   ASSERT_TRUE(events.ok()) << events.error().toString();
   StatsAccumulator acc;
   for (const HexEvent& e : *events) acc.add(e.view());

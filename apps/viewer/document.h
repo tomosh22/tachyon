@@ -9,7 +9,7 @@
 #include <memory>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class AnalysisContext;  // analysis_context.h
 
@@ -109,4 +109,4 @@ class Document {
   std::unique_ptr<AnalysisContext> m_analysis;  // last: destroyed first (cancels and waits for its queries)
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

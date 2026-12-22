@@ -4,10 +4,10 @@
 
 #include <cstdlib>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 void addSessionEnvironment(StartRequest& request) {
-#if TACHYON_PLATFORM_LINUX
+#if HOTVANE_PLATFORM_LINUX
   if (request.mode != capture::CaptureMode::Launch) return;
   for (const char* name :
        {"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE",
@@ -19,4 +19,4 @@ void addSessionEnvironment(StartRequest& request) {
 #endif
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

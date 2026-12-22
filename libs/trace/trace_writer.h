@@ -1,4 +1,4 @@
-// Streaming writer for .tachyon trace files.
+// Streaming writer for .hotvane trace files.
 #pragma once
 
 #include "core/result.h"
@@ -12,7 +12,7 @@
 #include <span>
 #include <string_view>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 // Intern tables (strings, frames, callstack nodes) are global across the file. Pending table entries are
 // flushed as Strings/Frames/CallstackNodes chunks before every chunk written by an append(), and by finish().
@@ -96,4 +96,4 @@ class TraceWriter {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

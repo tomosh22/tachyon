@@ -16,7 +16,7 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -38,7 +38,7 @@ constexpr uint32_t kWaiter = 101;
 constexpr uint32_t kOther = 200;  // another process
 
 fs::path fixture(const std::string& name) {
-  return fs::path(TACHYON_FIXTURE_DIR) / "perf" / "sched" / name;
+  return fs::path(HOTVANE_FIXTURE_DIR) / "perf" / "sched" / name;
 }
 
 std::string readText(const fs::path& p) {
@@ -103,7 +103,7 @@ class SchedSpool {
   RecordBuilder& meta(uint32_t ring = 0) { return builder(m_meta, ring); }
   RecordBuilder& data(uint32_t ring = 0) { return builder(m_data, ring); }
   SessionInfo& info() { return m_info; }
-  fs::path out() const { return m_dir.path() / "out.tachyon"; }
+  fs::path out() const { return m_dir.path() / "out.hotvane"; }
   const fs::path& dir() const { return m_dir.path(); }
 
   // The target process 100 with the threads 100 and 101, and an unrelated process 200 with thread 200.
@@ -916,4 +916,4 @@ TEST(SchedConvert, MoreThanAHundredUnattributedRecordsStayAWarning) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

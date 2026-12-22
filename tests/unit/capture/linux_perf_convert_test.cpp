@@ -1,4 +1,4 @@
-// WP-70: spool to .tachyon conversion from synthetic record streams: modules and the ELF base rule, callchain
+// WP-70: spool to .hotvane conversion from synthetic record streams: modules and the ELF base rule, callchain
 // handling, process and thread tables, target selection, lost / throttle accounting, ordering.
 #include "capture/linux_perf/perf_converter.h"
 #include "linux_perf_test_util.h"
@@ -13,7 +13,7 @@
 #include <random>
 #include <set>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 namespace {
 
 namespace fs = std::filesystem;
@@ -66,7 +66,7 @@ class SpoolFixture {
     return *set;
   }
 
-  fs::path out() const { return m_dir.path() / "out.tachyon"; }
+  fs::path out() const { return m_dir.path() / "out.hotvane"; }
 
  private:
   TempDir m_dir;
@@ -470,7 +470,7 @@ TEST_F(ConvertTest, SystemModeKeepsEveryProcessButIdle) {
   EXPECT_EQ(l.info["mode"], "system");
 
   o.keepIdle = true;
-  auto withIdle = convertSpool(f.build(), f.dir() / "idle.tachyon", o);
+  auto withIdle = convertSpool(f.build(), f.dir() / "idle.hotvane", o);
   ASSERT_TRUE(withIdle.ok());
   EXPECT_EQ(withIdle->samplesWritten, 3u);
 }
@@ -492,14 +492,14 @@ TEST_F(ConvertTest, FollowChildrenAndFilter) {
 
   ConvertOptions follow = options(100);
   follow.followChildren = true;
-  auto all = convertSpool(f.build(), f.dir() / "all.tachyon", follow);
+  auto all = convertSpool(f.build(), f.dir() / "all.hotvane", follow);
   ASSERT_TRUE(all.ok());
   EXPECT_EQ(all->samplesWritten, 5u) << "no filter: every descendant";
 
   follow.childFilter = "helper-*";
-  auto filtered = convertSpool(f.build(), f.dir() / "filtered.tachyon", follow);
+  auto filtered = convertSpool(f.build(), f.dir() / "filtered.hotvane", follow);
   ASSERT_TRUE(filtered.ok());
-  Loaded l = load(f.dir() / "filtered.tachyon");
+  Loaded l = load(f.dir() / "filtered.hotvane");
   std::set<uint32_t> pids;
   for (const auto& t : l.threads) pids.insert(t.pid);
   EXPECT_EQ(pids, (std::set<uint32_t>{100, 110, 111}))
@@ -507,7 +507,7 @@ TEST_F(ConvertTest, FollowChildrenAndFilter) {
   EXPECT_EQ(filtered->samplesWritten, 3u);
 
   ConvertOptions nofollow = options(100);
-  auto only = convertSpool(f.build(), f.dir() / "only.tachyon", nofollow);
+  auto only = convertSpool(f.build(), f.dir() / "only.hotvane", nofollow);
   ASSERT_TRUE(only.ok());
   EXPECT_EQ(only->samplesWritten, 1u);
 }
@@ -712,4 +712,4 @@ TEST_F(ConvertTest, RejectsLayoutsItCannotOrder) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

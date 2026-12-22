@@ -6,7 +6,7 @@
 #include "symbols/json_symbol_provider.h"
 #include "viewer/timeline/timeline_panel.h"
 
-namespace tachyon::viewer::live_test {
+namespace hotvane::viewer::live_test {
 
 using namespace capture_test;
 
@@ -59,7 +59,7 @@ struct LiveRig {
   LiveRig(const std::string& tag, const std::string& fixtureName, double speed, AppOptions options)
       : dir(tag),
         addr(newAddress(tag)),
-        agent(addr, fixtureName.empty() ? fixture("tiny.tachyon") : fixture(fixtureName.c_str()), speed,
+        agent(addr, fixtureName.empty() ? fixture("tiny.hotvane") : fixture(fixtureName.c_str()), speed,
               dir.path()),
         h(std::move(options)) {
     configureCapture(h.app.settings(), addr, dir.path() / "captures");
@@ -114,4 +114,4 @@ struct LiveRig {
   ThreadsTimelinePanel* timeline = nullptr;
 };
 
-}  // namespace tachyon::viewer::live_test
+}  // namespace hotvane::viewer::live_test

@@ -18,8 +18,8 @@
 #include "testbed/platform.h"
 #include "testbed/work_kernel.h"
 
-using tachyon::testbed::burn;
-using tachyon::testbed::burnUntil;
+using hotvane::testbed::burn;
+using hotvane::testbed::burnUntil;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Workload functions. Global, unmangled, noinline: they are the "known answers" a profiler must find.
@@ -28,44 +28,44 @@ using tachyon::testbed::burnUntil;
 extern "C" {
 
 // spin
-TACHYON_NOINLINE uint64_t hot_a(uint64_t iterations, uint64_t state) {
+HOTVANE_NOINLINE uint64_t hot_a(uint64_t iterations, uint64_t state) {
   return burn<0xA1ull>(state, iterations);
 }
-TACHYON_NOINLINE uint64_t hot_b(uint64_t iterations, uint64_t state) {
+HOTVANE_NOINLINE uint64_t hot_b(uint64_t iterations, uint64_t state) {
   return burn<0xB2ull>(state, iterations);
 }
-TACHYON_NOINLINE uint64_t hot_c(uint64_t iterations, uint64_t state) {
+HOTVANE_NOINLINE uint64_t hot_c(uint64_t iterations, uint64_t state) {
   return burn<0xC3ull>(state, iterations);
 }
-TACHYON_NOINLINE uint64_t spin_rest(uint64_t iterations, uint64_t state) {
+HOTVANE_NOINLINE uint64_t spin_rest(uint64_t iterations, uint64_t state) {
   return burn<0xD4ull>(state, iterations);
 }
 
 // sleep
-TACHYON_NOINLINE uint64_t sleep_busy_work(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t sleep_busy_work(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0x51ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE void sleep_wait(uint64_t nanoseconds) {
+HOTVANE_NOINLINE void sleep_wait(uint64_t nanoseconds) {
   std::this_thread::sleep_for(std::chrono::nanoseconds(nanoseconds));
 }
 
 // lock
-TACHYON_NOINLINE void lock_wait(std::mutex* mutex) {
+HOTVANE_NOINLINE void lock_wait(std::mutex* mutex) {
   mutex->lock();
 }
-TACHYON_NOINLINE uint64_t lock_critical_section(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t lock_critical_section(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0x1C1ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t lock_outside_work(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t lock_outside_work(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0x1C2ull>(deadlineTsc, state);
 }
 
 // io
-TACHYON_NOINLINE uint64_t io_read_file(std::ifstream* file, char* buffer, uint64_t size) {
+HOTVANE_NOINLINE uint64_t io_read_file(std::ifstream* file, char* buffer, uint64_t size) {
   file->read(buffer, static_cast<std::streamsize>(size));
   return static_cast<uint64_t>(file->gcount());
 }
-TACHYON_NOINLINE uint64_t io_checksum(const char* buffer, uint64_t size, uint64_t state) {
+HOTVANE_NOINLINE uint64_t io_checksum(const char* buffer, uint64_t size, uint64_t state) {
   for (uint64_t i = 0; i + 8 <= size; i += 8) {
     uint64_t word;
     std::memcpy(&word, buffer + i, 8);
@@ -75,13 +75,13 @@ TACHYON_NOINLINE uint64_t io_checksum(const char* buffer, uint64_t size, uint64_
 }
 
 // recursion
-TACHYON_NOINLINE uint64_t recurse_leaf(uint64_t iterations, uint64_t state, uint64_t* leafTicks) {
-  const uint64_t t0 = tachyon::testbed::readTsc();
+HOTVANE_NOINLINE uint64_t recurse_leaf(uint64_t iterations, uint64_t state, uint64_t* leafTicks) {
+  const uint64_t t0 = hotvane::testbed::readTsc();
   state = burn<0xEC1ull>(state, iterations);
-  *leafTicks += tachyon::testbed::readTsc() - t0;
+  *leafTicks += hotvane::testbed::readTsc() - t0;
   return state;
 }
-TACHYON_NOINLINE uint64_t recurse_level(uint32_t depth, uint64_t iterations, uint64_t state,
+HOTVANE_NOINLINE uint64_t recurse_level(uint32_t depth, uint64_t iterations, uint64_t state,
                                         uint64_t* leafTicks) {
   const uint64_t result = depth <= 1 ? recurse_leaf(iterations, state, leafTicks)
                                      : recurse_level(depth - 1, iterations, state + depth, leafTicks);
@@ -90,41 +90,41 @@ TACHYON_NOINLINE uint64_t recurse_level(uint32_t depth, uint64_t iterations, uin
 }
 
 // jobs
-TACHYON_NOINLINE uint64_t job_execute(uint64_t iterations, uint64_t state) {
+HOTVANE_NOINLINE uint64_t job_execute(uint64_t iterations, uint64_t state) {
   return burn<0x10Bull>(state, iterations);
 }
 
 // frames
-TACHYON_NOINLINE uint64_t frame_update(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t frame_update(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF01ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t frame_render(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t frame_render(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF02ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t frame_hitch(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t frame_hitch(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF03ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE void frame_wait(uint64_t nanoseconds) {
+HOTVANE_NOINLINE void frame_wait(uint64_t nanoseconds) {
   std::this_thread::sleep_for(std::chrono::nanoseconds(nanoseconds));
 }
 
 // fibers: four distinct work functions, one per fiber, so each fiber is separately attributable by function.
-TACHYON_NOINLINE uint64_t fiber_work_0(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t fiber_work_0(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF1B0ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t fiber_work_1(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t fiber_work_1(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF1B1ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t fiber_work_2(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t fiber_work_2(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF1B2ull>(deadlineTsc, state);
 }
-TACHYON_NOINLINE uint64_t fiber_work_3(uint64_t deadlineTsc, uint64_t state) {
+HOTVANE_NOINLINE uint64_t fiber_work_3(uint64_t deadlineTsc, uint64_t state) {
   return burnUntil<0xF1B3ull>(deadlineTsc, state);
 }
 
 }  // extern "C"
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 namespace {
 
@@ -358,7 +358,7 @@ Result<ScenarioReport> runIo(const RunConfig& config, const Calibration& cal) {
   ScenarioReport report =
       beginReport("io", "One thread reading an 8 MiB temp file in 64 KiB chunks, looping.", config.durationS);
   const auto path = std::filesystem::temp_directory_path() /
-                    ("tachyon-testbed-io-" + std::to_string(currentThreadId()) + ".bin");
+                    ("hotvane-testbed-io-" + std::to_string(currentThreadId()) + ".bin");
   {
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     uint64_t x = 0x243F6A8885A308D3ull;
@@ -458,23 +458,23 @@ Result<ScenarioReport> runRecursion(const RunConfig& config, const Calibration& 
 // ---- inline
 // -----------------------------------------------------------------------------------------------------
 
-static TACHYON_FORCEINLINE uint64_t inline_a(uint64_t iterations, uint64_t state) {
+static HOTVANE_FORCEINLINE uint64_t inline_a(uint64_t iterations, uint64_t state) {
   return burn<0x1A1ull>(state, iterations);
 }
-static TACHYON_FORCEINLINE uint64_t inline_b(uint64_t iterations, uint64_t state) {
+static HOTVANE_FORCEINLINE uint64_t inline_b(uint64_t iterations, uint64_t state) {
   return burn<0x1B2ull>(state, iterations);
 }
-static TACHYON_FORCEINLINE uint64_t inline_c(uint64_t iterations, uint64_t state) {
+static HOTVANE_FORCEINLINE uint64_t inline_c(uint64_t iterations, uint64_t state) {
   return burn<0x1C3ull>(state, iterations);
 }
 
 }  // namespace
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed
 
 // The hot loop itself is a real (noinline) frame; inline_a/b/c are folded into it in optimized builds.
-extern "C" TACHYON_NOINLINE uint64_t inline_hot_loop(uint64_t deadlineTsc, const uint64_t* counts,
+extern "C" HOTVANE_NOINLINE uint64_t inline_hot_loop(uint64_t deadlineTsc, const uint64_t* counts,
                                                      uint64_t* ticks, uint64_t state) {
-  using namespace tachyon::testbed;
+  using namespace hotvane::testbed;
   uint64_t t = readTsc();
   while (t < deadlineTsc) {
     state = inline_a(counts[0], state);
@@ -493,7 +493,7 @@ extern "C" TACHYON_NOINLINE uint64_t inline_hot_loop(uint64_t deadlineTsc, const
   return state;
 }
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 namespace {
 
 Result<ScenarioReport> runInline(const RunConfig& config, const Calibration& cal) {
@@ -619,7 +619,7 @@ struct JobQueue {
 };
 
 // Blocks until a job is available (returns true) or the queue is stopped and drained (returns false).
-TACHYON_NOINLINE bool jobWait(JobQueue* queue) {
+HOTVANE_NOINLINE bool jobWait(JobQueue* queue) {
   std::unique_lock lock(queue->mutex);
   queue->cv.wait(lock, [&] { return queue->pending > 0 || queue->stop; });
   if (queue->pending == 0) return false;
@@ -924,4 +924,4 @@ Result<RunReport> runScenarios(const std::vector<std::string>& names, double tot
   return run;
 }
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

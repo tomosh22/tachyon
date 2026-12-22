@@ -1,24 +1,24 @@
 #include "core/version.h"
 
-#ifndef TACHYON_VERSION_STRING
-#error "TACHYON_VERSION_STRING must be defined by the build"
+#ifndef HOTVANE_VERSION_STRING
+#error "HOTVANE_VERSION_STRING must be defined by the build"
 #endif
-#ifndef TACHYON_GIT_REVISION
-#define TACHYON_GIT_REVISION "unknown"
+#ifndef HOTVANE_GIT_REVISION
+#define HOTVANE_GIT_REVISION "unknown"
 #endif
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 const char* versionString() {
-  return TACHYON_VERSION_STRING;
+  return HOTVANE_VERSION_STRING;
 }
 
 const char* gitRevision() {
-  return TACHYON_GIT_REVISION;
+  return HOTVANE_GIT_REVISION;
 }
 
 std::string versionLine(const char* program) {
   return std::string(program) + " " + versionString() + " (" + gitRevision() + ")";
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core

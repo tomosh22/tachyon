@@ -4,9 +4,9 @@
 
 #include "status_test_util.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 TEST(StatusToast, StacksUpToFiveAndDropsTheOldest) {
   double now = 100.0;
@@ -78,7 +78,7 @@ TEST(StatusToast, AppToastsAreDrawnStackedAndExpire) {
 
 TEST(StatusToast, FailedOpenRaisesAnErrorToast) {
   Harness h;
-  h.app.openFile(fixture("does-not-exist.tachyon"));
+  h.app.openFile(fixture("does-not-exist.hotvane"));
   ASSERT_TRUE(h.until([&] { return !h.app.loading(); }));
   ASSERT_EQ(h.app.toasts().toasts().size(), 1u);
   EXPECT_EQ(h.app.toasts().toasts()[0].level, ToastLevel::Error);

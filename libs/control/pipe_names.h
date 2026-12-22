@@ -7,17 +7,17 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // The agent's default pipe (pipe names are case-insensitive).
-inline constexpr std::string_view kDefaultWindowsAgentPipe = R"(\\.\pipe\tachyon-agent)";
+inline constexpr std::string_view kDefaultWindowsAgentPipe = R"(\\.\pipe\hotvane-agent)";
 
 // Longest full pipe name (including `\\.\pipe\`) Windows accepts.
 inline constexpr size_t kMaxWindowsPipeNameChars = 256;
 
 // Thread-safe. The instrumentation pipe of process `pid` for the agent listening on `agentAddress`: the
-// machine-wide `\\.\pipe\tachyon-inst-<pid>` for the default agent pipe, and
-// `<agentAddress>-tachyon-inst-<pid>` for any other, so agents on private pipes (concurrent test processes, a
+// machine-wide `\\.\pipe\hotvane-inst-<pid>` for the default agent pipe, and
+// `<agentAddress>-hotvane-inst-<pid>` for any other, so agents on private pipes (concurrent test processes, a
 // second agent) never collide on a pid.
 inline std::string windowsInstrumentationPipeName(std::string_view agentAddress, uint32_t pid) {
   const std::string suffix = std::to_string(pid);
@@ -31,8 +31,8 @@ inline std::string windowsInstrumentationPipeName(std::string_view agentAddress,
       }
     }
   }
-  if (isDefault) return R"(\\.\pipe\tachyon-inst-)" + suffix;
-  std::string name = std::string(agentAddress) + "-tachyon-inst-" + suffix;
+  if (isDefault) return R"(\\.\pipe\hotvane-inst-)" + suffix;
+  std::string name = std::string(agentAddress) + "-hotvane-inst-" + suffix;
   if (name.size() > kMaxWindowsPipeNameChars) {
     // Too long for a pipe name: a deterministic short name from a hash of the agent address (FNV-1a, 64 bit,
     // case-folded like the pipe namespace).
@@ -44,9 +44,9 @@ inline std::string windowsInstrumentationPipeName(std::string_view agentAddress,
     char hex[17];
     for (int i = 0; i < 16; ++i) hex[i] = "0123456789abcdef"[(h >> ((15 - i) * 4)) & 0xF];
     hex[16] = '\0';
-    name = std::string(R"(\\.\pipe\tachyon-inst-)") + hex + "-" + suffix;
+    name = std::string(R"(\\.\pipe\hotvane-inst-)") + hex + "-" + suffix;
   }
   return name;
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

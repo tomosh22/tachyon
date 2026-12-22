@@ -9,7 +9,7 @@
 
 #include "etw_stats.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 // Facts from the ETL logfile header (TRACE_LOGFILE_HEADER); `valid` is false for hex replays.
 struct TraceFileInfo {
@@ -70,4 +70,4 @@ std::string formatReportText(const StatsSnapshot& snapshot, const TraceFileInfo&
 std::string formatReportJson(const StatsSnapshot& snapshot, const TraceFileInfo& info, const Report& report,
                              const ReportOptions& options);
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

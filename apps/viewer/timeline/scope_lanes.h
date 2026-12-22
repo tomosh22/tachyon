@@ -37,7 +37,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 // Deeper scopes are not drawn (counted in ScopeLaneSet::droppedDeep); lines per lane and per row are capped
 // so a pathological nesting cannot make a row taller than a screen.
@@ -147,7 +147,7 @@ std::optional<TrackHit> hitTrack(const ScopeTrack& track, const PlotArea& area, 
 // ------------------------------------------------------------------------------
 
 inline constexpr Color32 kLockScopeColor = makeColor(200, 70, 60);
-// Thread-safe (pure). The fill of a scope: its colour (SDK TACHYON_MAKE_COLOR layout 0xRRGGBBAA); the default
+// Thread-safe (pure). The fill of a scope: its colour (SDK HOTVANE_MAKE_COLOR layout 0xRRGGBBAA); the default
 // colour (0xFFFFFFFF) is hashed from the id; lock waits (0x4C4F43FF) are kLockScopeColor.
 Color32 scopeColor(uint32_t rgba, StringIdx id);
 // Thread-safe (pure). "id [data]" or just "id" without data.
@@ -274,4 +274,4 @@ class ScopeLanesView {
   uint64_t m_candidatesDocument = ~0ull;
 };
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

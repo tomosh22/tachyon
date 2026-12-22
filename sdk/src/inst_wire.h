@@ -1,17 +1,17 @@
 // Instrumentation wire format (SDK -> agent / sidecar file). Header-only and dependency-free so that the
 // SDK runtime (WP-51), the agent ingestion (WP-52) and tests can all include it. Little-endian only. The
-// prose description is in inst_wire.md. A stream (agent pipe/socket or `.tachyon-inst` sidecar file) is a
+// prose description is in inst_wire.md. A stream (agent pipe/socket or `.hotvane-inst` sidecar file) is a
 // sequence of frames: FrameHeader followed by `byte_len` payload bytes. The first frame is StreamHeader.
 #pragma once
 
 #include <stddef.h>
 #include <stdint.h>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 constexpr uint32_t kWireVersion = 1;
-// "TINS" as little-endian bytes 'T','I','N','S'.
-constexpr uint32_t kStreamMagic = 0x534E4954u;
+// "HINS" as little-endian bytes 'H','I','N','S'.
+constexpr uint32_t kStreamMagic = 0x534E4948u;
 
 // Limits shared by writer and readers.
 constexpr uint32_t kMaxDataBytes = 4096;  // scope/marker data, string definitions (truncated, not rejected)
@@ -36,8 +36,8 @@ enum class Platform : uint32_t { Windows = 1, Linux = 2 };
 enum class FiberEventKind : uint8_t { Register = 0, Unregister = 1, SwitchBegin = 2, SwitchEnd = 3 };
 
 // ptr_key: low 48 bits are the string's pointer value, high 16 bits are a tag. Tag 0 = NUL-terminated string
-// (Tachyon_BeginEvent & co, length found with strlen on first use); tag L+1 = explicit-length variant with
-// length L (Tachyon_BeginEvent_N, L <= kMaxDataBytes). The same pointer used with two different lengths
+// (Hotvane_BeginEvent & co, length found with strlen on first use); tag L+1 = explicit-length variant with
+// length L (Hotvane_BeginEvent_N, L <= kMaxDataBytes). The same pointer used with two different lengths
 // therefore yields two distinct keys and two StringDef frames, so a key always maps to exactly one string.
 // Keys are opaque to readers; the agent remaps them to StringIdx at conversion.
 constexpr uint64_t kPtrKeyPointerMask = 0x0000FFFFFFFFFFFFull;
@@ -59,7 +59,7 @@ struct StreamHeaderPayload {
   uint32_t platform;  // Platform
   uint64_t clock_frequency_hz;
   uint64_t process_start_ts;  // trace-clock ticks when the SDK runtime started
-  uint32_t api_version;       // TACHYON_API_VERSION of the SDK
+  uint32_t api_version;       // HOTVANE_API_VERSION of the SDK
   uint32_t reserved;
 };
 
@@ -147,4 +147,4 @@ static_assert(sizeof(DroppedPayload) == 20, "wire layout");
 // Total on-the-wire size (header + payload) of the fixed-size frames.
 constexpr uint32_t kScopeEndFrameBytes = sizeof(FrameHeader) + sizeof(ScopeEndPayload);
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

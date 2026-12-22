@@ -8,19 +8,19 @@
 #include "core/platform.h"
 #include "core/time.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #include <intrin.h>
-#elif TACHYON_PLATFORM_LINUX
-#if TACHYON_ARCH_X64
+#elif HOTVANE_PLATFORM_LINUX
+#if HOTVANE_ARCH_X64
 #include <x86intrin.h>
 #endif
 #endif
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 // Thread-safe. Raw time-stamp counter (falls back to the trace clock on non-x64).
 inline uint64_t readTsc() {
-#if TACHYON_ARCH_X64
+#if HOTVANE_ARCH_X64
   return __rdtsc();
 #else
   return core::nowTicks();
@@ -66,4 +66,4 @@ class FiberGroup {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

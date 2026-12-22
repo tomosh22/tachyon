@@ -7,7 +7,7 @@
 #include <functional>
 #include <sstream>
 
-namespace tachyon::exporters {
+namespace hotvane::exporters {
 namespace {
 
 std::string write(const std::function<void(JsonWriter&)>& fn) {
@@ -119,4 +119,4 @@ TEST(JsonWriter, ReportsStreamFailure) {
 }
 
 }  // namespace
-}  // namespace tachyon::exporters
+}  // namespace hotvane::exporters

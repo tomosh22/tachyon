@@ -9,7 +9,7 @@
 #include <filesystem>
 #include <string>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -21,27 +21,27 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::control::testing_util {
+namespace hotvane::control::testing_util {
 
 inline unsigned long currentPid() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   return static_cast<unsigned long>(GetCurrentProcessId());
 #else
   return static_cast<unsigned long>(getpid());
 #endif
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 // A private (per test process) directory for socket files, removed when the process ends. The agent puts the
 // per-process instrumentation sockets next to its own socket, named after the hello pid only
-// (tachyon-inst-<pid>.sock, see instrumentationAddress), and the tests say hello with made-up pids (1234, 8,
+// (hotvane-inst-<pid>.sock, see instrumentationAddress), and the tests say hello with made-up pids (1234, 8,
 // ...): in a shared directory two test processes running at once (ctest -j) would fight over the same path.
 inline const std::filesystem::path& testSocketDir() {
   struct Dir {
     std::filesystem::path path;
     unsigned long owner = currentPid();
     Dir() {
-      path = "/tmp/tachyon-t-" + std::to_string(owner);
+      path = "/tmp/hotvane-t-" + std::to_string(owner);
       std::error_code ec;
       std::filesystem::remove_all(path, ec);  // left over from a crashed run with the same pid
       std::filesystem::create_directories(path, ec);
@@ -61,9 +61,9 @@ inline const std::filesystem::path& testSocketDir() {
 // (sun_path is short).
 inline std::string testAddress(const std::string& tag) {
   static std::atomic<int> counter{0};
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   const std::string suffix = std::to_string(currentPid()) + "-" + tag + "-" + std::to_string(counter++);
-  return R"(\\.\pipe\tachyon-test-)" + suffix;
+  return R"(\\.\pipe\hotvane-test-)" + suffix;
 #else
   return (testSocketDir() / (tag + "-" + std::to_string(counter++) + ".sock")).string();
 #endif
@@ -75,7 +75,7 @@ class TempDir {
   TempDir() {
     static std::atomic<int> counter{0};
     m_path = std::filesystem::temp_directory_path() /
-             ("tachyon_ctl_" + std::to_string(currentPid()) + "_" + std::to_string(counter++));
+             ("hotvane_ctl_" + std::to_string(currentPid()) + "_" + std::to_string(counter++));
     std::filesystem::remove_all(m_path);
     std::filesystem::create_directories(m_path);
   }
@@ -91,4 +91,4 @@ class TempDir {
   std::filesystem::path m_path;
 };
 
-}  // namespace tachyon::control::testing_util
+}  // namespace hotvane::control::testing_util

@@ -1,22 +1,22 @@
 #!/bin/sh
-# Lets the members of one group record with Tachyon without a password prompt.
+# Lets the members of one group record with Hotvane without a password prompt.
 #
 # The agent gets the file capabilities CAP_PERFMON and CAP_SYS_PTRACE. With them a user can observe every process
 # of the machine, so the agent is made executable for root and that group only. The group may also read
 # /sys/kernel/tracing, which describes the scheduler events that tell why a thread waits.
 set -eu
 
-group=tachyon
-state=/etc/tachyon-profiler/capture-group
-dropin=/etc/systemd/system/sys-kernel-tracing.mount.d/tachyon-profiler.conf
+group=hotvane
+state=/etc/hotvane/capture-group
+dropin=/etc/systemd/system/sys-kernel-tracing.mount.d/hotvane.conf
 here=$(dirname "$(readlink -f "$0")")
-agent=$here/tachyon-agent
+agent=$here/hotvane-agent
 
 usage() {
   cat <<EOF
-usage: sudo tachyon-enable-capture [--user NAME]   allow NAME (default: the user behind sudo) to record
-       sudo tachyon-enable-capture --reapply       set the permissions again (after an upgrade)
-       sudo tachyon-enable-capture --disable       back to the default: recording asks for a password
+usage: sudo hotvane-enable-capture [--user NAME]   allow NAME (default: the user behind sudo) to record
+       sudo hotvane-enable-capture --reapply       set the permissions again (after an upgrade)
+       sudo hotvane-enable-capture --disable       back to the default: recording asks for a password
 EOF
 }
 
@@ -38,7 +38,7 @@ share_tracefs() {
     systemctl daemon-reload || true
   fi
   if ! mount -o "remount,gid=$gid,mode=0750" /sys/kernel/tracing 2>/dev/null; then
-    echo "tachyon-enable-capture: could not share /sys/kernel/tracing; captures will not show why threads wait" >&2
+    echo "hotvane-enable-capture: could not share /sys/kernel/tracing; captures will not show why threads wait" >&2
   fi
 }
 
@@ -60,8 +60,8 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ "$(id -u)" = 0 ] || { echo "tachyon-enable-capture: run it with sudo" >&2; exit 1; }
-[ -f "$agent" ] || { echo "tachyon-enable-capture: $agent is missing" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "hotvane-enable-capture: run it with sudo" >&2; exit 1; }
+[ -f "$agent" ] || { echo "hotvane-enable-capture: $agent is missing" >&2; exit 1; }
 
 if [ "$mode" = disable ]; then
   setcap -r "$agent" 2>/dev/null || true
@@ -73,7 +73,7 @@ if [ "$mode" = disable ]; then
   exit 0
 fi
 
-command -v setcap >/dev/null || { echo "tachyon-enable-capture: setcap is missing (package libcap2-bin)" >&2; exit 1; }
+command -v setcap >/dev/null || { echo "hotvane-enable-capture: setcap is missing (package libcap2-bin)" >&2; exit 1; }
 
 if [ "$mode" = reapply ]; then
   [ -f "$state" ] || exit 0  # never enabled
@@ -84,14 +84,14 @@ if [ "$mode" = reapply ]; then
 fi
 
 if [ -z "$user" ] || [ "$user" = root ]; then
-  echo "tachyon-enable-capture: say who may record: --user NAME" >&2
+  echo "hotvane-enable-capture: say who may record: --user NAME" >&2
   exit 2
 fi
-id "$user" >/dev/null 2>&1 || { echo "tachyon-enable-capture: no such user: $user" >&2; exit 1; }
+id "$user" >/dev/null 2>&1 || { echo "hotvane-enable-capture: no such user: $user" >&2; exit 1; }
 getent group "$group" >/dev/null || groupadd --system "$group"
 usermod -a -G "$group" "$user"
 apply
 share_tracefs
 mkdir -p "$(dirname "$state")"
 echo "$group" > "$state"
-echo "$user can record with Tachyon after the next login (group '$group')."
+echo "$user can record with Hotvane after the next login (group '$group')."

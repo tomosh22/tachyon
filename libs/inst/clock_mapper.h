@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 class IClockMapper {
  public:
@@ -79,4 +79,4 @@ struct ClockContext {
 // else a scaled mapper. `note` (optional) receives a warning when the choice is a fallback.
 std::unique_ptr<IClockMapper> makeClockMapper(const ClockContext& context, std::string* note = nullptr);
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

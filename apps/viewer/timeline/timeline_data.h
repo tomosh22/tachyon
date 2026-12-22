@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 // Per-thread numbers for the row sort. Running ticks are the sum of the Running state intervals.
 struct ThreadSummary {
@@ -142,4 +142,4 @@ struct TooltipInput {
 // category, interval length, and the top function (strip) or the hovered span.
 std::vector<std::string> tooltipLines(const TooltipInput& input);
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

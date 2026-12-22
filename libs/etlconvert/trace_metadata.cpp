@@ -1,6 +1,6 @@
 #include "etlconvert/trace_metadata.h"
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 bool TraceMetadata::onProcess(const EtwEvent& event) {
   auto p = decodeProcess(event.payload, event.version);
@@ -110,4 +110,4 @@ const ThreadLife* TraceMetadata::lifeOf(uint32_t tid, uint64_t ts) const {
   return best != nullptr ? best : &m_threads[lives[0]];
 }
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

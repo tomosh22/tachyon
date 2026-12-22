@@ -32,7 +32,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -185,7 +185,7 @@ TEST(DiaPerf, ResolveOneMillionRvasWarmCache) {
   CallStats stats;
   auto opener = std::make_shared<TimingOpener>(realOpener, stats);
 
-  const fs::path binaryDir(TACHYON_BINARY_DIR);
+  const fs::path binaryDir(HOTVANE_BINARY_DIR);
   const fs::path cache = binaryDir / "dia_perf_symcache";
   SymbolLocatorConfig config;
   config.servers = {kMicrosoftServer};
@@ -198,8 +198,8 @@ TEST(DiaPerf, ResolveOneMillionRvasWarmCache) {
   wchar_t sysDir[MAX_PATH] = {};
   ASSERT_GT(GetSystemDirectoryW(sysDir, MAX_PATH), 0u);
   std::vector<PerfModule> modules(3);
-  modules[0].name = "tachyon-testbed.exe";
-  modules[0].image = fs::path(TACHYON_TESTBED_EXE);
+  modules[0].name = "hotvane-testbed.exe";
+  modules[0].image = fs::path(HOTVANE_TESTBED_EXE);
   modules[1].name = "ntdll.dll";
   modules[1].image = fs::path(sysDir) / "ntdll.dll";
   modules[2].name = "kernelbase.dll";
@@ -299,4 +299,4 @@ TEST(DiaPerf, ResolveOneMillionRvasWarmCache) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

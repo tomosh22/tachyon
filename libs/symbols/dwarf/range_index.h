@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct IndexedRange {
   uint64_t lo = 0;
@@ -69,4 +69,4 @@ class RangeIndex {
   std::vector<uint64_t> m_maxEnd;
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

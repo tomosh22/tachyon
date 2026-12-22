@@ -30,7 +30,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::symbols::testutil {
+namespace hotvane::symbols::testutil {
 
 #ifdef _WIN32
 using SocketHandle = SOCKET;
@@ -264,4 +264,4 @@ class MockHttpServer {
   std::atomic<int> m_maxConcurrent{0};
 };
 
-}  // namespace tachyon::symbols::testutil
+}  // namespace hotvane::symbols::testutil

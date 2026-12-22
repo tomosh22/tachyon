@@ -8,7 +8,7 @@
 #include <cstring>
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -22,9 +22,9 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::control {
+namespace hotvane::control {
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 namespace {
 
@@ -295,4 +295,4 @@ Result<std::string> SafeFile::sha256() const {
   return toHex(digest.data(), digest.size());
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

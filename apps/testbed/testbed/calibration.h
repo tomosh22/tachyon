@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 struct Calibration {
   uint64_t traceFrequencyHz = 0;  // core::ticksFrequency()
@@ -32,4 +32,4 @@ double tscToSeconds(const Calibration& cal, uint64_t tsc);
 std::vector<uint64_t> loopCountsForShares(std::span<const double> shares, uint64_t cycleTsc,
                                           double itersPerTsc);
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

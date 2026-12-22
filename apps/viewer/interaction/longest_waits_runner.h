@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 class LongestWaitsRunner {
  public:
@@ -45,4 +45,4 @@ class LongestWaitsRunner {
   JobQueue::JobId m_job = 0;
 };
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

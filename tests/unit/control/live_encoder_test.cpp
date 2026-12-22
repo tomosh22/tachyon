@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <map>
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using capture::LiveModule;
@@ -687,4 +687,4 @@ TEST(LiveKeyframe, LazyKeyframeOfALargeTableStaysWithinPieceLimits) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

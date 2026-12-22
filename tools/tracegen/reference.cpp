@@ -13,10 +13,10 @@
 #include <sstream>
 #include <unordered_map>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 using json = nlohmann::json;
-using namespace tachyon::trace;
+using namespace hotvane::trace;
 
 namespace {
 
@@ -363,9 +363,9 @@ Result<void> Reference::passSamples(TraceReader& r) {
   std::vector<std::byte> payload;
   for (const FooterRec c : std::vector<FooterRec>(r.chunks().begin(), r.chunks().end())) {
     if (c.type != static_cast<uint32_t>(ChunkType::Samples)) continue;
-    TACHYON_TRY(r.readChunk(c, payload));
+    HOTVANE_TRY(r.readChunk(c, payload));
     SampleBatch b;
-    TACHYON_TRY(TraceReader::decodeSamples(c, payload, b));
+    HOTVANE_TRY(TraceReader::decodeSamples(c, payload, b));
     for (size_t i = 0; i < b.size(); ++i) {
       const uint64_t ts = b.ts[i];
       const uint32_t tid = b.tid[i];
@@ -407,8 +407,8 @@ Result<void> Reference::passSamples(TraceReader& r) {
 }
 
 Result<void> Reference::passScopes(TraceReader& r) {
-  TACHYON_TRY_ASSIGN(auto scopeEvents, r.readScopeEvents());
-  TACHYON_TRY_ASSIGN(auto fiberEvents, r.readFiberEvents());
+  HOTVANE_TRY_ASSIGN(auto scopeEvents, r.readScopeEvents());
+  HOTVANE_TRY_ASSIGN(auto fiberEvents, r.readFiberEvents());
   m_t.nScopeEvents = scopeEvents.size();
   m_t.nFiberEvents = fiberEvents.size();
   struct Open {
@@ -545,7 +545,7 @@ void Reference::frames(const std::vector<FrameMarkRec>& marks) {
 }
 
 Result<void> Reference::plots(TraceReader& r) {
-  TACHYON_TRY_ASSIGN(auto recs, r.readPlotSamples());
+  HOTVANE_TRY_ASSIGN(auto recs, r.readPlotSamples());
   m_t.nPlots = recs.size();
   for (const PlotSampleRec& p : recs) {
     // Copy packed fields before use: they may be misaligned and must not be bound to references.
@@ -568,10 +568,10 @@ Result<void> Reference::plots(TraceReader& r) {
 }
 
 Result<Tally> Reference::run() {
-  TACHYON_TRY(loadSymbols());
-  TACHYON_TRY_ASSIGN(TraceReader reader, TraceReader::open(m_tpath));
+  HOTVANE_TRY(loadSymbols());
+  HOTVANE_TRY_ASSIGN(TraceReader reader, TraceReader::open(m_tpath));
   m_h = reader.header();
-  TACHYON_TRY_ASSIGN(std::string infoText, reader.readCaptureInfo());
+  HOTVANE_TRY_ASSIGN(std::string infoText, reader.readCaptureInfo());
   const json info = json::parse(infoText, nullptr, false);
   if (info.is_discarded() || !info.is_object())
     return makeError(ErrorCode::CorruptData, "bad CaptureInfo JSON");
@@ -597,29 +597,29 @@ Result<Tally> Reference::run() {
   m_t.blend = getBool(*tg, "blend", false);
   m_t.detail = getBool(*tg, "detail", false);
 
-  TACHYON_TRY_ASSIGN(m_strings, reader.readStrings());
-  TACHYON_TRY_ASSIGN(m_mods, reader.readModuleInfos());
-  TACHYON_TRY_ASSIGN(m_frames, reader.readFrames());
-  TACHYON_TRY_ASSIGN(m_nodes, reader.readCallstackNodes());
+  HOTVANE_TRY_ASSIGN(m_strings, reader.readStrings());
+  HOTVANE_TRY_ASSIGN(m_mods, reader.readModuleInfos());
+  HOTVANE_TRY_ASSIGN(m_frames, reader.readFrames());
+  HOTVANE_TRY_ASSIGN(m_nodes, reader.readCallstackNodes());
   if (m_sym.size() != m_mods.size())
     return makeError(ErrorCode::CorruptData, "symbols file / module table mismatch");
   for (size_t i = 0; i < m_mods.size(); ++i) m_t.modules.push_back({m_sym[i].name, m_mods[i].base});
 
-  TACHYON_TRY_ASSIGN(auto threads, reader.readThreads());
+  HOTVANE_TRY_ASSIGN(auto threads, reader.readThreads());
   for (const ThreadRec& t : threads) {
     m_t.threads[t.tid].name = std::string(m_strings.get(t.name));
     m_threads.try_emplace(t.tid).first->second.since = m_h.start_ts;
   }
-  TACHYON_TRY_ASSIGN(auto marks, reader.readFrameMarks());
+  HOTVANE_TRY_ASSIGN(auto marks, reader.readFrameMarks());
   m_needLog = m_t.blend || !marks.empty();
-  TACHYON_TRY(passStates(reader));
-  TACHYON_TRY(passSamples(reader));
-  TACHYON_TRY(passScopes(reader));
+  HOTVANE_TRY(passStates(reader));
+  HOTVANE_TRY(passSamples(reader));
+  HOTVANE_TRY(passScopes(reader));
   if (m_t.blend) blend();
   frames(marks);
-  TACHYON_TRY(plots(reader));
-  TACHYON_TRY_ASSIGN(auto markers, reader.readMarkers());
-  TACHYON_TRY_ASSIGN(auto renames, reader.readThreadNames());
+  HOTVANE_TRY(plots(reader));
+  HOTVANE_TRY_ASSIGN(auto markers, reader.readMarkers());
+  HOTVANE_TRY_ASSIGN(auto renames, reader.readThreadNames());
   m_t.nMarkers = markers.size();
   m_t.nThreadNames = renames.size();
   return std::move(m_t);
@@ -627,10 +627,10 @@ Result<Tally> Reference::run() {
 
 }  // namespace
 
-Result<Tally> computeReference(const std::filesystem::path& tachyonPath,
+Result<Tally> computeReference(const std::filesystem::path& hotvanePath,
                                const std::filesystem::path& symbolsPath) {
-  Reference ref(tachyonPath, symbolsPath);
+  Reference ref(hotvanePath, symbolsPath);
   return ref.run();
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

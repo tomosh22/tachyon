@@ -7,7 +7,7 @@
 
 #include <map>
 
-namespace tachyon::analysis::linetest {
+namespace hotvane::analysis::linetest {
 
 using model::ThreadState;
 using testutil::HandModel;
@@ -202,4 +202,4 @@ inline std::map<uint64_t, uint64_t> byRva(const std::vector<InstructionAgg>& v) 
   return m;
 }
 
-}  // namespace tachyon::analysis::linetest
+}  // namespace hotvane::analysis::linetest

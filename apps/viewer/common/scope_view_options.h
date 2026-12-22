@@ -10,7 +10,7 @@
 #include "viewer/panel.h"
 #include "viewer/selection_bus.h"
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 struct EffectiveScopeOptions {
   bool blendScopes = false;
@@ -35,4 +35,4 @@ EffectiveScopeOptions effectiveScopeOptions(const PanelContext& context);
 // Thread-safe: pure function. Copies the two flags into `options`.
 void applyScopeOptions(analysis::AggregationOptions& options, const EffectiveScopeOptions& scope);
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

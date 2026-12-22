@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct RecordLayout {
   uint64_t sampleType = kBackendSampleType;
@@ -185,4 +185,4 @@ class RecordBuilder {
   std::vector<uint8_t> m_bytes;
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

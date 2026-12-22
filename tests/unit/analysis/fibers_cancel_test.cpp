@@ -17,14 +17,14 @@
 #include <thread>
 
 #if defined(__SANITIZE_ADDRESS__)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #elif defined(__has_feature)
 #if __has_feature(address_sanitizer)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
 #endif
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using namespace std::chrono_literals;
@@ -37,7 +37,7 @@ using testutil::raiseFlag;
 using testutil::ScopeBuilder;
 
 // Budget 50 ms (200 ms under asan), asserted at 2x like the perf budgets.
-#ifdef TACHYON_TEST_ASAN
+#ifdef HOTVANE_TEST_ASAN
 constexpr double kBudgetMs = 2 * 200.0;
 #else
 constexpr double kBudgetMs = 2 * 50.0;
@@ -118,4 +118,4 @@ TEST(FiberCancel, CancelledPairingLeavesNothingBehindAndCanBeRepeated) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -21,7 +21,7 @@
 #include <ostream>
 #include <set>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 namespace {
 
@@ -41,7 +41,7 @@ struct ExportArgs {
 
 // Same shape as the other offline commands: a line on stderr and, with --json, one JSON error object.
 void fail(bool json, std::ostream& out, std::ostream& err, const char* code, const std::string& message) {
-  err << "tachyon-cli: " << message << "\n";
+  err << "hotvane-cli: " << message << "\n";
   if (json) {
     nlohmann::json j;
     j["ok"] = false;
@@ -119,7 +119,7 @@ std::string parseExportArgs(const std::vector<std::string>& args, ExportArgs& a)
       positional.push_back(arg);
     }
   }
-  if (positional.size() != 1) return "export expects exactly one TRACE.tachyon";
+  if (positional.size() != 1) return "export expects exactly one TRACE.hotvane";
   a.tracePath = positional[0];
   if (!a.haveFormat) return "export requires --format speedscope|chrome";
   if (a.outPath.empty()) return "export requires --out PATH";
@@ -143,12 +143,12 @@ fs::path defaultSymbolCacheDir() {
   };
 #ifdef _WIN32
   const std::string local = env("LOCALAPPDATA");
-  if (!local.empty()) return fs::path(local) / "Tachyon" / "symbols";
+  if (!local.empty()) return fs::path(local) / "Hotvane" / "symbols";
 #else
   const std::string xdg = env("XDG_CACHE_HOME");
-  if (!xdg.empty()) return fs::path(xdg) / "tachyon" / "symbols";
+  if (!xdg.empty()) return fs::path(xdg) / "hotvane" / "symbols";
   const std::string home = env("HOME");
-  if (!home.empty()) return fs::path(home) / ".cache" / "tachyon" / "symbols";
+  if (!home.empty()) return fs::path(home) / ".cache" / "hotvane" / "symbols";
 #endif
   return {};
 }
@@ -159,7 +159,7 @@ int runExport(const std::vector<std::string>& args, bool json, std::ostream& out
   ExportArgs a;
   if (const std::string e = parseExportArgs(args, a); !e.empty()) {
     fail(json, out, err, "EUSAGE", e);
-    err << "usage: tachyon-cli export TRACE.tachyon --format speedscope|chrome --out PATH [--threads "
+    err << "usage: hotvane-cli export TRACE.hotvane --format speedscope|chrome --out PATH [--threads "
            "TID,...]\n"
            "         [--from-ms X] [--to-ms Y] [--symbols PATH]... [--symbol-server URL]...\n";
     return kExitUsage;
@@ -215,7 +215,7 @@ int runExport(const std::vector<std::string>& args, bool json, std::ostream& out
     setup.sidecarFile.replace_extension(".symbols.json");
     for (const std::string& p : a.symbolPaths) setup.symbolPaths.emplace_back(p);
     for (const report::SymbolSetupProblem& p : report::setupSymbolService(service, setup))
-      err << "tachyon-cli: warning: "
+      err << "hotvane-cli: warning: "
           << (p.kind == report::SymbolSetupProblem::Kind::MissingPath ? p.path.string() + ": does not exist"
                                                                       : p.path.string() + ": " + p.detail)
           << "\n";
@@ -227,7 +227,7 @@ int runExport(const std::vector<std::string>& args, bool json, std::ostream& out
       if (s == model::SymbolState::NotFound || s == model::SymbolState::Failed) ++missing;
     }
     if (missing != 0)
-      err << "tachyon-cli: warning: no symbols for " << missing
+      err << "hotvane-cli: warning: no symbols for " << missing
           << " module(s); their frames are named module!0x<rva>\n";
   }
 
@@ -299,4 +299,4 @@ int runExport(const std::vector<std::string>& args, bool json, std::ostream& out
   return kExitOk;
 }
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

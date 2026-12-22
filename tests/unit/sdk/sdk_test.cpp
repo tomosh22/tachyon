@@ -7,8 +7,8 @@
 #include <string>
 #include <thread>
 
-#include <tachyon/tachyon.h>
-#include <tachyon/tachyon_loader.h>
+#include <hotvane/hotvane.h>
+#include <hotvane/hotvane_loader.h>
 
 #include "sdk_internal.h"
 
@@ -23,11 +23,11 @@ namespace {
 // noinline/noclone so it has a real frame. On MSVC (no labels-as-values) the test is skipped; see the WP-50
 // report.
 #if defined(__GNUC__) || defined(__clang__)
-#define TACHYON_TEST_HAS_LABELS 1
+#define HOTVANE_TEST_HAS_LABELS 1
 #if defined(__clang__)
-#define TACHYON_TEST_NOOPT __attribute__((noinline, optnone))
+#define HOTVANE_TEST_NOOPT __attribute__((noinline, optnone))
 #else
-#define TACHYON_TEST_NOOPT __attribute__((noinline, noclone, optimize("O0")))
+#define HOTVANE_TEST_NOOPT __attribute__((noinline, noclone, optimize("O0")))
 #endif
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
@@ -41,39 +41,39 @@ struct Bounds {
   const void* recorded;
 };
 
-TACHYON_TEST_NOOPT Bounds callRawBegin() {
+HOTVANE_TEST_NOOPT Bounds callRawBegin() {
   Bounds b{};
-  Tachyon_Internal_ResetThreadState();
+  Hotvane_Internal_ResetThreadState();
   b.lo = &&before;
 before:
-  Tachyon_BeginEvent("raw", "payload", TACHYON_DEFAULT_COLOR);
+  Hotvane_BeginEvent("raw", "payload", HOTVANE_DEFAULT_COLOR);
   b.hi = &&after;
 after:
-  b.recorded = Tachyon_Internal_LastBeginCaller();
-  (void)Tachyon_EndEvent();
+  b.recorded = Hotvane_Internal_LastBeginCaller();
+  (void)Hotvane_EndEvent();
   return b;
 }
 
-TACHYON_TEST_NOOPT Bounds callBeginN() {
+HOTVANE_TEST_NOOPT Bounds callBeginN() {
   Bounds b{};
-  Tachyon_Internal_ResetThreadState();
+  Hotvane_Internal_ResetThreadState();
   b.lo = &&before;
 before:
-  Tachyon_BeginEvent_N("rawN", 4, "xy", 2, TACHYON_DEFAULT_COLOR);
+  Hotvane_BeginEvent_N("rawN", 4, "xy", 2, HOTVANE_DEFAULT_COLOR);
   b.hi = &&after;
 after:
-  b.recorded = Tachyon_Internal_LastBeginCaller();
-  (void)Tachyon_EndEvent();
+  b.recorded = Hotvane_Internal_LastBeginCaller();
+  (void)Hotvane_EndEvent();
   return b;
 }
 
-TACHYON_TEST_NOOPT Bounds callScopeMacro() {
+HOTVANE_TEST_NOOPT Bounds callScopeMacro() {
   Bounds b{};
-  Tachyon_Internal_ResetThreadState();
+  Hotvane_Internal_ResetThreadState();
   b.lo = &&before;
 before: {
-  TACHYON_SCOPE("macro");
-  b.recorded = Tachyon_Internal_LastBeginCaller();
+  HOTVANE_SCOPE("macro");
+  b.recorded = Hotvane_Internal_LastBeginCaller();
   b.hi = &&after;
 }
 after:
@@ -109,112 +109,112 @@ TEST(SdkCallerAddress, SkippedWithoutLabelsAsValues) {
 
 // Each thread has an independent slot, and the caller address differs per call site.
 TEST(SdkCallerAddress, PerThreadSlots) {
-  Tachyon_Internal_ResetThreadState();
-  Tachyon_BeginEvent("main", nullptr, TACHYON_DEFAULT_COLOR);
-  const void* mainCaller = Tachyon_Internal_LastBeginCaller();
-  (void)Tachyon_EndEvent();
+  Hotvane_Internal_ResetThreadState();
+  Hotvane_BeginEvent("main", nullptr, HOTVANE_DEFAULT_COLOR);
+  const void* mainCaller = Hotvane_Internal_LastBeginCaller();
+  (void)Hotvane_EndEvent();
   const void* threadCaller = nullptr;
   const void* threadInitial = reinterpret_cast<const void*>(1);
   std::thread t([&] {
-    threadInitial = Tachyon_Internal_LastBeginCaller();
-    Tachyon_BeginEvent("thread", nullptr, TACHYON_DEFAULT_COLOR);
-    threadCaller = Tachyon_Internal_LastBeginCaller();
-    (void)Tachyon_EndEvent();
+    threadInitial = Hotvane_Internal_LastBeginCaller();
+    Hotvane_BeginEvent("thread", nullptr, HOTVANE_DEFAULT_COLOR);
+    threadCaller = Hotvane_Internal_LastBeginCaller();
+    (void)Hotvane_EndEvent();
   });
   t.join();
   EXPECT_EQ(threadInitial, nullptr);
   EXPECT_NE(threadCaller, nullptr);
   EXPECT_NE(threadCaller, mainCaller);
-  EXPECT_EQ(Tachyon_Internal_LastBeginCaller(), mainCaller);
+  EXPECT_EQ(Hotvane_Internal_LastBeginCaller(), mainCaller);
 }
 
 TEST(SdkBegin, DataIsCopiedAndTruncated) {
-  Tachyon_BeginEvent("d", "hello", 0x11223344u);
-  EXPECT_STREQ(Tachyon_Internal_LastBeginData(), "hello");
-  EXPECT_EQ(Tachyon_Internal_LastBeginColor(), 0x11223344u);
-  Tachyon_BeginEvent("d", nullptr, TACHYON_DEFAULT_COLOR);
-  EXPECT_STREQ(Tachyon_Internal_LastBeginData(), "");
+  Hotvane_BeginEvent("d", "hello", 0x11223344u);
+  EXPECT_STREQ(Hotvane_Internal_LastBeginData(), "hello");
+  EXPECT_EQ(Hotvane_Internal_LastBeginColor(), 0x11223344u);
+  Hotvane_BeginEvent("d", nullptr, HOTVANE_DEFAULT_COLOR);
+  EXPECT_STREQ(Hotvane_Internal_LastBeginData(), "");
   const std::string big(6000, 'x');
-  Tachyon_BeginEvent("d", big.c_str(), TACHYON_DEFAULT_COLOR);
-  EXPECT_EQ(std::strlen(Tachyon_Internal_LastBeginData()), 4096u);
-  Tachyon_BeginEvent_N("d", 1, big.data(), static_cast<uint16_t>(5000), TACHYON_DEFAULT_COLOR);
-  EXPECT_EQ(std::strlen(Tachyon_Internal_LastBeginData()), 4096u);
-  Tachyon_BeginEvent_N("d", 1, "abcdef", 3, TACHYON_DEFAULT_COLOR);
-  EXPECT_STREQ(Tachyon_Internal_LastBeginData(), "abc");
+  Hotvane_BeginEvent("d", big.c_str(), HOTVANE_DEFAULT_COLOR);
+  EXPECT_EQ(std::strlen(Hotvane_Internal_LastBeginData()), 4096u);
+  Hotvane_BeginEvent_N("d", 1, big.data(), static_cast<uint16_t>(5000), HOTVANE_DEFAULT_COLOR);
+  EXPECT_EQ(std::strlen(Hotvane_Internal_LastBeginData()), 4096u);
+  Hotvane_BeginEvent_N("d", 1, "abcdef", 3, HOTVANE_DEFAULT_COLOR);
+  EXPECT_STREQ(Hotvane_Internal_LastBeginData(), "abc");
 }
 
 TEST(SdkBegin, LockAcquireUsesHexAddressAndSentinel) {
   int lock = 0;
-  Tachyon_LockAcquireBegin(&lock, "lock");
+  Hotvane_LockAcquireBegin(&lock, "lock");
   char expected[40];
   std::snprintf(expected, sizeof(expected), "0x%llx",
                 static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(&lock)));
-  EXPECT_STREQ(Tachyon_Internal_LastBeginData(), expected);
-  EXPECT_EQ(Tachyon_Internal_LastBeginColor(), TACHYON_LOCK_COLOR_SENTINEL);
-  Tachyon_LockAcquireEnd(&lock);
-  Tachyon_LockAcquireBegin(nullptr, nullptr);
-  EXPECT_STREQ(Tachyon_Internal_LastBeginData(), "0x0");
+  EXPECT_STREQ(Hotvane_Internal_LastBeginData(), expected);
+  EXPECT_EQ(Hotvane_Internal_LastBeginColor(), HOTVANE_LOCK_COLOR_SENTINEL);
+  Hotvane_LockAcquireEnd(&lock);
+  Hotvane_LockAcquireBegin(nullptr, nullptr);
+  EXPECT_STREQ(Hotvane_Internal_LastBeginData(), "0x0");
 }
 
 TEST(SdkApi, StatusFunctions) {
-  EXPECT_EQ(Tachyon_IsConnected(), 0);
-  EXPECT_EQ(Tachyon_RequestFlush("why"), 0);
-  EXPECT_EQ(sizeof(TachyonSuppressTailCall), 24u);
-  EXPECT_EQ(sizeof(TachyonFunctions), 16 * sizeof(void*));
+  EXPECT_EQ(Hotvane_IsConnected(), 0);
+  EXPECT_EQ(Hotvane_RequestFlush("why"), 0);
+  EXPECT_EQ(sizeof(HotvaneSuppressTailCall), 24u);
+  EXPECT_EQ(sizeof(HotvaneFunctions), 16 * sizeof(void*));
 }
 
 TEST(SdkApi, GetApiVersionCheck) {
-  TachyonFunctions f;
+  HotvaneFunctions f;
   std::memset(&f, 0xAB, sizeof(f));
-  EXPECT_EQ(Tachyon_GetAPI(TACHYON_API_VERSION, &f), 1);
-  EXPECT_EQ(f.EndEvent, &Tachyon_EndEvent);
-  EXPECT_EQ(f.RequestFlush, &Tachyon_RequestFlush);
+  EXPECT_EQ(Hotvane_GetAPI(HOTVANE_API_VERSION, &f), 1);
+  EXPECT_EQ(f.EndEvent, &Hotvane_EndEvent);
+  EXPECT_EQ(f.RequestFlush, &Hotvane_RequestFlush);
   std::memset(&f, 0xAB, sizeof(f));
-  EXPECT_EQ(Tachyon_GetAPI(0x00020000, &f), 0);
-  TachyonFunctions zero;
+  EXPECT_EQ(Hotvane_GetAPI(0x00020000, &f), 0);
+  HotvaneFunctions zero;
   std::memset(&zero, 0, sizeof(zero));
   EXPECT_EQ(std::memcmp(&f, &zero, sizeof(f)), 0);
-  EXPECT_EQ(Tachyon_GetAPI(TACHYON_API_VERSION, nullptr), 0);
+  EXPECT_EQ(Hotvane_GetAPI(HOTVANE_API_VERSION, nullptr), 0);
 }
 
 TEST(SdkLoader, LoadsSharedLibrary) {
-  TachyonFunctions f;
+  HotvaneFunctions f;
   std::memset(&f, 0xAB, sizeof(f));
-  ASSERT_EQ(Tachyon_LoadFrom(TACHYON_TEST_SHARED_LIB, &f), 1);
+  ASSERT_EQ(Hotvane_LoadFrom(HOTVANE_TEST_SHARED_LIB, &f), 1);
   ASSERT_NE(f.BeginEvent, nullptr);
   ASSERT_NE(f.EndEvent, nullptr);
   // Every slot is populated.
   const void* const* slots = reinterpret_cast<const void* const*>(&f);
   for (size_t i = 0; i < sizeof(f) / sizeof(void*); ++i) EXPECT_NE(slots[i], nullptr) << "slot " << i;
   f.SetCurrentThreadName("loaded");
-  f.BeginEvent("x", "y", TACHYON_DEFAULT_COLOR);
+  f.BeginEvent("x", "y", HOTVANE_DEFAULT_COLOR);
   (void)f.EndEvent();
   EXPECT_EQ(f.IsConnected(), 0);
   EXPECT_EQ(f.RequestFlush("r"), 0);
   // The shared library has its own implementation, distinct from the static one linked into this test.
-  EXPECT_NE(reinterpret_cast<const void*>(f.BeginEvent), reinterpret_cast<const void*>(&Tachyon_BeginEvent));
+  EXPECT_NE(reinterpret_cast<const void*>(f.BeginEvent), reinterpret_cast<const void*>(&Hotvane_BeginEvent));
 }
 
 TEST(SdkLoader, FailureZeroesTable) {
-  TachyonFunctions f;
+  HotvaneFunctions f;
   std::memset(&f, 0xAB, sizeof(f));
-  TachyonFunctions zero;
+  HotvaneFunctions zero;
   std::memset(&zero, 0, sizeof(zero));
 
   // Missing file.
-  EXPECT_EQ(Tachyon_LoadFrom("/nonexistent/libnope.so", &f), 0);
+  EXPECT_EQ(Hotvane_LoadFrom("/nonexistent/libnope.so", &f), 0);
   EXPECT_EQ(std::memcmp(&f, &zero, sizeof(f)), 0);
 
-  // Existing library without the Tachyon_GetAPI symbol.
+  // Existing library without the Hotvane_GetAPI symbol.
   std::memset(&f, 0xAB, sizeof(f));
-  EXPECT_EQ(Tachyon_LoadFrom(TACHYON_TEST_NO_SYMBOL_LIB, &f), 0);
+  EXPECT_EQ(Hotvane_LoadFrom(HOTVANE_TEST_NO_SYMBOL_LIB, &f), 0);
   EXPECT_EQ(std::memcmp(&f, &zero, sizeof(f)), 0);
 
   // Null arguments.
   std::memset(&f, 0xAB, sizeof(f));
-  EXPECT_EQ(Tachyon_LoadFrom(nullptr, &f), 0);
+  EXPECT_EQ(Hotvane_LoadFrom(nullptr, &f), 0);
   EXPECT_EQ(std::memcmp(&f, &zero, sizeof(f)), 0);
-  EXPECT_EQ(Tachyon_LoadFrom(TACHYON_TEST_SHARED_LIB, nullptr), 0);
+  EXPECT_EQ(Hotvane_LoadFrom(HOTVANE_TEST_SHARED_LIB, nullptr), 0);
 }
 
 }  // namespace

@@ -2,7 +2,7 @@
 
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -16,9 +16,9 @@
 #include <mutex>
 #endif
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 namespace {
 // DbgHelp documents all of its functions as single-threaded. This lock is the one piece of process-wide state
 // of the DIA provider; it guards no data, only the call.
@@ -27,7 +27,7 @@ std::mutex g_dbghelpMutex;
 #endif
 
 std::string undecorateMsvc(std::string_view name) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   if (name.empty() || name[0] != '?') return std::string(name);
   const std::string copy(name);
   char out[2048];
@@ -43,4 +43,4 @@ std::string undecorateMsvc(std::string_view name) {
 #endif
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

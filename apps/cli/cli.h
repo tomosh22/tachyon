@@ -1,10 +1,10 @@
-// tachyon-cli: client for the agent control protocol (WP-10, extended by WP-13).
+// hotvane-cli: client for the agent control protocol (WP-10, extended by WP-13).
 //
-// Usage: tachyon-cli [--socket PATH | --pipe NAME | --agent ADDRESS] [--token-file FILE] [--json]
+// Usage: hotvane-cli [--socket PATH | --pipe NAME | --agent ADDRESS] [--token-file FILE] [--json]
 //                    [--timeout SECONDS] <command> [options]
 //
 //   ADDRESS: a socket path, a pipe name, or tcp://HOST:PORT for a remote agent (WP-61). A tcp:// agent
-//   needs the token: --token-file FILE or $TACHYON_AGENT_TOKEN_FILE (a file whose first line is the token;
+//   needs the token: --token-file FILE or $HOTVANE_AGENT_TOKEN_FILE (a file whose first line is the token;
 //   on POSIX it must not be readable by group or others). The channel is not encrypted.
 //
 //   status
@@ -12,18 +12,18 @@
 //   stop    [--wait]
 //   resume                          starts the recording of a launch parked with `start --no-start`
 //   flush   --name N --seconds S [--reason R]
-//             circular (flight recorder) captures only: writes the last S seconds to <out dir>/<N>.tachyon (N
+//             circular (flight recorder) captures only: writes the last S seconds to <out dir>/<N>.hotvane (N
 //             is made a safe file name and gets a -N suffix when it exists). `capture` prints the agent's
-//             `flushed` events (also those caused by Tachyon_RequestFlush) while it waits.
+//             `flushed` events (also those caused by Hotvane_RequestFlush) while it waits.
 //   cancel
-//   merge   TRACE.tachyon INST.tachyon-inst [--out PATH] [--clip] [--no-siblings] [--force]
+//   merge   TRACE.hotvane INST.hotvane-inst [--out PATH] [--clip] [--no-siblings] [--force]
 //             offline (no agent): merges the instrumentation stream of an SDK sidecar file, plus its numbered
 //             siblings <stem>.<n><ext> in numeric order, into the trace. Without --out the trace is replaced
 //             through a temporary file and an atomic rename; with --out the input is never touched. --clip
 //             drops records outside the trace window (default: keep them and extend the window). Unbalanced
 //             scopes, dropped records and similar are printed as warnings on stderr (the exit code stays 0).
 //             A sidecar whose content was merged into the trace before is refused unless --force is given.
-//   export  TRACE.tachyon --format speedscope|chrome --out PATH [--threads TID,...] [--from-ms X] [--to-ms Y]
+//   export  TRACE.hotvane --format speedscope|chrome --out PATH [--threads TID,...] [--from-ms X] [--to-ms Y]
 //             [--symbols PATH]... [--symbol-server URL]...
 //             offline (no agent): exports a trace for speedscope (one sampled profile per thread) or for
 //             Perfetto / chrome://tracing (scopes, frame marks, markers, plots, per-CPU running slices).
@@ -37,7 +37,7 @@
 //             tracepoints, trial perf_event_open calls, rlimits, ptrace scope, the agent socket directory and
 //             symbol sources. Each item prints PASS, WARN or FAIL with a fix hint. --hz (default 8000) is
 //             compared with kernel.perf_event_max_sample_rate; --agent names the agent binary (default: next
-//             to tachyon-cli, then $PATH); --socket / --pipe name the agent socket whose directory is
+//             to hotvane-cli, then $PATH); --socket / --pipe name the agent socket whose directory is
 //             checked. With --json stdout is one object
 //             {"schema":1,"platform","ok","exit_code","requested_hz","summary",
 //             "checks":[{"id","title","status","detail","hint"}]}. Exit 0 when nothing FAILed (WARN does not
@@ -85,7 +85,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 constexpr int kExitOk = 0;
 constexpr int kExitProtocolError = 1;
@@ -96,4 +96,4 @@ constexpr int kExitEventsLost = 4;
 // Thread-safe (no shared state). args excludes argv[0].
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err);
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

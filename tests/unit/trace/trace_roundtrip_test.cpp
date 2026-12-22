@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 using testing_util::TempFile;
@@ -399,4 +399,4 @@ TEST(TraceRoundTrip, ManyModulesDecodeWithoutMisalignedAccess) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

@@ -10,7 +10,7 @@
 #include <mutex>
 #include <thread>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 // The mock's live source (WP-65a). With CaptureOptions::live the mock replays the events of a trace file to
 // the ILiveSink as if they were being captured: first the session facts and the tables (processes, threads,
@@ -30,7 +30,7 @@ struct MockLiveConfig {
 };
 
 struct MockBackendConfig {
-  // Source trace to copy. If empty, the TACHYON_MOCK_FIXTURE environment variable is read at start().
+  // Source trace to copy. If empty, the HOTVANE_MOCK_FIXTURE environment variable is read at start().
   std::filesystem::path fixture;
   // Artificial conversion delay spent in stop(), split into progressSteps progress callbacks.
   std::chrono::milliseconds captureDuration{0};
@@ -48,7 +48,7 @@ class MockBackend final : public ICaptureBackend {
   Result<void> checkPrivileges() override;
   Result<void> start(const CaptureOptions& options) override;
   Result<CaptureResult> stop() override;
-  // Works only while capturing with circularMb > 0; writes <outPath dir>/<name>.tachyon.
+  // Works only while capturing with circularMb > 0; writes <outPath dir>/<name>.hotvane.
   Result<CaptureResult> flush(std::string name, uint32_t seconds) override;
   CaptureState state() const override;
   void setProgressCallback(std::function<void(CaptureState, float)> callback) override;
@@ -81,4 +81,4 @@ class MockBackend final : public ICaptureBackend {
   std::unique_ptr<LiveReplay> m_replay;
 };
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

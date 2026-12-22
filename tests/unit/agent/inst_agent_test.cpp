@@ -22,7 +22,7 @@
 #include <sstream>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -48,7 +48,7 @@ struct InstHarness {
   // The test clients live in this process, so by default the peer pid check (which would reject the made-up
   // hello pids) is off; the tests of that check switch it on.
   explicit InstHarness(AgentConfig tweaks = {}, bool junkFixture = false, bool verifyPeer = false) {
-    fixture = dir.path() / "fixture.tachyon";
+    fixture = dir.path() / "fixture.hotvane";
     if (junkFixture) {
       std::ofstream(fixture, std::ios::binary) << "this is not a trace file at all";
     } else {
@@ -139,9 +139,9 @@ TEST(AgentInst, HelloOutsideACaptureIsNotFound) {
   EXPECT_EQ(r->code, ErrorCode::NotFound);
 
   // During a capture it works; after the capture it is NotFound again.
-  ASSERT_TRUE(c.call(h.startRequest("a.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("a.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 1234);
-  EXPECT_NE(address.find("tachyon-inst-1234"), std::string::npos);
+  EXPECT_NE(address.find("hotvane-inst-1234"), std::string::npos);
   (void)h.stopAndWait(c);
   auto after = c.call(InstHelloRequest{1234, kProtocolApiVersion}, 10000);
   ASSERT_TRUE(after.ok());
@@ -151,7 +151,7 @@ TEST(AgentInst, HelloOutsideACaptureIsNotFound) {
 TEST(AgentInst, ScopesFromAnInstrumentedProcessEndUpInTheTrace) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("cap.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("cap.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 4242);
   ASSERT_FALSE(address.empty());
   const StreamBuilder s = processStream(4242, 5000);
@@ -159,10 +159,10 @@ TEST(AgentInst, ScopesFromAnInstrumentedProcessEndUpInTheTrace) {
   ASSERT_TRUE(sdk.connect(address));
   ASSERT_TRUE(
       sdk.send(s.bytes().data(), s.bytes().size()));  // the connection stays open, as in a live process
-  EXPECT_TRUE(fs::exists(h.spoolDir("cap.tachyon")));
+  EXPECT_TRUE(fs::exists(h.spoolDir("cap.hotvane")));
 
   const std::string path = h.stopAndWait(c);
-  ASSERT_EQ(fs::path(path), h.dir.path() / "cap.tachyon");
+  ASSERT_EQ(fs::path(path), h.dir.path() / "cap.hotvane");
   auto reader = trace::TraceReader::open(path);
   ASSERT_TRUE(reader.ok());
   EXPECT_NE(reader->header().flags & trace::kFlagHasInstrumentation, 0u);
@@ -184,14 +184,14 @@ TEST(AgentInst, ScopesFromAnInstrumentedProcessEndUpInTheTrace) {
   EXPECT_EQ(reader->readSamples().value().size(), 50u);
   EXPECT_FALSE(reader->isPartial());
   // The spool directory is cleaned up after a successful merge, and nothing else is left in the output dir.
-  EXPECT_FALSE(fs::exists(h.spoolDir("cap.tachyon")));
+  EXPECT_FALSE(fs::exists(h.spoolDir("cap.hotvane")));
   EXPECT_FALSE(fs::exists(address));
 }
 
 TEST(AgentInst, DataSentJustBeforeStopIsNotLost) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("late.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("late.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 77);
   const StreamBuilder s = processStream(77, 5000, 200);
   RawClient sdk;
@@ -206,7 +206,7 @@ TEST(AgentInst, DataSentJustBeforeStopIsNotLost) {
 TEST(AgentInst, TwoProcessesAreSpooledSeparatelyAndMergedTogether) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("two.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("two.hotvane"), 10000)->ok);
   const std::string a1 = h.hello(c, 100), a2 = h.hello(c, 200);
   ASSERT_NE(a1, a2);
   const StreamBuilder s1 = processStream(100, 5000), s2 = processStream(200, 5050);
@@ -236,12 +236,12 @@ TEST(AgentInst, TwoProcessesAreSpooledSeparatelyAndMergedTogether) {
 TEST(AgentInst, ACaptureWithoutInstrumentedDataLeavesTheBackendsTraceUntouched) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("none.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("none.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 55);  // says hello, never sends a byte
   ASSERT_FALSE(address.empty());
   const std::string path = h.stopAndWait(c);
   EXPECT_EQ(bytesOf(path), bytesOf(h.fixture));
-  EXPECT_FALSE(fs::exists(h.spoolDir("none.tachyon")));
+  EXPECT_FALSE(fs::exists(h.spoolDir("none.hotvane")));
 }
 
 TEST(AgentInst, SpoolCapIsAnAgentSettingAndOverflowBecomesADroppedMarker) {
@@ -249,7 +249,7 @@ TEST(AgentInst, SpoolCapIsAnAgentSettingAndOverflowBecomesADroppedMarker) {
   tweaks.maxInstSpoolBytes = 700;
   InstHarness h(tweaks);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("cap.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("cap.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 9);
   const StreamBuilder s = processStream(9, 5000, 100);
   RawClient sdk;
@@ -276,20 +276,20 @@ TEST(AgentInst, KeepInstSpoolLeavesTheFilesAndTheCliCanMergeThemAgain) {
   tweaks.keepInstSpool = true;
   InstHarness h(tweaks);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("keep.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("keep.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 31);
   const StreamBuilder s = processStream(31, 5000);
   RawClient sdk;
   ASSERT_TRUE(sdk.connect(address));
   ASSERT_TRUE(sdk.send(s.bytes().data(), s.bytes().size()));
   const std::string path = h.stopAndWait(c);
-  const fs::path spool = h.spoolDir("keep.tachyon") / "inst-31.tachyon-inst";
+  const fs::path spool = h.spoolDir("keep.hotvane") / "inst-31.hotvane-inst";
   ASSERT_TRUE(fs::exists(spool));
   // The spool is exactly what the client sent: a valid sidecar stream.
   EXPECT_EQ(fs::file_size(spool), s.bytes().size());
 
-  // `tachyon-cli merge` redoes the merge on the backend's original output.
-  const fs::path again = h.dir.path() / "again.tachyon";
+  // `hotvane-cli merge` redoes the merge on the backend's original output.
+  const fs::path again = h.dir.path() / "again.hotvane";
   fs::copy_file(h.fixture, again);
   std::ostringstream out, err;
   const int code = cli::run({"merge", again.string(), spool.string()}, out, err);
@@ -303,7 +303,7 @@ TEST(AgentInst, KeepInstSpoolLeavesTheFilesAndTheCliCanMergeThemAgain) {
 TEST(AgentInst, CancelDiscardsTheSpoolAndTheTrace) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("cancel.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("cancel.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 21);
   const StreamBuilder s = processStream(21, 5000);
   RawClient sdk;
@@ -312,15 +312,15 @@ TEST(AgentInst, CancelDiscardsTheSpoolAndTheTrace) {
   auto r = c.call(CancelRequest{}, 10000);
   ASSERT_TRUE(r.ok());
   EXPECT_TRUE(r->ok) << r->error;
-  EXPECT_FALSE(fs::exists(h.spoolDir("cancel.tachyon")));
-  EXPECT_FALSE(fs::exists(h.dir.path() / "cancel.tachyon"));
+  EXPECT_FALSE(fs::exists(h.spoolDir("cancel.hotvane")));
+  EXPECT_FALSE(fs::exists(h.dir.path() / "cancel.hotvane"));
   EXPECT_EQ(h.agent->state(), CaptureState::Idle);
 }
 
 TEST(AgentInst, FlushMergesASnapshotClippedToTheFlushedWindowAndTheCaptureGoesOn) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("fr.tachyon", /*circularMb=*/8), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("fr.hotvane", /*circularMb=*/8), 10000)->ok);
   const std::string address = h.hello(c, 61);
   // Window of the (mock) flushed trace is [1000, 2'000'000]; events before and after it are not part of it.
   StreamBuilder s;
@@ -380,7 +380,7 @@ TEST(AgentInst, FlushMergesASnapshotClippedToTheFlushedWindowAndTheCaptureGoesOn
 TEST(AgentInst, AFailedMergeStillCompletesTheCaptureAndKeepsTheSpool) {
   InstHarness h({}, /*junkFixture=*/true);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("junk.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("junk.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 8);
   const StreamBuilder s = processStream(8, 5000);
   RawClient sdk;
@@ -388,7 +388,7 @@ TEST(AgentInst, AFailedMergeStillCompletesTheCaptureAndKeepsTheSpool) {
   ASSERT_TRUE(sdk.send(s.bytes().data(), s.bytes().size()));
   const std::string path = h.stopAndWait(c);  // capture_done arrives anyway
   EXPECT_TRUE(fs::exists(path));
-  EXPECT_TRUE(fs::exists(h.spoolDir("junk.tachyon") / "inst-8.tachyon-inst"));
+  EXPECT_TRUE(fs::exists(h.spoolDir("junk.hotvane") / "inst-8.hotvane-inst"));
   EXPECT_EQ(h.agent->state(), CaptureState::Idle);
 }
 
@@ -402,7 +402,7 @@ StartRequest attachRequest(const InstHarness& h, const std::string& out, uint32_
 TEST(AgentInst, OnlyPidsOfTheCaptureMaySayHello) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(attachRequest(h, "att.tachyon", 777), 10000)->ok);
+  ASSERT_TRUE(c.call(attachRequest(h, "att.hotvane", 777), 10000)->ok);
   auto stranger = c.call(InstHelloRequest{778, kProtocolApiVersion}, 10000);
   ASSERT_TRUE(stranger.ok());
   EXPECT_FALSE(stranger->ok);
@@ -411,12 +411,12 @@ TEST(AgentInst, OnlyPidsOfTheCaptureMaySayHello) {
   (void)h.stopAndWait(c);
 
   // System mode: any pid.
-  ASSERT_TRUE(c.call(h.startRequest("sys.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("sys.hotvane"), 10000)->ok);
   EXPECT_FALSE(h.hello(c, 778).empty());
   (void)h.stopAndWait(c);
 
   // A launch with children to follow: descendants are unknown to the backend interface, so any pid.
-  StartRequest follow = h.startRequest("fol.tachyon");
+  StartRequest follow = h.startRequest("fol.hotvane");
   follow.mode = capture::CaptureMode::Launch;
   follow.exe = "unused";
   follow.follow_children = true;
@@ -434,7 +434,7 @@ TEST(AgentInst, TooManyInstrumentedProcessesGetBusy) {
   tweaks.maxInstProcesses = 2;
   InstHarness h(tweaks);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("busy.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("busy.hotvane"), 10000)->ok);
   EXPECT_FALSE(h.hello(c, 1).empty());
   EXPECT_FALSE(h.hello(c, 2).empty());
   auto third = c.call(InstHelloRequest{3, kProtocolApiVersion}, 10000);
@@ -447,7 +447,7 @@ TEST(AgentInst, TooManyInstrumentedProcessesGetBusy) {
 TEST(AgentInst, DataConnectionsMustComeFromTheProcessThatSaidHello) {
   InstHarness h({}, false, /*verifyPeer=*/true);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("peer.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("peer.hotvane"), 10000)->ok);
   const uint32_t me = static_cast<uint32_t>(control::testing_util::currentPid());
   const std::string honest = h.hello(c, me);
   const std::string liar = h.hello(c, me + 1);  // claims to be another process, then connects from this one
@@ -473,7 +473,7 @@ TEST(AgentInst, DataConnectionsMustComeFromTheProcessThatSaidHello) {
 TEST(AgentInst, ProblemsReachTheClientAsWarningsOfCaptureDone) {
   InstHarness h;
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("warn.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("warn.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 12);
   StreamBuilder s;
   s.header(12, 1'000'000'000, 5000);
@@ -499,7 +499,7 @@ TEST(AgentInst, ProblemsReachTheClientAsWarningsOfCaptureDone) {
 TEST(AgentInst, TheCliPrintsMergeWarningsOnStderrAndInJson) {
   InstHarness h({}, /*junkFixture=*/true);  // the merge fails: the fixture is not a trace
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("clw.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("clw.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 8);
   const StreamBuilder s = processStream(8, 5000);
   RawClient sdk;
@@ -511,7 +511,7 @@ TEST(AgentInst, TheCliPrintsMergeWarningsOnStderrAndInJson) {
   EXPECT_NE(err.str().find("warning: instrumentation merge failed"), std::string::npos) << err.str();
 
   // The same through --json: the warnings travel in the capture_done line.
-  ASSERT_TRUE(c.call(h.startRequest("clw2.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("clw2.hotvane"), 10000)->ok);
   const std::string address2 = h.hello(c, 9);
   RawClient sdk2;
   ASSERT_TRUE(sdk2.connect(address2));
@@ -529,22 +529,22 @@ TEST(AgentInst, SpoolRootSettingMovesTheSpoolDirectory) {
   tweaks.keepInstSpool = true;
   InstHarness h(tweaks);
   Client c = h.connect();
-  ASSERT_TRUE(c.call(h.startRequest("moved.tachyon"), 10000)->ok);
+  ASSERT_TRUE(c.call(h.startRequest("moved.hotvane"), 10000)->ok);
   const std::string address = h.hello(c, 3);
   const StreamBuilder s = processStream(3, 5000);
   RawClient sdk;
   ASSERT_TRUE(sdk.connect(address));
   ASSERT_TRUE(sdk.send(s.bytes().data(), s.bytes().size()));
   (void)h.stopAndWait(c);
-  EXPECT_TRUE(fs::exists(root.path() / "moved.tachyon.inst" / "inst-3.tachyon-inst"));
-  EXPECT_FALSE(fs::exists(h.spoolDir("moved.tachyon")));
+  EXPECT_TRUE(fs::exists(root.path() / "moved.hotvane.inst" / "inst-3.hotvane-inst"));
+  EXPECT_FALSE(fs::exists(h.spoolDir("moved.hotvane")));
 }
 
 TEST(AgentInst, ASecondCaptureStartsWithAFreshIngest) {
   InstHarness h;
   Client c = h.connect();
   for (int round = 0; round < 2; ++round) {
-    const std::string out = "round" + std::to_string(round) + ".tachyon";
+    const std::string out = "round" + std::to_string(round) + ".hotvane";
     ASSERT_TRUE(c.call(h.startRequest(out), 10000)->ok);
     const std::string address = h.hello(c, 500);
     const StreamBuilder s = processStream(500, 5000, 5);
@@ -567,4 +567,4 @@ TEST(AgentInst, ASecondCaptureStartsWithAFreshIngest) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

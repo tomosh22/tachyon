@@ -8,7 +8,7 @@
 #include <optional>
 #include <string>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 // Thread-safe: pure function. SelectionBus filter -> analysis::Filter. No bus filter means the whole trace.
 // ViewFilter::function is deliberately not mapped: a bus-level FunctionIdx is not a handle of a particular
@@ -36,4 +36,4 @@ std::string subtreeText(const ViewFilter& filter);
 // Thread-safe: pure function. Ticks to milliseconds.
 double ticksToMs(uint64_t ticks, double clockHz);
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

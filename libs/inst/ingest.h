@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 struct IngestConfig {
   // Directory for the spool files; created at the first attach().
@@ -103,4 +103,4 @@ class Ingest {
   uint32_t m_rejected = 0;  // connections refused (caps, peer check); guarded by m_mutex after finish()
 };
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

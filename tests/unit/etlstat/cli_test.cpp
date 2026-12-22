@@ -6,10 +6,10 @@
 #include "cli.h"
 #include "session_config.h"
 
-using namespace tachyon::etlstat;
+using namespace hotvane::etlstat;
 
 namespace {
-tachyon::Result<CliOptions> parse(std::vector<std::string_view> args) {
+hotvane::Result<CliOptions> parse(std::vector<std::string_view> args) {
   return parseCli(std::span<const std::string_view>(args.data(), args.size()));
 }
 }  // namespace
@@ -76,7 +76,7 @@ TEST(Cli, StatsAndReplayNeedAnInput) {
 TEST(Cli, UnknownCommandsAndOptionsAreInvalidArgument) {
   const auto a = parse({"frobnicate"});
   ASSERT_FALSE(a.ok());
-  EXPECT_EQ(a.error().code, tachyon::ErrorCode::InvalidArgument);
+  EXPECT_EQ(a.error().code, hotvane::ErrorCode::InvalidArgument);
   EXPECT_FALSE(parse({"stats", "a.etl", "--wat"}).ok());
   EXPECT_FALSE(parse({"stats", "a.etl", "--pid"}).ok());
 }

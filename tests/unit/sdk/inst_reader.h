@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst::test_support {
+namespace hotvane::inst::test_support {
 
 // Incremental frame splitter: feed arbitrary chunks, get whole frames in order.
 class FrameSplitter {
@@ -260,4 +260,4 @@ struct ParsedStream {
   }
 };
 
-}  // namespace tachyon::inst::test_support
+}  // namespace hotvane::inst::test_support

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct DirEntry {
   std::string name;  // UTF-8
@@ -22,7 +22,7 @@ struct DirListing {
   std::string error;              // empty on success
 };
 
-// Thread-safe (reads the filesystem). Lists `directory`. With `extension` non-empty (e.g. ".tachyon",
+// Thread-safe (reads the filesystem). Lists `directory`. With `extension` non-empty (e.g. ".hotvane",
 // compared case-insensitively) only directories and files with that extension are returned. Never throws;
 // failures land in DirListing::error.
 DirListing listDirectory(const std::filesystem::path& directory, const std::string& extension);
@@ -48,4 +48,4 @@ class FileBrowser {
   int m_selected = -1;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

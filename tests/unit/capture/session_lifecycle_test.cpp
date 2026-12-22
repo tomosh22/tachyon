@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 namespace {
 
 SessionLifecycle running(bool circular) {
@@ -125,4 +125,4 @@ TEST(SessionLifecycleTest, PhaseNames) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

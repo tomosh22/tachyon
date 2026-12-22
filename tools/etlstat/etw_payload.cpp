@@ -4,7 +4,7 @@
 
 #include "core/span_util.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 using core::ByteReader;
 using core::readPod;
@@ -201,4 +201,4 @@ std::optional<ProcessPayload> decodeProcess(Bytes payload, uint8_t version) {
   return p;
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

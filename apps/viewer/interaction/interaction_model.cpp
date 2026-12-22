@@ -9,7 +9,7 @@
 #include <cinttypes>
 #include <cstdio>
 
-namespace tachyon::viewer::interaction {
+namespace hotvane::viewer::interaction {
 
 namespace {
 
@@ -303,4 +303,4 @@ NavTarget wokenTarget(const WaitEpisode& e, double clockHz) {
   return t;
 }
 
-}  // namespace tachyon::viewer::interaction
+}  // namespace hotvane::viewer::interaction

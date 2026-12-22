@@ -5,7 +5,7 @@
 
 #include <cmath>
 
-using namespace tachyon::viewer::interaction;
+using namespace hotvane::viewer::interaction;
 
 namespace {
 

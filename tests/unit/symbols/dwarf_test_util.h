@@ -21,14 +21,14 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols::dwarftest {
+namespace hotvane::symbols::dwarftest {
 
 inline std::filesystem::path fixture(const std::string& name) {
-  return std::filesystem::path(TACHYON_DWARF_FIXTURE_DIR) / name;
+  return std::filesystem::path(HOTVANE_DWARF_FIXTURE_DIR) / name;
 }
 
 inline std::filesystem::path fixtureSource(const std::string& name) {
-  return std::filesystem::path(TACHYON_DWARF_FIXTURE_SOURCE_DIR) / name;
+  return std::filesystem::path(HOTVANE_DWARF_FIXTURE_SOURCE_DIR) / name;
 }
 
 // Line number of the "// @marker" comment in a fixture source file (0 if absent).
@@ -141,7 +141,7 @@ inline std::vector<std::vector<A2lFrame>> symbolizeBatch(const std::filesystem::
                                                          const std::vector<uint64_t>& addrs,
                                                          bool shortNames = false) {
   const std::filesystem::path in =
-      std::filesystem::temp_directory_path() / ("tachyon-symbolizer-in-" + std::to_string(getpid()));
+      std::filesystem::temp_directory_path() / ("hotvane-symbolizer-in-" + std::to_string(getpid()));
   {
     std::ofstream out(in);
     for (const uint64_t a : addrs) out << "0x" << std::hex << a << "\n";
@@ -274,4 +274,4 @@ struct Loaded {
   std::string name(StringIdx i) const { return std::string(strings.get(i)); }
 };
 
-}  // namespace tachyon::symbols::dwarftest
+}  // namespace hotvane::symbols::dwarftest

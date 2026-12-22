@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 struct TimeLimits {
   uint64_t traceStart = 0;
@@ -123,4 +123,4 @@ TimeView overviewDragTo(const TimeView& view, const TimeLimits& limits, float x,
 // Absolute range covered by overview column c of `columns` (for building the overview contents).
 TickRange overviewColumnRange(const TimeLimits& limits, uint32_t column, uint32_t columns);
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

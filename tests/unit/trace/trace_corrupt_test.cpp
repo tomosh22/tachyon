@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 using testing_util::TempFile;
@@ -164,4 +164,4 @@ TEST(TraceCorrupt, TablesFlushSplitAtMaxRecords) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

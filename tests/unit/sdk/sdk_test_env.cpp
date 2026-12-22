@@ -6,9 +6,9 @@
 namespace {
 struct SdkTestEnvironment {
   SdkTestEnvironment() {
-    tachyon::sdk_testing::setEnv("TACHYON_AGENT_PIPE", "no-such-agent-for-sdk-tests");
-    tachyon::sdk_testing::setEnv("TACHYON_SIDECAR", "sdk_tests.tachyon-inst");
-    tachyon::sdk_testing::unsetEnv("TACHYON_DISABLE");
+    hotvane::sdk_testing::setEnv("HOTVANE_AGENT_PIPE", "no-such-agent-for-sdk-tests");
+    hotvane::sdk_testing::setEnv("HOTVANE_SIDECAR", "sdk_tests.hotvane-inst");
+    hotvane::sdk_testing::unsetEnv("HOTVANE_DISABLE");
   }
 };
 const SdkTestEnvironment g_environment;

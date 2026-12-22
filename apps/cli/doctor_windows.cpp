@@ -1,7 +1,7 @@
-// Windows checks of `tachyon-cli doctor` (WP-69). The decision logic (runWindowsDoctorChecks) is platform
+// Windows checks of `hotvane-cli doctor` (WP-69). The decision logic (runWindowsDoctorChecks) is platform
 // neutral and reads everything through WindowsDoctorEnv callbacks, so the unit tests exercise it on Linux;
 // makeSystemWindowsDoctorEnv fills the callbacks with the real calls on Windows (needs Windows verification
-// beyond the windows CI job, which runs `tachyon-cli doctor --json` and checks that it parses).
+// beyond the windows CI job, which runs `hotvane-cli doctor --json` and checks that it parses).
 #include "cli/doctor.h"
 
 #include "capture/windows_etw/etw_session.h"
@@ -15,13 +15,13 @@
 #include <sstream>
 #include <system_error>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #endif
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 namespace fs = std::filesystem;
 
@@ -67,7 +67,7 @@ void checkVersion(Ctx& c) {
   const char* title = "Windows version (ETW system logger)";
   if (c.env.osBuild == 0) {
     c.add("windows_version", title, DoctorStatus::Warn, "the Windows build number could not be read",
-          "Tachyon needs Windows 10 1703 (build 15063) or later");
+          "Hotvane needs Windows 10 1703 (build 15063) or later");
     return;
   }
   const std::string detail = "build " + std::to_string(c.env.osBuild);
@@ -104,8 +104,8 @@ void checkToken(Ctx& c) {
   else
     c.add("elevation", elevTitle, DoctorStatus::Warn,
           "this process is not elevated; the capture agent must be (this check does not apply to a "
-          "`tachyon-cli` that only talks to an elevated agent)",
-          "start `tachyon-agent` from an elevated prompt (Run as administrator), or use \"Start elevated\" "
+          "`hotvane-cli` that only talks to an elevated agent)",
+          "start `hotvane-agent` from an elevated prompt (Run as administrator), or use \"Start elevated\" "
           "in the viewer");
   switch (t.profilePrivilege) {
     case WindowsPrivilege::Enabled:
@@ -134,7 +134,7 @@ void checkToken(Ctx& c) {
 }
 
 void checkSessions(Ctx& c) {
-  const char* title = "ETW sessions (NT Kernel Logger, stale Tachyon sessions)";
+  const char* title = "ETW sessions (NT Kernel Logger, stale Hotvane sessions)";
   if (!c.env.sessions) {
     c.add("etw_sessions", title, DoctorStatus::Warn, "ETW sessions cannot be enumerated here");
     return;
@@ -144,17 +144,17 @@ void checkSessions(Ctx& c) {
     if (s.accessDenied)
       c.add("etw_sessions", title, DoctorStatus::Warn,
             "cannot enumerate ETW sessions without elevation: " + s.error,
-            "run `tachyon-cli doctor` from an elevated prompt to see the running sessions");
+            "run `hotvane-cli doctor` from an elevated prompt to see the running sessions");
     else
       c.add("etw_sessions", title, DoctorStatus::Warn, "QueryAllTraces failed: " + s.error,
             "check that the Windows Event Log / ETW services are running");
     return;
   }
-  std::vector<std::string> tachyon;
+  std::vector<std::string> hotvane;
   bool kernelLogger = false;
   for (const std::string& n : s.names) {
     if (iequals(n, "NT Kernel Logger")) kernelLogger = true;
-    if (startsWithNoCase(n, "Tachyon ")) tachyon.push_back(n);
+    if (startsWithNoCase(n, "Hotvane ")) hotvane.push_back(n);
   }
   const std::string count =
       std::to_string(s.names.size()) + " of " + std::to_string(kMaxLoggers) + " sessions";
@@ -166,21 +166,21 @@ void checkSessions(Ctx& c) {
   std::string detail = count + " in use";
   std::string hint;
   DoctorStatus status = DoctorStatus::Pass;
-  if (!tachyon.empty()) {
+  if (!hotvane.empty()) {
     status = DoctorStatus::Warn;
-    detail += "; " + std::to_string(tachyon.size()) + " Tachyon session(s) running (" + tachyon.front() +
-              (tachyon.size() > 1 ? ", ..." : "") + ")";
+    detail += "; " + std::to_string(hotvane.size()) + " Hotvane session(s) running (" + hotvane.front() +
+              (hotvane.size() > 1 ? ", ..." : "") + ")";
     hint =
         "if no capture is in progress these are stale: starting the agent stops those of dead processes, "
         "or run `logman stop \"" +
-        tachyon.front() + "\" -ets`";
+        hotvane.front() + "\" -ets`";
   }
   if (kernelLogger) {
     status = DoctorStatus::Warn;
     detail += "; \"NT Kernel Logger\" is in use by another tool (WPA, PerfView, Superluminal, ...)";
     if (!hint.empty()) hint += "; ";
     hint +=
-        "Tachyon uses its own system-logger session, so a capture still starts, but the other tool's "
+        "Hotvane uses its own system-logger session, so a capture still starts, but the other tool's "
         "kernel events and stack walking share the kernel's sampling profile; stop it for a clean capture "
         "(`logman stop \"NT Kernel Logger\" -ets`)";
   }
@@ -207,7 +207,7 @@ void checkPipe(Ctx& c) {
       break;
     case WindowsPipeProbe::NotFound:
       c.add("agent_pipe", title, DoctorStatus::Warn, "no agent is listening on " + name,
-            "start it from an elevated prompt: `tachyon-agent --backend etw --pipe " + name +
+            "start it from an elevated prompt: `hotvane-agent --backend etw --pipe " + name +
                 "` (or use another pipe with --pipe)");
       break;
     case WindowsPipeProbe::AccessDenied:
@@ -229,7 +229,7 @@ void checkAgentBinary(Ctx& c) {
   else
     c.add(
         "agent_binary", title, DoctorStatus::Warn,
-        "tachyon-agent.exe was not found next to tachyon-cli.exe or on PATH",
+        "hotvane-agent.exe was not found next to hotvane-cli.exe or on PATH",
         "pass --agent PATH, or install the agent beside the CLI (an agent that is already running is fine)");
 }
 
@@ -330,8 +330,8 @@ void checkDia(Ctx& c) {
   else
     c.add(
         "dia", title, DoctorStatus::Fail, why.empty() ? "msdia140.dll cannot be loaded" : why,
-        "copy msdia140.dll (from the Visual Studio DIA SDK, `DIA SDK\\bin\\amd64`) next to tachyon-cli.exe / "
-        "tachyon-viewer.exe; without it PDB symbols do not resolve (JSON symbol files still do)");
+        "copy msdia140.dll (from the Visual Studio DIA SDK, `DIA SDK\\bin\\amd64`) next to hotvane-cli.exe / "
+        "hotvane-viewer.exe; without it PDB symbols do not resolve (JSON symbol files still do)");
 }
 
 }  // namespace
@@ -358,7 +358,7 @@ DoctorReport runWindowsDoctorChecks(const WindowsDoctorEnv& env) {
   return report;
 }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 namespace {
 
@@ -442,7 +442,7 @@ WindowsDoctorEnv makeSystemWindowsDoctorEnv(uint32_t requestedHz, const std::str
   env.osBuild = readBuildNumber();
   env.ntSymbolPath = getEnv("_NT_SYMBOL_PATH");
   if (const std::string local = getEnv("LOCALAPPDATA"); !local.empty())
-    env.symbolCacheDir = fs::path(local) / "Tachyon" / "symbols";
+    env.symbolCacheDir = fs::path(local) / "Hotvane" / "symbols";
 
   std::error_code ec;
   fs::path agent;
@@ -452,11 +452,11 @@ WindowsDoctorEnv makeSystemWindowsDoctorEnv(uint32_t requestedHz, const std::str
     wchar_t exe[4096] = {};
     const DWORD n = GetModuleFileNameW(nullptr, exe, static_cast<DWORD>(std::size(exe)));
     if (n > 0 && n < std::size(exe) &&
-        fs::is_regular_file(fs::path(exe).parent_path() / "tachyon-agent.exe", ec))
-      agent = fs::path(exe).parent_path() / "tachyon-agent.exe";
+        fs::is_regular_file(fs::path(exe).parent_path() / "hotvane-agent.exe", ec))
+      agent = fs::path(exe).parent_path() / "hotvane-agent.exe";
     if (agent.empty()) {
       wchar_t found[4096] = {};
-      if (SearchPathW(nullptr, L"tachyon-agent.exe", nullptr, static_cast<DWORD>(std::size(found)), found,
+      if (SearchPathW(nullptr, L"hotvane-agent.exe", nullptr, static_cast<DWORD>(std::size(found)), found,
                       nullptr) > 0)
         agent = found;
     }
@@ -497,7 +497,7 @@ WindowsDoctorEnv makeSystemWindowsDoctorEnv(uint32_t requestedHz, const std::str
       why = e.message();
       return false;
     }
-    const fs::path probe = dir / (".tachyon-doctor-" + std::to_string(GetCurrentProcessId()));
+    const fs::path probe = dir / (".hotvane-doctor-" + std::to_string(GetCurrentProcessId()));
     {
       std::ofstream f(probe, std::ios::binary | std::ios::trunc);
       if (!f) {
@@ -513,7 +513,7 @@ WindowsDoctorEnv makeSystemWindowsDoctorEnv(uint32_t requestedHz, const std::str
     std::error_code e;
     return fs::is_directory(p, e);
   };
-#if defined(TACHYON_HAVE_DIA)
+#if defined(HOTVANE_HAVE_DIA)
   env.diaAvailable = [](std::string& why) {
     std::string err;
     const auto opener = symbols::makeComDiaOpener(&err);
@@ -537,4 +537,4 @@ WindowsDoctorEnv makeSystemWindowsDoctorEnv(uint32_t requestedHz, const std::str
 
 #endif
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

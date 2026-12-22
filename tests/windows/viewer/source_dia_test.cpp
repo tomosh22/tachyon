@@ -17,9 +17,9 @@
 #include <cstring>
 #include <string>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::source_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::source_test;
 
 namespace {
 
@@ -41,7 +41,7 @@ uint32_t lineContaining(const fs::path& file, const std::string& needle) {
 }
 
 struct Testbed {
-  fs::path exe{TACHYON_TESTBED_EXE};
+  fs::path exe{HOTVANE_TESTBED_EXE};
   fs::path pdb;
   ModuleSpec module;
   uint32_t sizeOfImage = 0;
@@ -109,7 +109,7 @@ TEST(SourceDia, HotARendersItsSourceFromTheCheckout) {
   ASSERT_GT(hotASize, 16u);
 
   TempTree tree("dia");
-  const fs::path tracePath = tree.root() / "hot_a.tachyon";
+  const fs::path tracePath = tree.root() / "hot_a.hotvane";
   const uint32_t count = 80;
   writeModuleTrace(tracePath, tb.module, {{{hotA + 4}, count}, {{hotA + hotASize / 2}, count / 2}});
 
@@ -157,7 +157,7 @@ TEST(SourceDia, HotARendersItsSourceFromTheCheckout) {
   ASSERT_EQ(view->kind, source::ViewKind::Source) << view->sourceProblem << view->message;
   EXPECT_EQ(lower(pathToUtf8(pathFromUtf8(view->localPath).filename())), "scenarios.cpp");
   ASSERT_NE(view->file, nullptr);
-  const uint32_t definition = lineContaining(TACHYON_TESTBED_SCENARIOS_CPP, "uint64_t hot_a(");
+  const uint32_t definition = lineContaining(HOTVANE_TESTBED_SCENARIOS_CPP, "uint64_t hot_a(");
   ASSERT_GT(definition, 0u);
   EXPECT_NE(view->hottestLine, 0u);
   EXPECT_GE(view->firstLine, definition);

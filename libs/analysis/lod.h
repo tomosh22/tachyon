@@ -79,7 +79,7 @@
 #include <memory>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // Optional cancellation flag polled between work items; when it becomes true the call returns Cancelled.
 using LodCancel = const std::atomic<bool>*;  // distinct from analysis::Cancel (query.h)
@@ -298,4 +298,4 @@ uint64_t pixelEdge(uint64_t t0, uint64_t t1, uint32_t pixelWidth, uint32_t colum
 Result<TimelineLod> buildLod(const model::TraceModel& model, const LodOptions& options = {},
                              LodCancel cancel = nullptr, const std::function<void(float)>& progress = {});
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

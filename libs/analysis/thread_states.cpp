@@ -10,7 +10,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -342,4 +342,4 @@ const model::ThreadStateInterval* stateAt(const model::TraceModel& model, Thread
   return ts < it->end ? &*it : nullptr;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

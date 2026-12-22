@@ -6,7 +6,7 @@
 #include <cstring>
 #include <fstream>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 namespace {
 
@@ -135,7 +135,7 @@ bool dataDirectory(const Source& src, const Headers& h, size_t index, uint32_t& 
 
 Result<PeInfo> parsePe(const PeReadFn& read, uint64_t fileSize) {
   Source src(read, fileSize);
-  TACHYON_TRY_ASSIGN(Headers h, parseHeaders(src));
+  HOTVANE_TRY_ASSIGN(Headers h, parseHeaders(src));
   uint32_t dirRva = 0;
   uint32_t dirSize = 0;
   if (!dataDirectory(src, h, kDirDebug, dirRva, dirSize)) return h.info;
@@ -182,7 +182,7 @@ Result<PeInfo> parsePe(std::span<const std::byte> image) {
 
 Result<std::vector<PeFunctionRange>> readPeFunctionRanges(const PeReadFn& read, uint64_t fileSize) {
   Source src(read, fileSize);
-  TACHYON_TRY_ASSIGN(Headers h, parseHeaders(src));
+  HOTVANE_TRY_ASSIGN(Headers h, parseHeaders(src));
   std::vector<PeFunctionRange> out;
   uint32_t rva = 0;
   uint32_t size = 0;
@@ -228,14 +228,14 @@ Result<void> openSource(const std::filesystem::path& path, FileSource& fs) {
 
 Result<PeInfo> parsePeFile(const std::filesystem::path& path) {
   FileSource fs;
-  TACHYON_TRY(openSource(path, fs));
+  HOTVANE_TRY(openSource(path, fs));
   return parsePe(fs.reader(), fs.size);
 }
 
 Result<std::vector<PeFunctionRange>> readPeFunctionRangesFromFile(const std::filesystem::path& path) {
   FileSource fs;
-  TACHYON_TRY(openSource(path, fs));
+  HOTVANE_TRY(openSource(path, fs));
   return readPeFunctionRanges(fs.reader(), fs.size);
 }
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

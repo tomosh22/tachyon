@@ -21,7 +21,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace tachyon::viewer::callgraph {
+namespace hotvane::viewer::callgraph {
 
 // Identity of a tree node that survives re-querying: a hash of the path of FunctionKeys from the root.
 using NodeId = uint64_t;
@@ -118,4 +118,4 @@ std::vector<PieSlice> pieSlices(const analysis::NodeAgg& node, size_t maxChildre
 using common::LatestQuery;
 using common::toQueryFilter;
 
-}  // namespace tachyon::viewer::callgraph
+}  // namespace hotvane::viewer::callgraph

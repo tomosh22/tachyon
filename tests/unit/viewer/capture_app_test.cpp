@@ -1,4 +1,4 @@
-// WP-41: the capture UI inside a headless App. Acceptance: with the real tachyon-agent on --backend mock the
+// WP-41: the capture UI inside a headless App. Acceptance: with the real hotvane-agent on --backend mock the
 // whole Run -> capture -> stop -> capture_done -> document opened flow works. Also: validation blocks
 // sending, the Attach dialog (own pid from the process list), a parked launch with Resume, agent auto-launch
 // through an injected launcher (never pkexec), a killed agent (Lost + toast, no hang, reconnect),
@@ -9,9 +9,9 @@
 #include <atomic>
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -125,7 +125,7 @@ TEST(CaptureApp, RunCaptureStopOpensTheTrace) {
   // The agent was started through the launcher with the settings' backend, address and extra arguments.
   ASSERT_EQ(rig.launcher->launches(), 1u);
   const LaunchSpec spec = rig.launcher->last();
-  EXPECT_EQ(spec.exe, fs::path(TACHYON_AGENT_EXE));
+  EXPECT_EQ(spec.exe, fs::path(HOTVANE_AGENT_EXE));
   EXPECT_FALSE(spec.elevate);
   ASSERT_GE(spec.args.size(), 4u);
   EXPECT_EQ(spec.args[0], "--backend");
@@ -142,9 +142,9 @@ TEST(CaptureApp, RunCaptureStopOpensTheTrace) {
   ASSERT_NE(dialog, nullptr);
   EXPECT_TRUE(dialog->Active);
 
-  cap.form().exe = TACHYON_AGENT_EXE;
+  cap.form().exe = HOTVANE_AGENT_EXE;
   cap.form().args = "--help \"two words\"";
-  cap.form().env = {"TACHYON_TEST=1"};
+  cap.form().env = {"HOTVANE_TEST=1"};
   cap.form().samplingHz = 4000;
   rig.h.frames(2);
   EXPECT_TRUE(cap.formErrors().empty()) << cap.formErrors().front().message;
@@ -153,9 +153,9 @@ TEST(CaptureApp, RunCaptureStopOpensTheTrace) {
 
   const control::StartRequest& sent = cap.lastRequest();
   EXPECT_EQ(sent.mode, capture::CaptureMode::Launch);
-  EXPECT_EQ(sent.exe, TACHYON_AGENT_EXE);
+  EXPECT_EQ(sent.exe, HOTVANE_AGENT_EXE);
   EXPECT_EQ(sent.args, (std::vector<std::string>{"--help", "two words"}));
-  EXPECT_EQ(sent.env.at("TACHYON_TEST"), "1");
+  EXPECT_EQ(sent.env.at("HOTVANE_TEST"), "1");
   EXPECT_EQ(sent.sampling_hz, 4000u);
   EXPECT_TRUE(sent.start_immediately);
   const fs::path out = pathFromUtf8(sent.out_path);
@@ -177,7 +177,7 @@ TEST(CaptureApp, RunCaptureStopOpensTheTrace) {
   ASSERT_FALSE(rig.h.app.settings().recentFiles.empty());
   EXPECT_EQ(pathFromUtf8(rig.h.app.settings().recentFiles.front()), out);
   ASSERT_TRUE(rig.h.until([&] { return rig.phaseIs(AgentPhase::Idle); }));
-  EXPECT_EQ(rig.h.app.settings().capture.exe, TACHYON_AGENT_EXE) << "the dialog's values are remembered";
+  EXPECT_EQ(rig.h.app.settings().capture.exe, HOTVANE_AGENT_EXE) << "the dialog's values are remembered";
   EXPECT_EQ(rig.h.app.settings().capture.samplingHz, 4000u);
   EXPECT_EQ(cap.statusText().find("REC"), std::string::npos);
 
@@ -243,7 +243,7 @@ TEST(CaptureApp, EveryDialogDrawsAndTheCaptureMenuCommandsExist) {
 // ---- validation ----
 
 TEST(CaptureApp, ValidationErrorsBlockSending) {
-  InProcessAgent agent(newAddress("validate"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("validate"), fixture("tiny.hotvane"));
   CaptureRig rig("app_validate2", agent.address);
   rig.connectOnly();
   CaptureController& cap = rig.cap();
@@ -258,7 +258,7 @@ TEST(CaptureApp, ValidationErrorsBlockSending) {
 
   cap.form().exe = pathToUtf8(rig.dir.path() / "no-such-program");
   EXPECT_FALSE(cap.submitDialog());
-  cap.form().exe = TACHYON_AGENT_EXE;
+  cap.form().exe = HOTVANE_AGENT_EXE;
   cap.form().samplingHz = 0;
   EXPECT_FALSE(cap.submitDialog());
   cap.form().samplingHz = 8000;
@@ -341,7 +341,7 @@ TEST(CaptureApp, AttachDialogListsThisProcessAndSendsAttachWithItsPid) {
 }
 
 TEST(CaptureApp, AttachRequestReachesTheBackendAsAttach) {
-  InProcessAgent agent(newAddress("attach_backend"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("attach_backend"), fixture("tiny.hotvane"));
   CaptureRig rig("app_attach2", agent.address);
   rig.connectOnly();
   CaptureController& cap = rig.cap();
@@ -364,12 +364,12 @@ TEST(CaptureApp, AttachRequestReachesTheBackendAsAttach) {
 // ---- parked launch ----
 
 TEST(CaptureApp, ParkedLaunchWaitsForResume) {
-  InProcessAgent agent(newAddress("parked_app"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("parked_app"), fixture("tiny.hotvane"));
   CaptureRig rig("app_parked", agent.address);
   rig.connectOnly();
   CaptureController& cap = rig.cap();
   cap.openDialog(capture::CaptureMode::Launch);
-  cap.form().exe = TACHYON_AGENT_EXE;
+  cap.form().exe = HOTVANE_AGENT_EXE;
   cap.form().startImmediately = false;
   ASSERT_TRUE(cap.submitDialog());
   EXPECT_FALSE(cap.lastRequest().start_immediately);
@@ -387,12 +387,12 @@ TEST(CaptureApp, ParkedLaunchWaitsForResume) {
 }
 
 TEST(CaptureApp, CancelOfAParkedLaunchReturnsToIdle) {
-  InProcessAgent agent(newAddress("parked_cancel"), fixture("tiny.tachyon"));
+  InProcessAgent agent(newAddress("parked_cancel"), fixture("tiny.hotvane"));
   CaptureRig rig("app_parked_cancel", agent.address);
   rig.connectOnly();
   CaptureController& cap = rig.cap();
   cap.openDialog(capture::CaptureMode::Launch);
-  cap.form().exe = TACHYON_AGENT_EXE;
+  cap.form().exe = HOTVANE_AGENT_EXE;
   cap.form().startImmediately = false;
   ASSERT_TRUE(cap.submitDialog());
   ASSERT_TRUE(rig.h.until([&] { return rig.phaseIs(AgentPhase::Armed); }));
@@ -408,13 +408,13 @@ TEST(CaptureApp, ElevatedAgentStartGoesThroughTheLauncherNeverPkexec) {
   CaptureRig rig("app_elevate");
   rig.launcher->spawn = false;  // record only
   rig.h.app.settings().capture.agentBackend = "perf";
-  rig.h.app.settings().capture.agentExe = TACHYON_AGENT_EXE;
+  rig.h.app.settings().capture.agentExe = HOTVANE_AGENT_EXE;
   EXPECT_EQ(rig.cap().agentNeedsElevation(), !currentProcessHasCapturePrivileges());
   rig.cap().startAgent(true);
   ASSERT_EQ(rig.launcher->launches(), 1u);
   const LaunchSpec spec = rig.launcher->last();
   EXPECT_TRUE(spec.elevate) << "the launcher is told to elevate; it alone decides how (pkexec / runas)";
-  EXPECT_EQ(spec.exe, fs::path(TACHYON_AGENT_EXE));
+  EXPECT_EQ(spec.exe, fs::path(HOTVANE_AGENT_EXE));
   EXPECT_EQ(spec.args[1], "perf");
   EXPECT_EQ(rig.cap().session().snapshot().connection, ConnectionState::Connecting);
   rig.cap().startAgent(false);
@@ -524,7 +524,7 @@ TEST(CaptureApp, CaptureDoneWarningsAndEventsLostAreSurfaced) {
   std::vector<std::string> warnings;
   for (int i = 0; i < 5; ++i)
     warnings.push_back("instrumentation spool of pid " + std::to_string(i) + " hit its size cap");
-  ScriptedAgent agent(address, fixture("tiny.tachyon"), warnings, /*lost=*/12);
+  ScriptedAgent agent(address, fixture("tiny.hotvane"), warnings, /*lost=*/12);
   CaptureRig rig("app_warnings2", address);
   rig.connectOnly();
   EXPECT_EQ(rig.cap().session().snapshot().backend, "scripted");
@@ -549,7 +549,7 @@ TEST(CaptureApp, CaptureDoneWarningsAlsoShowInTheBannerOfTheOpenedTrace) {
   const std::vector<std::string> warnings = {"instrumentation spool of pid 7 hit its size cap",
                                              "refused a connection from pid 9",
                                              "merge of pid 4 failed: clock mapper"};
-  ScriptedAgent agent(address, fixture("tiny.tachyon"), warnings, /*lost=*/0);
+  ScriptedAgent agent(address, fixture("tiny.hotvane"), warnings, /*lost=*/0);
   CaptureRig rig("app_warnings_banner", address);
   rig.connectOnly();
   rig.cap().openDialog(capture::CaptureMode::System);

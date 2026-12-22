@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace tachyon::viewer::stats {
+namespace hotvane::viewer::stats {
 
 namespace {
 
@@ -300,4 +300,4 @@ std::vector<FuzzyResult> FuzzyIndex::search(const FuzzyQuery& query, size_t limi
   return out;
 }
 
-}  // namespace tachyon::viewer::stats
+}  // namespace hotvane::viewer::stats

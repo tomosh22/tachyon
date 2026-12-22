@@ -1,10 +1,10 @@
 <!-- Orchestrator-owned. Canonical prose for the instrumentation wire format (WP-51, WP-51b); sdk/src/inst_wire.md is a pointer to this file. -->
 
-# Tachyon instrumentation wire format, version 1
+# Hotvane instrumentation wire format, version 1
 
 Produced by the SDK runtime (`sdk/src`, WP-51), consumed by the agent (`libs/inst`, WP-52; decoder in
 `libs/inst/decoder.h`) and by tests. The normative definition is `sdk/src/inst_wire.h` (namespace
-`tachyon::inst`); this file explains it and is the only prose copy.
+`hotvane::inst`); this file explains it and is the only prose copy.
 
 ## Transports
 
@@ -12,19 +12,19 @@ The same byte stream is used for all of them:
 
 - Agent connection: after the control-channel `inst_hello` handshake (see control-protocol.md) the SDK
   connects to the pipe/socket named in the `inst_hello` reply and writes the stream. The SDK never reads from
-  this connection. The name is chosen by the agent: Linux `<agent socket dir>/tachyon-inst-<pid>.sock`;
-  Windows `\\.\pipe\tachyon-inst-<pid>` for the default agent pipe, `<agent pipe>-tachyon-inst-<pid>` for any
-  other, or `\\.\pipe\tachyon-inst-<hash>-<pid>` when that would exceed 256 characters (exact rule in
+  this connection. The name is chosen by the agent: Linux `<agent socket dir>/hotvane-inst-<pid>.sock`;
+  Windows `\\.\pipe\hotvane-inst-<pid>` for the default agent pipe, `<agent pipe>-hotvane-inst-<pid>` for any
+  other, or `\\.\pipe\hotvane-inst-<hash>-<pid>` when that would exceed 256 characters (exact rule in
   control-protocol.md). The SDK always uses the name from the reply. The agent address the SDK dials is
-  `TACHYON_AGENT_PIPE` when set, else the platform default (Windows `\\.\pipe\tachyon-agent`, Linux
-  `/run/user/<uid>/tachyon-agent.sock`, or `/tmp/tachyon-agent.sock` when that directory does not exist).
-- Sidecar file `.tachyon-inst`: exactly the same byte stream written to a file. Default path
-  `<cwd>/<exe-name>-<pid>.tachyon-inst` (exe name without directory or extension); `TACHYON_SIDECAR=<path>`
-  overrides, `TACHYON_SIDECAR=off` (or `OFF`, `0`) disables the sidecar. `TACHYON_DISABLE=1` (or `true`, `on`)
+  `HOTVANE_AGENT_PIPE` when set, else the platform default (Windows `\\.\pipe\hotvane-agent`, Linux
+  `/run/user/<uid>/hotvane-agent.sock`, or `/tmp/hotvane-agent.sock` when that directory does not exist).
+- Sidecar file `.hotvane-inst`: exactly the same byte stream written to a file. Default path
+  `<cwd>/<exe-name>-<pid>.hotvane-inst` (exe name without directory or extension); `HOTVANE_SIDECAR=<path>`
+  overrides, `HOTVANE_SIDECAR=off` (or `OFF`, `0`) disables the sidecar. `HOTVANE_DISABLE=1` (or `true`, `on`)
   turns the whole runtime off. Each sidecar file holds exactly one stream (one
   StreamHeader). If the SDK has to open the sidecar again in the same process (it switched to an agent and the
   agent was lost), earlier files are never truncated: the n-th re-open (n >= 1) writes `<stem>.<n>.<ext>`, e.g.
-  `app-1234.1.tachyon-inst`, inserted before the last extension of the configured path. Consumers that import a
+  `app-1234.1.hotvane-inst`, inserted before the last extension of the configured path. Consumers that import a
   sidecar should also look for these numbered siblings and treat them as later parts of the same process.
 
 All integers are little-endian, all structs are packed (no padding). Timestamps are `uint64` ticks of the trace
@@ -38,7 +38,7 @@ Every frame is `FrameHeader { uint32 type; uint32 byte_len; }` followed by `byte
 
 | type | name | payload (fixed part, then variable part) |
 |---|---|---|
-| 1 | StreamHeader | `u32 magic ('TINS' = 0x534E4954)`, `u32 wire_version (=1)`, `u32 pid`, `u32 platform (1 Windows, 2 Linux)`, `u64 clock_frequency_hz`, `u64 process_start_ts`, `u32 api_version`, `u32 reserved` (40 bytes) |
+| 1 | StreamHeader | `u32 magic ('HINS' = 0x534E4948)`, `u32 wire_version (=1)`, `u32 pid`, `u32 platform (1 Windows, 2 Linux)`, `u64 clock_frequency_hz`, `u64 process_start_ts`, `u32 api_version`, `u32 reserved` (40 bytes) |
 | 2 | StringDef | `u64 ptr_key`, `u32 len`, then `len` UTF-8 bytes |
 | 3 | ScopeBegin | `u64 ts`, `u32 tid`, `u32 color_rgba`, `u64 id_key`, `u64 caller_addr`, `u16 data_len`, then `data_len` bytes of data (34 + data_len) |
 | 4 | ScopeEnd | `u64 ts`, `u32 tid` (12 bytes) |
@@ -53,9 +53,9 @@ The first frame of every stream is a StreamHeader.
 
 `ScopeEnd` carries no id: it closes the innermost open scope of that thread (or, with fibers, of the fiber the
 thread is currently running; see Fibers). `ScopeBegin.caller_addr` is the return address into the function
-that called `Tachyon_BeginEvent`, used by analysis to splice the scope above the matching frame.
-Lock waits are ScopeBegin frames with `color_rgba == 0x4C4F43FF` (TACHYON_LOCK_COLOR_SENTINEL), `id` = the lock
-name or the reserved string `Tachyon.LockAcquire`, and data `0x<hex lock address>`.
+that called `Hotvane_BeginEvent`, used by analysis to splice the scope above the matching frame.
+Lock waits are ScopeBegin frames with `color_rgba == 0x4C4F43FF` (HOTVANE_LOCK_COLOR_SENTINEL), `id` = the lock
+name or the reserved string `Hotvane.LockAcquire`, and data `0x<hex lock address>`.
 
 ## Strings
 
@@ -64,8 +64,8 @@ name or the reserved string `Tachyon.LockAcquire`, and data `0x<hex lock address
   first frame that references its key, in stream order, and never appears twice in one stream. The agent remaps
   keys to `StringIdx` at conversion.
 - `ptr_key`: low 48 bits = the string's pointer value, high 16 bits = tag. Tag 0: NUL-terminated string
-  (`Tachyon_BeginEvent`, `FrameMark`, ...), length found by strlen on first use. Tag `L+1`: explicit-length
-  variant (`Tachyon_BeginEvent_N` with `idLen = L`). The same pointer used with different lengths therefore has
+  (`Hotvane_BeginEvent`, `FrameMark`, ...), length found by strlen on first use. Tag `L+1`: explicit-length
+  variant (`Hotvane_BeginEvent_N` with `idLen = L`). The same pointer used with different lengths therefore has
   different keys and separate StringDefs, so every key denotes exactly one string. Strings are truncated to 4096
   bytes. A pointer value reused for different content later in the process (static string in an unloaded module)
   keeps its first definition; this is outside the "id must be static" contract.
@@ -75,13 +75,13 @@ name or the reserved string `Tachyon.LockAcquire`, and data `0x<hex lock address
 
 ## Dropped records
 
-Each thread writes into a fixed-size ring (64 KiB default; `TACHYON_RING_KB` overrides it, rounded up to a
+Each thread writes into a fixed-size ring (64 KiB default; `HOTVANE_RING_KB` overrides it, rounded up to a
 power of two between 16 KiB and 64 MiB). When it is full the record is dropped and counted;
 the runtime later emits a `Dropped` frame with the number of records lost on that thread since the previous
 report (frame ts = time of the report). A `ScopeBegin` that is dropped also drops its matching `ScopeEnd`, and
 the SDK reserves ring space so that the `ScopeEnd` of a recorded `ScopeBegin` is never dropped (outside fiber
 migration), so within one thread the recorded Begin/End frames always nest properly. Conversion should show each
-Dropped frame as a `Marker("tachyon.dropped", data = count)` at that timestamp. Scope nesting deeper than 256 on
+Dropped frame as a `Marker("hotvane.dropped", data = count)` at that timestamp. Scope nesting deeper than 256 on
 one thread/fiber is not recorded (counted as dropped).
 
 ## Ordering

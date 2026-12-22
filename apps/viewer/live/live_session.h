@@ -33,7 +33,7 @@
 #include <optional>
 #include <thread>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 // What the snapshot worker hands to the UI thread.
 struct LivePublished {
@@ -157,4 +157,4 @@ class LiveSession {
   std::thread m_worker;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

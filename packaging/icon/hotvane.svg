@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- A weather vane that points along the hot path; its base is a flame chart. -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#161b26"/>
+  <path d="M34 60 L66 60 L82 78 L166 78 L166 54 L224 90 L166 126 L166 102 L82 102 L66 120 L34 120 L50 90 Z" fill="#ff6b4a"/>
+  <rect x="118" y="102" width="20" height="50" fill="#ffffff"/>
+  <rect x="96" y="144" width="64" height="24" rx="6" fill="#ffb23e"/>
+  <rect x="68" y="174" width="120" height="24" rx="6" fill="#22b8cf"/>
+  <rect x="40" y="204" width="176" height="24" rx="6" fill="#3d7eff"/>
+</svg>

@@ -50,7 +50,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::model {
+namespace hotvane::model {
 
 namespace live_wire {
 
@@ -179,4 +179,4 @@ class LiveModel {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::model
+}  // namespace hotvane::model

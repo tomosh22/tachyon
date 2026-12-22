@@ -1,4 +1,4 @@
-// tachyon-cli command set (WP-13): argument handling, exit codes, --json, and the capture / resume / no-start
+// hotvane-cli command set (WP-13): argument handling, exit codes, --json, and the capture / resume / no-start
 // flows, driven in-process against an in-process agent whose backend is scriptable.
 #include "../agent/fake_launch_backend.h"
 #include "../agent/fixture_util.h"
@@ -18,7 +18,7 @@
 #include <sstream>
 #include <thread>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 namespace {
 
 namespace fs = std::filesystem;
@@ -39,7 +39,7 @@ CliResult runCli(std::vector<std::string> args) {
 
 struct Rig {
   TempDir dir;
-  fs::path fixture = agent::testing_util::writeFixtureTrace(dir.path() / "fixture.tachyon");
+  fs::path fixture = agent::testing_util::writeFixtureTrace(dir.path() / "fixture.hotvane");
   std::string address = testAddress("clicmd");
   FakeLaunchBackend* backend = nullptr;
   std::unique_ptr<agent::Agent> core;
@@ -67,7 +67,7 @@ struct Rig {
     args.insert(args.begin(), {"--socket", address});
     return runCli(std::move(args));
   }
-  std::string out(const std::string& name = "out.tachyon") const { return (dir.path() / name).string(); }
+  std::string out(const std::string& name = "out.hotvane") const { return (dir.path() / name).string(); }
 };
 
 // ---- usage errors ----------------------------------------------------------------------------------------
@@ -115,11 +115,11 @@ TEST(CliUsage, ExitCodeForUnreachableAgentIsTwo) {
 TEST(CliUsage, VersionAndHelpGoToStdoutAndNeedNoAgent) {
   const CliResult version = runCli({"--version"});
   EXPECT_EQ(version.code, kExitOk);
-  EXPECT_EQ(version.out.rfind("tachyon-cli ", 0), 0u) << version.out;
+  EXPECT_EQ(version.out.rfind("hotvane-cli ", 0), 0u) << version.out;
   EXPECT_TRUE(version.err.empty());
   const CliResult help = runCli({"--help"});
   EXPECT_EQ(help.code, kExitOk);
-  EXPECT_NE(help.out.find("usage: tachyon-cli"), std::string::npos);
+  EXPECT_NE(help.out.find("usage: hotvane-cli"), std::string::npos);
   // Not the first word: it belongs to the command, which does not know it.
   EXPECT_EQ(runCli({"start", "--version"}).code, kExitUsage);
 }
@@ -141,17 +141,17 @@ TEST(CliLocalPaths, RelativePathsAreResolvedWhereTheCommandWasTyped) {
   fs::create_directories(here / "bin");
   std::ofstream(here / "bin" / "game") << "x";
 
-  control::StartRequest r = launchRequest("./bin/game", "", "traces/run.tachyon");
+  control::StartRequest r = launchRequest("./bin/game", "", "traces/run.hotvane");
   resolveLocalPaths(r, here);
   EXPECT_EQ(fs::path(r.exe), here / "bin" / "game");
   EXPECT_EQ(fs::path(r.cwd), here) << "the program starts in the CLI's directory, not the agent's";
-  EXPECT_EQ(fs::path(r.out_path), here / "traces" / "run.tachyon");
+  EXPECT_EQ(fs::path(r.out_path), here / "traces" / "run.hotvane");
 }
 
 TEST(CliLocalPaths, AbsolutePathsAndUnknownProgramsAreLeftAlone) {
   TempDir dir;
   const fs::path here = dir.path();
-  const std::string out = (here / "a.tachyon").string();
+  const std::string out = (here / "a.hotvane").string();
   control::StartRequest r = launchRequest("sub/missing", (here / "elsewhere").string(), out);
   resolveLocalPaths(r, here);
   EXPECT_EQ(r.exe, "sub/missing") << "the agent reports what it cannot find";
@@ -164,7 +164,7 @@ TEST(CliLocalPaths, ABareNameIsAPathLookupOnPosixAndTheCurrentDirectoryOnWindows
   std::ofstream(dir.path() / "tool") << "x";
   control::StartRequest r = launchRequest("tool", "", "");
   resolveLocalPaths(r, dir.path());
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   EXPECT_EQ(fs::path(r.exe), dir.path() / "tool");
 #else
   EXPECT_EQ(r.exe, "tool");
@@ -172,15 +172,15 @@ TEST(CliLocalPaths, ABareNameIsAPathLookupOnPosixAndTheCurrentDirectoryOnWindows
   const fs::path out = r.out_path;
   EXPECT_EQ(out.parent_path(), dir.path());
   EXPECT_EQ(out.filename().string().rfind("capture-", 0), 0u) << out;
-  EXPECT_EQ(out.extension(), ".tachyon");
+  EXPECT_EQ(out.extension(), ".hotvane");
 }
 
 TEST(CliLocalPaths, AttachAndSystemCapturesOnlyResolveTheOutput) {
   TempDir dir;
-  control::StartRequest r = launchRequest("", "", "x.tachyon");
+  control::StartRequest r = launchRequest("", "", "x.hotvane");
   r.mode = capture::CaptureMode::System;
   resolveLocalPaths(r, dir.path());
-  EXPECT_EQ(fs::path(r.out_path), dir.path() / "x.tachyon");
+  EXPECT_EQ(fs::path(r.out_path), dir.path() / "x.hotvane");
   EXPECT_TRUE(r.cwd.empty());
 }
 
@@ -487,4 +487,4 @@ TEST(CliFlush, StillRoutesToTheAgent) {
 }
 
 }  // namespace
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

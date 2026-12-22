@@ -19,8 +19,8 @@
 #include <thread>
 #include <vector>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
@@ -30,7 +30,7 @@ AppOptions headless() {
   o.persist = false;
   o.pacing = false;
   o.autoConnectAgent = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "theme_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "theme_test_no_such_settings.json";
   return o;
 }
 
@@ -47,7 +47,7 @@ bool pumpUntil(App& app, Done done, int ms = 5000) {
 }
 
 struct TempDir {
-  explicit TempDir(const char* name) : path(fs::path(TACHYON_BINARY_DIR) / name) {
+  explicit TempDir(const char* name) : path(fs::path(HOTVANE_BINARY_DIR) / name) {
     fs::remove_all(path);
     fs::create_directories(path);
   }
@@ -334,7 +334,7 @@ TEST(Palette, ThreadStateColoursStayDistinctInBothThemes) {
 }
 
 TEST(Palette, TimelineColoursDifferBetweenThemesWhereIntended) {
-  using namespace tachyon::viewer::timeline;
+  using namespace hotvane::viewer::timeline;
   const StatePalette& dark = paletteFor(ColorScheme::Dark).states;
   const StatePalette& light = paletteFor(ColorScheme::Light).states;
   EXPECT_NE(dark.unknown, light.unknown);  // the "no data" colour follows the background

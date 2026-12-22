@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 struct BufferSettings {
   uint32_t bufferSizeKb = 1024;
@@ -37,4 +37,4 @@ inline constexpr uint32_t kFlagProfile = 0x01000000;
 inline constexpr uint32_t kEnableFlags =
     kFlagProcess | kFlagThread | kFlagImageLoad | kFlagProfile | kFlagCSwitch | kFlagDispatcher;
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

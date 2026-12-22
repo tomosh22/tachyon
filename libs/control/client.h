@@ -8,7 +8,7 @@
 #include <functional>
 #include <memory>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Not thread-safe: use one Client per thread.
 class Client {
@@ -54,4 +54,4 @@ class Client {
   int64_t m_nextId = 1;
 };
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

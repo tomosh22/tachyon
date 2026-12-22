@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cstring>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -17,7 +17,7 @@
 #include <string>
 #endif
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 using etlconvert::ConvertOptions;
 using etlconvert::ConvertStats;
@@ -71,21 +71,21 @@ class MaxTimestampSink final : public EventSink {
 
 Result<ConvertStats> convertWindowed(const std::filesystem::path& out, ConvertOptions options,
                                      const EtlFileInfo& info, uint64_t windowTicks, const ReplayFn& replay) {
-  TACHYON_TRY_ASSIGN(std::unique_ptr<etlconvert::ConversionPipeline> pipeline,
+  HOTVANE_TRY_ASSIGN(std::unique_ptr<etlconvert::ConversionPipeline> pipeline,
                      etlconvert::ConversionPipeline::create(out, std::move(options), info));
   pipeline->beginPass(PipelinePass::Metadata);
   MaxTimestampSink tracker(*pipeline);
-  TACHYON_TRY(replay(tracker));
+  HOTVANE_TRY(replay(tracker));
 
   const uint64_t cutoff = windowStartTimestamp(tracker.maxTimestamp(), windowTicks);
   pipeline->beginPass(PipelinePass::Main);
   TimeWindowSink window(*pipeline, cutoff);
-  TACHYON_TRY(replay(window));
+  HOTVANE_TRY(replay(window));
   pipeline->setFileInfo(info);
   return pipeline->finish();
 }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 namespace {
 
@@ -144,7 +144,7 @@ Result<ConvertStats> convertEtlLastSeconds(const std::filesystem::path& etl, con
   if (seconds == 0) return etlconvert::EtlConverter::convert(etl, out, options);
   const std::wstring wpath = etl.wstring();
   EtlFileInfo info;
-  TACHYON_TRY(runPass(wpath, nullptr, info));
+  HOTVANE_TRY(runPass(wpath, nullptr, info));
   const uint64_t windowTicks = info.clockFrequencyHz * seconds;
   ReplayFn replay = [&](EventSink& sink) { return runPass(wpath, &sink, info); };
   return convertWindowed(out, std::move(options), info, windowTicks, replay);
@@ -159,4 +159,4 @@ Result<ConvertStats> convertEtlLastSeconds(const std::filesystem::path&, const s
 
 #endif
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

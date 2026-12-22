@@ -16,9 +16,9 @@
 #include <filesystem>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace cg = tachyon::viewer::callgraph;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace cg = hotvane::viewer::callgraph;
 using analysis::NodeAgg;
 using symbols::FunctionKey;
 
@@ -91,7 +91,7 @@ TEST(CallGraphPerf, PanelFrameWithFiveThousandVisibleRows) {
   options.persist = false;
   options.pacing = false;
   options.configPath =
-      std::filesystem::path(TACHYON_BINARY_DIR) / "viewer_callgraph_perf_no_such_settings.json";
+      std::filesystem::path(HOTVANE_BINARY_DIR) / "viewer_callgraph_perf_no_such_settings.json";
   App app(makeNullRenderer(), options);
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
@@ -101,7 +101,7 @@ TEST(CallGraphPerf, PanelFrameWithFiveThousandVisibleRows) {
   for (PanelEntry& e : app.panels().entries())
     if (e.panel.get() != panel) e.open = false;
 
-  app.openFile(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   const auto settled = [&] {
     if (!app.document()) return false;

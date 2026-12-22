@@ -1,4 +1,4 @@
-// Acceptance demo (WP-10): real tachyon-agent and tachyon-cli processes with the mock backend.
+// Acceptance demo (WP-10): real hotvane-agent and hotvane-cli processes with the mock backend.
 #include "../control/test_util.h"
 #include "control/client.h"
 #include "fixture_util.h"
@@ -11,7 +11,7 @@
 #include <cstdlib>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 namespace {
 
 namespace fs = std::filesystem;
@@ -22,7 +22,7 @@ using testing_util::readTextFile;
 using testing_util::runToCompletion;
 
 void setEnv(const char* key, const std::string& value) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   _putenv_s(key, value.c_str());
 #else
   setenv(key, value.c_str(), 1);
@@ -32,17 +32,17 @@ void setEnv(const char* key, const std::string& value) {
 class Acceptance : public ::testing::Test {
  protected:
   void SetUp() override {
-    m_fixture = testing_util::writeFixtureTrace(m_dir.path() / "fixture.tachyon");
-    setEnv("TACHYON_MOCK_FIXTURE", m_fixture.string());
+    m_fixture = testing_util::writeFixtureTrace(m_dir.path() / "fixture.hotvane");
+    setEnv("HOTVANE_MOCK_FIXTURE", m_fixture.string());
     m_address = testAddress("accept");
   }
-  void TearDown() override { setEnv("TACHYON_MOCK_FIXTURE", ""); }
+  void TearDown() override { setEnv("HOTVANE_MOCK_FIXTURE", ""); }
 
   // Starts the agent and waits until it answers status.
   Process startAgent(const std::vector<std::string>& extra = {}) {
     std::vector<std::string> args = {"--backend", "mock", "--socket", m_address};
     args.insert(args.end(), extra.begin(), extra.end());
-    Process p = Process::spawn(TACHYON_AGENT_EXE, args, m_dir.path() / "agent.log");
+    Process p = Process::spawn(HOTVANE_AGENT_EXE, args, m_dir.path() / "agent.log");
     EXPECT_TRUE(p.valid());
     auto c = control::Client::connectWithRetry(m_address, 15000);
     EXPECT_TRUE(c.ok()) << (c.ok() ? "" : c.error().toString()) << "\n"
@@ -53,7 +53,7 @@ class Acceptance : public ::testing::Test {
   int cli(const std::vector<std::string>& args, const std::string& outName) {
     std::vector<std::string> full = {"--socket", m_address};
     full.insert(full.end(), args.begin(), args.end());
-    return runToCompletion(TACHYON_CLI_EXE, full, m_dir.path() / outName);
+    return runToCompletion(HOTVANE_CLI_EXE, full, m_dir.path() / outName);
   }
 
   void expectIdenticalToFixture(const fs::path& out) {
@@ -68,12 +68,12 @@ class Acceptance : public ::testing::Test {
     if (!agent.waitFor(10000, &code)) {
       agent.kill();
       // Windows cannot always deliver CTRL_BREAK without a console; only Linux must exit cleanly.
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
       ADD_FAILURE() << "agent did not exit after SIGTERM";
 #endif
       return;
     }
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
     EXPECT_EQ(code, 0) << readTextFile(m_dir.path() / "agent.log");
 #endif
   }
@@ -85,7 +85,7 @@ class Acceptance : public ::testing::Test {
 
 TEST_F(Acceptance, StartThenStopWaitYieldsFixtureAndCaptureDone) {
   Process agent = startAgent();
-  const fs::path out = m_dir.path() / "x.tachyon";
+  const fs::path out = m_dir.path() / "x.hotvane";
 
   EXPECT_EQ(cli({"status"}, "status.txt"), 0);
   EXPECT_NE(readTextFile(m_dir.path() / "status.txt").find("state: idle"), std::string::npos);
@@ -94,7 +94,7 @@ TEST_F(Acceptance, StartThenStopWaitYieldsFixtureAndCaptureDone) {
   ASSERT_EQ(cli({"stop", "--wait"}, "stop.txt"), 0);
   const std::string stopOut = readTextFile(m_dir.path() / "stop.txt");
   EXPECT_NE(stopOut.find("capture_done"), std::string::npos) << stopOut;
-  EXPECT_NE(stopOut.find("x.tachyon"), std::string::npos);
+  EXPECT_NE(stopOut.find("x.hotvane"), std::string::npos);
   expectIdenticalToFixture(out);
 
   stopAgent(agent);
@@ -102,10 +102,10 @@ TEST_F(Acceptance, StartThenStopWaitYieldsFixtureAndCaptureDone) {
 
 TEST_F(Acceptance, StartWaitCompletesWhenAnotherClientStops) {
   Process agent = startAgent({"--mock-duration-ms", "200", "--mock-steps", "4"});
-  const fs::path out = m_dir.path() / "w.tachyon";
+  const fs::path out = m_dir.path() / "w.hotvane";
 
   Process waiter = Process::spawn(
-      TACHYON_CLI_EXE,
+      HOTVANE_CLI_EXE,
       {"--socket", m_address, "--json", "start", "--mode", "system", "--out", out.string(), "--wait"},
       m_dir.path() / "wait.txt");
   ASSERT_TRUE(waiter.valid());
@@ -131,7 +131,7 @@ TEST_F(Acceptance, StartWaitCompletesWhenAnotherClientStops) {
 
 TEST_F(Acceptance, SecondAgentOnSameAddressRefusesToStart) {
   Process agent = startAgent();
-  EXPECT_NE(runToCompletion(TACHYON_AGENT_EXE, {"--backend", "mock", "--socket", m_address},
+  EXPECT_NE(runToCompletion(HOTVANE_AGENT_EXE, {"--backend", "mock", "--socket", m_address},
                             m_dir.path() / "second.log"),
             0);
   stopAgent(agent);
@@ -139,14 +139,14 @@ TEST_F(Acceptance, SecondAgentOnSameAddressRefusesToStart) {
 
 TEST_F(Acceptance, VersionIsPrintedAndTheUsageNamesTheRealDefaultBackend) {
   const auto log = m_dir.path() / "version.log";
-  EXPECT_EQ(runToCompletion(TACHYON_AGENT_EXE, {"--version"}, log), 0);
-  EXPECT_NE(readTextFile(log).find("tachyon-agent "), std::string::npos);
+  EXPECT_EQ(runToCompletion(HOTVANE_AGENT_EXE, {"--version"}, log), 0);
+  EXPECT_NE(readTextFile(log).find("hotvane-agent "), std::string::npos);
 }
 
 TEST_F(Acceptance, WithoutBackendTheAgentNeverFallsBackToTheMock) {
   // Privileged machines start the real backend, others are told what is missing: neither may be a mock agent
   // that "captures" a fixture.
-  Process agent = Process::spawn(TACHYON_AGENT_EXE, {"--socket", m_address}, m_dir.path() / "default.log");
+  Process agent = Process::spawn(HOTVANE_AGENT_EXE, {"--socket", m_address}, m_dir.path() / "default.log");
   int code = -1;
   if (agent.waitFor(1500, &code)) {
     EXPECT_EQ(code, 3) << readTextFile(m_dir.path() / "default.log");
@@ -158,12 +158,12 @@ TEST_F(Acceptance, WithoutBackendTheAgentNeverFallsBackToTheMock) {
 }
 
 TEST_F(Acceptance, UnavailableBackendFailsAtStartup) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   const char* unavailable = "perf";
 #else
   const char* unavailable = "etw";
 #endif
-  EXPECT_NE(runToCompletion(TACHYON_AGENT_EXE, {"--backend", unavailable, "--socket", m_address},
+  EXPECT_NE(runToCompletion(HOTVANE_AGENT_EXE, {"--backend", unavailable, "--socket", m_address},
                             m_dir.path() / "bad.log"),
             0);
   EXPECT_NE(readTextFile(m_dir.path() / "bad.log").find("not available in this build"), std::string::npos);
@@ -174,4 +174,4 @@ TEST_F(Acceptance, CliWithoutAgentExitsTwo) {
 }
 
 }  // namespace
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

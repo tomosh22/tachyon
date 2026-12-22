@@ -8,11 +8,11 @@
 #include <filesystem>
 #include <vector>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Thread-safe (reads the OS; call it off latency-sensitive threads). Lists the processes visible to this
 // user, sorted by pid. Kernel threads (empty command line on Linux) are left out. `procRoot` is "/proc"
 // except in tests; ignored on Windows. The command line is not truncated here.
 Result<std::vector<ProcessEntry>> listProcesses(const std::filesystem::path& procRoot = "/proc");
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

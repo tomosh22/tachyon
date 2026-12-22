@@ -1,6 +1,6 @@
 <!-- Orchestrator-owned. Part 3.5, kept in sync with libs/capture/capture_backend.h. Changes only via orchestrator. -->
 
-### 3.5 Capture backend interface (`libs/capture/capture_backend.h`, namespace `tachyon::capture`)
+### 3.5 Capture backend interface (`libs/capture/capture_backend.h`, namespace `hotvane::capture`)
 ```cpp
 enum class CaptureMode  { Launch, Attach, System };
 enum class CaptureState { Idle, Starting, Capturing, Converting, Done };      // names match the protocol "state" values (idle, starting, ...)
@@ -18,14 +18,14 @@ struct CaptureResult { std::filesystem::path tracePath; uint64_t eventsLost = 0;
 class ICaptureBackend { public:
   virtual Result<void> checkPrivileges() = 0;            // SeSystemProfilePrivilege / CAP_PERFMON
   virtual Result<void> start(const CaptureOptions&) = 0; // returns once the kernel session is live and the target is running
-  virtual Result<CaptureResult> stop() = 0;              // stops session, converts, returns {.tachyon path, events_lost, raw path, duration, warnings}
+  virtual Result<CaptureResult> stop() = 0;              // stops session, converts, returns {.hotvane path, events_lost, raw path, duration, warnings}
   virtual Result<CaptureResult> flush(std::string name, uint32_t seconds) = 0; // circular mode only
   virtual CaptureState state() const = 0;
   virtual void setProgressCallback(std::function<void(CaptureState,float)>) = 0;
   virtual void setLiveSink(std::shared_ptr<ILiveSink>) {}   // WP-65a; call before start()
   virtual bool supportsLive() const { return false; } };    // a live start on a backend without it fails with Unsupported
 ```
-Helpers: `captureModeName` / `captureStateName` / `parseCaptureMode` / `parseCaptureState`. `ILiveSink` and the `Live*` event structs are defined in the same header and specified in live.md. Implementations: `WindowsEtwBackend` (`libs/capture/windows_etw`), `LinuxPerfBackend` (`libs/capture/linux_perf`, namespace `tachyon::capture_linux_perf`), `MockBackend` (`libs/capture/mock`; copies a fixture to `outPath`).
+Helpers: `captureModeName` / `captureStateName` / `parseCaptureMode` / `parseCaptureState`. `ILiveSink` and the `Live*` event structs are defined in the same header and specified in live.md. Implementations: `WindowsEtwBackend` (`libs/capture/windows_etw`), `LinuxPerfBackend` (`libs/capture/linux_perf`, namespace `hotvane::capture_linux_perf`), `MockBackend` (`libs/capture/mock`; copies a fixture to `outPath`).
 
 Common rules:
 - Backends may call the progress callback from any thread, including from inside `stop()`/`flush()`; the agent does not hold its state lock across backend calls.
@@ -34,7 +34,7 @@ Common rules:
 
 ## Linux perf backend (`LinuxPerfBackend`, agent `--backend perf`; WP-70, WP-71)
 - System mode uses per-CPU events and needs CAP_PERFMON/CAP_SYS_ADMIN or `perf_event_paranoid` ≤ 0. Launch and attach use the same per-CPU plan when it is allowed. Otherwise they use per-task `inherit=1` events per CPU, with all of a CPU's events sharing one ring via PERF_EVENT_IOC_SET_OUTPUT. That costs threads × cpus file descriptors (checked against RLIMIT_NOFILE up front; the soft limit is raised to the hard one and the error names the count).
-- `rawPath` is the spool directory `<out>.perfspool` (session.json, meta.bin, data-NNNNNN.bin), deleted after a successful conversion unless the agent runs with `--keep-raw`. A flush writes `<dir>/<name>.tachyon` without stopping the capture; with raw files kept it also writes `<name>.perfspool`.
+- `rawPath` is the spool directory `<out>.perfspool` (session.json, meta.bin, data-NNNNNN.bin), deleted after a successful conversion unless the agent runs with `--keep-raw`. A flush writes `<dir>/<name>.hotvane` without stopping the capture; with raw files kept it also writes `<name>.perfspool`.
 - PERF_RECORD_LOST adds to `events_lost`. THROTTLE periods do not: they are reported as warnings and under `throttle` in CaptureInfo.
 - A launch with `startImmediately=false` parks the forked child before exec until the second `start()`. The stop-on-start pipe guarantees that events are enabled before exec (enable_on_exec).
 - `LinuxPerfBackendConfig::launchAsUid` (the agent sets it to the socket owner): the launched program gets that user's uid, gid, groups, HOME, USER, LOGNAME and SHELL. A step that fails is reported like a failed exec; the program never starts with more rights.

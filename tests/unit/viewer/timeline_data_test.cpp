@@ -13,14 +13,14 @@
 #include <filesystem>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 
 namespace {
 
 std::shared_ptr<const model::TraceModel> loadFixture(const char* name) {
-  auto loaded = model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / name);
+  auto loaded = model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / name);
   EXPECT_TRUE(loaded.ok()) << (loaded.ok() ? "" : loaded.error().toString());
   model::TraceModel m = std::move(*loaded);
   EXPECT_TRUE(analysis::buildThreadStates(m).ok());
@@ -30,7 +30,7 @@ std::shared_ptr<const model::TraceModel> loadFixture(const char* name) {
 }  // namespace
 
 TEST(TimelineData, ThreadSummariesMatchTheStateIntervals) {
-  const auto m = loadFixture("tiny.tachyon");
+  const auto m = loadFixture("tiny.hotvane");
   const auto sums = computeThreadSummaries(*m);
   ASSERT_EQ(sums.size(), m->threads.size());
   uint64_t anyRunning = 0;
@@ -68,7 +68,7 @@ TEST(TimelineData, FrameTicksAreSortedAndDeduplicatedByNumber) {
 }
 
 TEST(TimelineData, FrameTicksOfTheFramesFixture) {
-  const auto m = loadFixture("frames.tachyon");
+  const auto m = loadFixture("frames.hotvane");
   const auto ticks = buildFrameTicks(*m);
   ASSERT_FALSE(ticks.empty());
   for (size_t i = 1; i < ticks.size(); ++i) {
@@ -95,7 +95,7 @@ TEST(TimelineData, CallstackDescriptionAndDepth) {
 }
 
 TEST(TimelineData, LodBuildRunsOnTheJobQueueAndPublishesIncrementally) {
-  auto shared = std::make_shared<LodShared>(loadFixture("medium.tachyon"));
+  auto shared = std::make_shared<LodShared>(loadFixture("medium.hotvane"));
   EXPECT_EQ(shared->lodIfPrepared(), nullptr);
   EXPECT_EQ(shared->summariesIfReady(), nullptr);
 
@@ -121,7 +121,7 @@ TEST(TimelineData, LodBuildRunsOnTheJobQueueAndPublishesIncrementally) {
 }
 
 TEST(TimelineData, CancelledBuildKeepsTheModelAliveAndCallsBack) {
-  auto shared = std::make_shared<LodShared>(loadFixture("medium.tachyon"));
+  auto shared = std::make_shared<LodShared>(loadFixture("medium.hotvane"));
   std::weak_ptr<const model::TraceModel> weak = shared->model;
   JobQueue jobs;
   bool done = false;
@@ -139,14 +139,14 @@ TEST(TimelineData, CancelledBuildKeepsTheModelAliveAndCallsBack) {
 }
 
 TEST(TimelineData, InlineBuildFinishesEverything) {
-  LodShared shared(loadFixture("tiny.tachyon"));
+  LodShared shared(loadFixture("tiny.hotvane"));
   buildLodShared(shared, {}, nullptr, {});
   ASSERT_NE(shared.lodIfPrepared(), nullptr);
   EXPECT_EQ(shared.lodIfPrepared()->readyThreadCount(), shared.model->threads.size());
   EXPECT_FALSE(shared.failed.load());
 
   // A pre-set cancel flag stops after the summaries.
-  LodShared cancelled(loadFixture("tiny.tachyon"));
+  LodShared cancelled(loadFixture("tiny.hotvane"));
   const std::atomic<bool> cancel{true};
   buildLodShared(cancelled, {}, &cancel, {});
   EXPECT_NE(cancelled.summariesIfReady(), nullptr);
@@ -166,9 +166,9 @@ ResolvedFixture resolveFixture(const char* trace, const char* symbolsJson) {
   ResolvedFixture r;
   r.model = loadFixture(trace);
   r.service = std::make_unique<symbols::SymbolService>(
-      std::vector<std::string>{}, std::filesystem::path(TACHYON_BINARY_DIR) / "tl_symcache");
+      std::vector<std::string>{}, std::filesystem::path(HOTVANE_BINARY_DIR) / "tl_symcache");
   EXPECT_TRUE(
-      r.service->addSymbolFileOverride(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / symbolsJson)
+      r.service->addSymbolFileOverride(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / symbolsJson)
           .ok());
   r.service->resolveAllAsync(const_cast<model::TraceModel&>(*r.model));
   r.service->waitAll();
@@ -178,7 +178,7 @@ ResolvedFixture resolveFixture(const char* trace, const char* symbolsJson) {
 }  // namespace
 
 TEST(TimelineSymbols, DescriptionsAndKeysUseTheSymbolService) {
-  const ResolvedFixture f = resolveFixture("tiny.tachyon", "tiny.symbols.json");
+  const ResolvedFixture f = resolveFixture("tiny.hotvane", "tiny.symbols.json");
   const model::TraceModel& m = *f.model;
   size_t resolved = 0, differentFromRva = 0;
   for (uint32_t n = 1; n < m.nodes.size(); ++n) {
@@ -263,7 +263,7 @@ TEST(TimelineData, FrameMarkLayoutThinsTicksAndPlacesLabelsThatFit) {
 }
 
 TEST(TimelineData, TooltipTextNamesTimeStateWaitReasonAndTopFunction) {
-  const ResolvedFixture f = resolveFixture("tiny.tachyon", "tiny.symbols.json");
+  const ResolvedFixture f = resolveFixture("tiny.hotvane", "tiny.symbols.json");
   const model::TraceModel& m = *f.model;
   // Find a Waiting and a Running interval and a sampled node.
   const model::ThreadStateInterval* waiting = nullptr;

@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 TEST(StringTable, IndexZeroIsEmpty) {
@@ -53,4 +53,4 @@ TEST(StringTable, TruncatedPayloadIsRejected) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

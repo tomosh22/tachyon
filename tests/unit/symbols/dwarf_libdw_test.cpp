@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <set>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -361,10 +361,10 @@ TEST(DwarfLibdwSymtab, BinaryWithoutDebugInfoFallsBackToTheSymbolTable) {
   EXPECT_FALSE(l.provider->resolve(*rva + size + 0x200000).resolved);
 }
 
-#ifdef TACHYON_TESTBED_EXE
+#ifdef HOTVANE_TESTBED_EXE
 // The line-table cache is an LRU with a byte budget: a tiny budget evicts constantly but answers identically.
 TEST(DwarfLineCache, SmallBudgetStillGivesIdenticalResults) {
-  const std::filesystem::path exe(TACHYON_TESTBED_EXE);
+  const std::filesystem::path exe(HOTVANE_TESTBED_EXE);
   Loaded reference(exe);  // default budget: nothing is evicted for a program this small
   ASSERT_TRUE(reference.status.ok());
   Loaded tiny(exe, makeLibdwOpener(1));  // one byte: only the CU being queried stays resident
@@ -417,8 +417,8 @@ TEST(DwarfLineCache, SmallBudgetStillGivesIdenticalResults) {
 // The profiler testbed (built with -g): its known-answer functions and a large sample of its code against
 // llvm-symbolizer.
 TEST(DwarfTestbed, HotFunctionsResolveToTheirSourceLines) {
-  const std::filesystem::path exe(TACHYON_TESTBED_EXE);
-  const std::filesystem::path source = std::filesystem::path(TACHYON_TESTBED_SOURCE_DIR) / "scenarios.cpp";
+  const std::filesystem::path exe(HOTVANE_TESTBED_EXE);
+  const std::filesystem::path source = std::filesystem::path(HOTVANE_TESTBED_SOURCE_DIR) / "scenarios.cpp";
   Loaded l(exe);
   ASSERT_TRUE(l.status.ok()) << l.status.error().toString();
   ASSERT_TRUE(l.provider->hasDwarf());
@@ -449,7 +449,7 @@ TEST(DwarfTestbed, HotFunctionsResolveToTheirSourceLines) {
 }
 
 TEST(DwarfTestbed, InlineScenarioProducesInnermostFirstChains) {
-  const std::filesystem::path exe(TACHYON_TESTBED_EXE);
+  const std::filesystem::path exe(HOTVANE_TESTBED_EXE);
   Loaded l(exe);
   ASSERT_TRUE(l.status.ok());
   const auto rva = symbolRva(exe, "inline_hot_loop");
@@ -476,7 +476,7 @@ TEST(DwarfTestbed, InlineScenarioProducesInnermostFirstChains) {
 
 TEST(DwarfTestbed, SampledAddressesAgreeWithLlvmSymbolizer) {
   if (!haveTool("llvm-symbolizer")) GTEST_SKIP() << "llvm-symbolizer not available";
-  const std::filesystem::path exe(TACHYON_TESTBED_EXE);
+  const std::filesystem::path exe(HOTVANE_TESTBED_EXE);
   Loaded l(exe);
   ASSERT_TRUE(l.status.ok());
   auto elf = ElfFile::open(exe);
@@ -550,7 +550,7 @@ TEST(DwarfTestbed, SampledAddressesAgreeWithLlvmSymbolizer) {
   EXPECT_EQ(lineMismatch, 0u);
   EXPECT_EQ(inlineMismatch, 0u);
 }
-#endif  // TACHYON_TESTBED_EXE
+#endif  // HOTVANE_TESTBED_EXE
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

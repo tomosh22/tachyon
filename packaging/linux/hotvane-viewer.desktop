@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Tachyon
+Name=Hotvane
 GenericName=CPU Profiler
 Comment=Capture and analyse CPU profiles of C++ programs
-Exec=/opt/tachyon-profiler/bin/tachyon-viewer %f
-Icon=tachyon-profiler
+Exec=/opt/hotvane/bin/hotvane-viewer %f
+Icon=hotvane
 Terminal=false
 Categories=Development;Profiling;
-MimeType=application/x-tachyon-trace;
+MimeType=application/x-hotvane-trace;
 Keywords=profiler;performance;sampling;timeline;
-StartupWMClass=tachyon-viewer
+StartupWMClass=hotvane-viewer

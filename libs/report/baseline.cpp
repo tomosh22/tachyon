@@ -8,7 +8,7 @@
 #include <map>
 #include <set>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 namespace {
 
@@ -331,4 +331,4 @@ Diff compareReports(const Report& baseline, const Report& current, const Thresho
   return d;
 }
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

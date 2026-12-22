@@ -23,7 +23,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 using ProviderFactory =
     std::function<std::unique_ptr<ISymbolProvider>(const Module&, const std::filesystem::path&)>;
@@ -202,4 +202,4 @@ class SymbolService {
   size_t m_moduleCount = 0;
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

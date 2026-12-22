@@ -36,7 +36,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace tachyon::viewer::functions {
+namespace hotvane::viewer::functions {
 
 // ---- query ------------------------------------------------------------------------------------------------
 
@@ -161,4 +161,4 @@ size_t itemOfEntry(std::span<const Item> items, uint32_t entry);
 // Thread-safe (reads the table). Index of the row with `key`, or SIZE_MAX. O(n).
 size_t entryOfKey(const Table& table, const symbols::FunctionKey& key);
 
-}  // namespace tachyon::viewer::functions
+}  // namespace hotvane::viewer::functions

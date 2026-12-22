@@ -14,9 +14,9 @@
 #include <filesystem>
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::source;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::source;
 namespace fs = std::filesystem;
 
 namespace {
@@ -27,7 +27,7 @@ std::shared_ptr<const SourceText> parseOk(std::string text) {
   return r.ok() ? *r : nullptr;
 }
 
-using tachyon::viewer::source_test::TempTree;
+using hotvane::viewer::source_test::TempTree;
 
 }  // namespace
 

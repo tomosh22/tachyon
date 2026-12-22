@@ -15,9 +15,9 @@
 #include <filesystem>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-namespace fl = tachyon::viewer::functions;
+using namespace hotvane;
+using namespace hotvane::viewer;
+namespace fl = hotvane::viewer::functions;
 using analysis::FunctionRow;
 using symbols::FunctionKey;
 
@@ -114,7 +114,7 @@ TEST(FunctionsPerf, PanelFrameWithHundredThousandRows) {
   options.persist = false;
   options.pacing = false;
   options.configPath =
-      std::filesystem::path(TACHYON_BINARY_DIR) / "viewer_functions_perf_no_such_settings.json";
+      std::filesystem::path(HOTVANE_BINARY_DIR) / "viewer_functions_perf_no_such_settings.json";
   App app(makeNullRenderer(), options);
   std::string error;
   ASSERT_TRUE(app.init(error)) << error;
@@ -124,7 +124,7 @@ TEST(FunctionsPerf, PanelFrameWithHundredThousandRows) {
   for (PanelEntry& e : app.panels().entries())
     if (e.panel.get() != panel) e.open = false;
 
-  app.openFile(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / "tiny.tachyon");
+  app.openFile(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / "tiny.hotvane");
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
   const auto settled = [&] {
     if (!app.document()) return false;

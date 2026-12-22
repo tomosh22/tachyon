@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct SymbolSummary {
   uint32_t total = 0;     // modules referenced by at least one frame (SymbolService::progress().total)
@@ -49,4 +49,4 @@ std::string moduleFileName(const std::string& path);
 // "name, path, build id / PDB GUID+age" for the clipboard.
 std::string moduleInfoText(const model::Module& module, const ModuleSymbolRow& row);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -224,4 +224,4 @@ void applyTheme(ColorScheme scheme, float scale) {
   ImGui::GetIO().FontGlobalScale = scale;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

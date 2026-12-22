@@ -9,7 +9,7 @@
 
 #include <iterator>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -19,7 +19,7 @@ class DwarfLocator : public testing::Test {
  protected:
   void SetUp() override {
     if (!haveTool("objcopy")) GTEST_SKIP() << "objcopy (binutils) not available";
-    m_root = fs::temp_directory_path() / ("tachyon-dwarf-locator-" + std::to_string(::getpid()));
+    m_root = fs::temp_directory_path() / ("hotvane-dwarf-locator-" + std::to_string(::getpid()));
     fs::remove_all(m_root);
     fs::create_directories(m_root / "bin");
     m_image = m_root / "bin" / "prog";
@@ -209,4 +209,4 @@ TEST_F(DwarfLocator, ServiceResolvesThroughTheLocatedDebuglinkFile) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

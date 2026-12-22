@@ -11,7 +11,7 @@
 #include <thread>
 #include <vector>
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -25,7 +25,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::inst::testing_util {
+namespace hotvane::inst::testing_util {
 
 class RawClient {
  public:
@@ -48,7 +48,7 @@ class RawClient {
   bool send(const void* data, size_t size) {
     const char* p = static_cast<const char*>(data);
     while (size > 0) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
       DWORD wrote = 0;
       if (!WriteFile(m_handle, p, static_cast<DWORD>(size), &wrote, nullptr)) return false;
       p += wrote;
@@ -73,7 +73,7 @@ class RawClient {
   }
 
   void close() {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     if (m_handle != INVALID_HANDLE_VALUE) CloseHandle(m_handle);
     m_handle = INVALID_HANDLE_VALUE;
 #else
@@ -84,7 +84,7 @@ class RawClient {
 
  private:
   bool tryConnect(const std::string& address) {
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     m_handle = CreateFileA(address.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
     if (m_handle == INVALID_HANDLE_VALUE) return false;
     DWORD mode = PIPE_READMODE_BYTE;
@@ -104,11 +104,11 @@ class RawClient {
 #endif
   }
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   HANDLE m_handle = INVALID_HANDLE_VALUE;
 #else
   int m_fd = -1;
 #endif
 };
 
-}  // namespace tachyon::inst::testing_util
+}  // namespace hotvane::inst::testing_util

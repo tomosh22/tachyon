@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 
 class ITargetWatch {
  public:
@@ -22,4 +22,4 @@ class ITargetWatch {
   virtual uint32_t rootPid() const = 0;
 };
 
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

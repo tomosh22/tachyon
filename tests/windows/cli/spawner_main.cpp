@@ -1,6 +1,6 @@
 // Helper executable for the launch tests (WP-13): a small process tree on demand.
 //
-//   tachyon-test-spawner --dump FILE            write the working directory and environment to FILE
+//   hotvane-test-spawner --dump FILE            write the working directory and environment to FILE
 //                        --delay S              sleep S seconds before spawning (lets a capture attach first)
 //                        --spawn PATH[;GRAND]   start PATH (repeatable) as `PATH --busy N [--spawn GRAND]`
 //                        --busy S               spin on the CPU for S seconds (N above is the same S)

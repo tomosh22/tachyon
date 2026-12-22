@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace tachyon::viewer::functions {
+namespace hotvane::viewer::functions {
 
 namespace {
 
@@ -49,4 +49,4 @@ std::optional<symbols::FunctionKey> navigationTarget(const symbols::FunctionKey&
   return key;
 }
 
-}  // namespace tachyon::viewer::functions
+}  // namespace hotvane::viewer::functions

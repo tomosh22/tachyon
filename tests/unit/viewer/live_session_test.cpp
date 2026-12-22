@@ -12,14 +12,14 @@
 #include <filesystem>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
+using namespace hotvane;
+using namespace hotvane::viewer;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 model::Thread makeThread(uint32_t tid, bool target = false) {
@@ -117,7 +117,7 @@ bool waitDone(const symbols::SymbolService& service) {
 }
 
 model::TraceModel loadFrames() {
-  auto loaded = model::TraceModel::load(fixture("frames.tachyon"));
+  auto loaded = model::TraceModel::load(fixture("frames.hotvane"));
   EXPECT_TRUE(loaded.ok());
   return std::move(*loaded);
 }

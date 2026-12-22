@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -74,4 +74,4 @@ const ElfTableEntry* ElfSymbolTable::find(uint64_t rva) const {
   return r == nullptr ? nullptr : &m_entries[r->payload];
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

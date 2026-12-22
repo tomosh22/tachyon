@@ -39,7 +39,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 struct LiveEtwDecoderConfig {
   std::shared_ptr<ILiveSink> sink;
@@ -197,4 +197,4 @@ class LiveEtwDecoder final : private etlconvert::ParentListener {
   std::vector<uint64_t> m_ips;  // scratch
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

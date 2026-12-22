@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -182,4 +182,4 @@ void StatusBar::draw(const Document* document, const SelectionState& state, cons
   }
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

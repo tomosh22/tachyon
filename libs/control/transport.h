@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 // Longest accepted line (excluding the newline). Longer lines are a protocol error: readLine fails with
 // ErrorCode::InvalidArgument and the connection should be dropped.
@@ -56,14 +56,14 @@ class IListener {
   virtual std::string address() const = 0;
 };
 
-// Thread-safe: reads the environment. Agent address: $TACHYON_AGENT_PIPE if set, else
-// \\.\pipe\tachyon-agent (Windows) or /run/user/<uid>/tachyon-agent.sock, falling back to
-// /tmp/tachyon-agent.sock when /run/user/<uid> does not exist (Linux). `uid` >= 0: the address that this
+// Thread-safe: reads the environment. Agent address: $HOTVANE_AGENT_PIPE if set, else
+// \\.\pipe\hotvane-agent (Windows) or /run/user/<uid>/hotvane-agent.sock, falling back to
+// /tmp/hotvane-agent.sock when /run/user/<uid> does not exist (Linux). `uid` >= 0: the address that this
 // user's programs look for, for an agent that runs as root on their behalf; -1: the user of this process.
 std::string defaultAgentAddress(int64_t uid = -1);
 
 // Thread-safe: pure function. Address of the per-process instrumentation pipe/socket for `pid`, in the same
-// namespace as agentAddress (Windows: \\.\pipe\tachyon-inst-<pid>; Linux: next to the agent socket).
+// namespace as agentAddress (Windows: \\.\pipe\hotvane-inst-<pid>; Linux: next to the agent socket).
 std::string instrumentationAddress(const std::string& agentAddress, uint32_t pid);
 
 // WP-41b. Who should own the sockets of an agent started with elevated rights on behalf of another user
@@ -88,4 +88,4 @@ Result<std::unique_ptr<IListener>> listenOn(const std::string& address, const So
 // authenticate: see Client::connect).
 Result<std::unique_ptr<IConnection>> connectTo(const std::string& address);
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

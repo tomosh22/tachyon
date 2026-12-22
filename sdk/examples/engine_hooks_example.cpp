@@ -1,10 +1,10 @@
-// Tachyon engine integration example (WP-55): a fake engine with a job system, a fiber scheduler, a lock
+// Hotvane engine integration example (WP-55): a fake engine with a job system, a fiber scheduler, a lock
 // wrapper, frame marks, streaming I/O, a hitch trigger and console commands, all instrumented the way
 // docs/engine-integration.md recommends.
 //
-// Built twice by CI: with TACHYON_ENABLED=1 linked against tachyon::sdk, and with TACHYON_ENABLED=0 linked
+// Built twice by CI: with HOTVANE_ENABLED=1 linked against hotvane::sdk, and with HOTVANE_ENABLED=0 linked
 // against nothing (the include path only). Every call into the SDK goes through the small `prof` layer below,
-// which is the only place an engine needs to know about Tachyon.
+// which is the only place an engine needs to know about Hotvane.
 //
 // Usage: engine_hooks_example [--frames N] [--workers N] [--console "<command>"]
 #include <atomic>
@@ -20,7 +20,7 @@
 #include <thread>
 #include <vector>
 
-#include "tachyon/tachyon.h"
+#include "hotvane/hotvane.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -37,17 +37,17 @@
 #endif
 
 // ------------------------------------------------------------------------------------------------------
-// Engine profiling layer: the only code that touches Tachyon directly.
+// Engine profiling layer: the only code that touches Hotvane directly.
 // ------------------------------------------------------------------------------------------------------
 namespace engine::prof {
 
-// Default colors per subsystem (see the guide). 0xRRGGBBAA via TACHYON_MAKE_COLOR.
-constexpr uint32_t kColorJobs = TACHYON_MAKE_COLOR(0x4C, 0xAF, 0x50);
-constexpr uint32_t kColorRender = TACHYON_MAKE_COLOR(0x21, 0x96, 0xF3);
-constexpr uint32_t kColorSync = TACHYON_MAKE_COLOR(0xF4, 0x43, 0x36);
-constexpr uint32_t kColorMarker = TACHYON_MAKE_COLOR(0xE9, 0x1E, 0x63);
+// Default colors per subsystem (see the guide). 0xRRGGBBAA via HOTVANE_MAKE_COLOR.
+constexpr uint32_t kColorJobs = HOTVANE_MAKE_COLOR(0x4C, 0xAF, 0x50);
+constexpr uint32_t kColorRender = HOTVANE_MAKE_COLOR(0x21, 0x96, 0xF3);
+constexpr uint32_t kColorSync = HOTVANE_MAKE_COLOR(0xF4, 0x43, 0x36);
+constexpr uint32_t kColorMarker = HOTVANE_MAKE_COLOR(0xE9, 0x1E, 0x63);
 
-// Thread-safe. Names the calling thread for the OS (debuggers, ETW, perf) and for Tachyon. Call first thing
+// Thread-safe. Names the calling thread for the OS (debuggers, ETW, perf) and for Hotvane. Call first thing
 // in every thread entry point, before any scope.
 void setThreadName(const char* name) {
 #if defined(_WIN32)
@@ -55,19 +55,19 @@ void setThreadName(const char* name) {
   MultiByteToWideChar(CP_UTF8, 0, name, -1, wide, 63);
   SetThreadDescription(GetCurrentThread(), wide);
 #else
-  char shortName[16] = {};  // Linux limits comm names to 15 characters; Tachyon keeps the full name.
+  char shortName[16] = {};  // Linux limits comm names to 15 characters; Hotvane keeps the full name.
   std::strncpy(shortName, name, sizeof(shortName) - 1);
   pthread_setname_np(pthread_self(), shortName);
 #endif
-#if TACHYON_ENABLED
-  Tachyon_SetCurrentThreadName(name);
+#if HOTVANE_ENABLED
+  Hotvane_SetCurrentThreadName(name);
 #endif
 }
 
 // Thread-safe. Instant marker on the timeline (worker wake-ups, level loads, ...).
 void marker(const char* staticName, const char* data, uint32_t color) {
-#if TACHYON_ENABLED
-  Tachyon_Marker(staticName, data, color);
+#if HOTVANE_ENABLED
+  Hotvane_Marker(staticName, data, color);
 #else
   (void)staticName;
   (void)data;
@@ -77,8 +77,8 @@ void marker(const char* staticName, const char* data, uint32_t color) {
 
 // Thread-safe. Numeric time series (GPU frame time, queue depth, ...).
 void plot(const char* staticName, double value) {
-#if TACHYON_ENABLED
-  Tachyon_Plot(staticName, value);
+#if HOTVANE_ENABLED
+  Hotvane_Plot(staticName, value);
 #else
   (void)staticName;
   (void)value;
@@ -88,8 +88,8 @@ void plot(const char* staticName, double value) {
 // Thread-safe. Returns true when the agent accepted the flush (flight recorder); may block up to ~200 ms
 // when no agent is listening, so never call it from a latency-critical path more than once in a while.
 bool requestFlush(const char* reason) {
-#if TACHYON_ENABLED
-  return Tachyon_RequestFlush(reason) != 0;
+#if HOTVANE_ENABLED
+  return Hotvane_RequestFlush(reason) != 0;
 #else
   (void)reason;
   return false;
@@ -98,8 +98,8 @@ bool requestFlush(const char* reason) {
 
 // Thread-safe. True when an agent is draining instrumentation events.
 bool isConnected() {
-#if TACHYON_ENABLED
-  return Tachyon_IsConnected() != 0;
+#if HOTVANE_ENABLED
+  return Hotvane_IsConnected() != 0;
 #else
   return false;
 #endif
@@ -107,8 +107,8 @@ bool isConnected() {
 
 // Thread-safe. Fiber lifetime and switch hooks; see FiberScheduler for the call order.
 void registerFiber(uint64_t id) {
-#if TACHYON_ENABLED
-  Tachyon_RegisterFiber(id);
+#if HOTVANE_ENABLED
+  Hotvane_RegisterFiber(id);
 #else
   (void)id;
 #endif
@@ -116,8 +116,8 @@ void registerFiber(uint64_t id) {
 
 // Thread-safe.
 void unregisterFiber(uint64_t id) {
-#if TACHYON_ENABLED
-  Tachyon_UnregisterFiber(id);
+#if HOTVANE_ENABLED
+  Hotvane_UnregisterFiber(id);
 #else
   (void)id;
 #endif
@@ -125,8 +125,8 @@ void unregisterFiber(uint64_t id) {
 
 // Thread-safe.
 void beginFiberSwitch(uint64_t current, uint64_t next) {
-#if TACHYON_ENABLED
-  Tachyon_BeginFiberSwitch(current, next);
+#if HOTVANE_ENABLED
+  Hotvane_BeginFiberSwitch(current, next);
 #else
   (void)current;
   (void)next;
@@ -135,8 +135,8 @@ void beginFiberSwitch(uint64_t current, uint64_t next) {
 
 // Thread-safe.
 void endFiberSwitch(uint64_t resumed) {
-#if TACHYON_ENABLED
-  Tachyon_EndFiberSwitch(resumed);
+#if HOTVANE_ENABLED
+  Hotvane_EndFiberSwitch(resumed);
 #else
   (void)resumed;
 #endif
@@ -144,9 +144,9 @@ void endFiberSwitch(uint64_t resumed) {
 
 }  // namespace engine::prof
 
-// An existing PROFILE_SCOPE-style layer maps onto the Tachyon macros like this (see the guide).
-#define ENGINE_PROFILE_SCOPE(name) TACHYON_SCOPE(name)
-#define ENGINE_PROFILE_SCOPE_COLOR(name, color) TACHYON_SCOPE_COLOR(name, color)
+// An existing PROFILE_SCOPE-style layer maps onto the Hotvane macros like this (see the guide).
+#define ENGINE_PROFILE_SCOPE(name) HOTVANE_SCOPE(name)
+#define ENGINE_PROFILE_SCOPE_COLOR(name, color) HOTVANE_SCOPE_COLOR(name, color)
 
 namespace engine {
 
@@ -171,7 +171,7 @@ class ProfiledMutex {
 
   // Thread-safe. The wait (not the hold time) is the profiled interval: the scope ends once we own the lock.
   void lock() {
-    TACHYON_LOCK_SCOPE(m_mutex, m_name);
+    HOTVANE_LOCK_SCOPE(m_mutex, m_name);
     m_mutex.lock();
   }
   // Thread-safe.
@@ -257,11 +257,11 @@ class JobSystem {
   }
 
   static void runJob(const Item& item) {
-#if TACHYON_ENABLED
+#if HOTVANE_ENABLED
     // Job name is the (static) id; per-instance details are copied into `data`.
     char data[48];
     std::snprintf(data, sizeof(data), "instance=%u", item.instance);
-    TACHYON_SCOPE_DATA(item.job->name, data);
+    HOTVANE_SCOPE_DATA(item.job->name, data);
 #endif
     item.job->fn(item.instance);
   }
@@ -343,7 +343,7 @@ class FiberScheduler {
   static void fiberStep(uint64_t index) {
     char data[32];
     std::snprintf(data, sizeof(data), "fiber=%llu", static_cast<unsigned long long>(index));
-    TACHYON_SCOPE_DATA("Fiber.Step", data);
+    HOTVANE_SCOPE_DATA("Fiber.Step", data);
     burn(std::chrono::microseconds(100));
   }
 
@@ -354,7 +354,7 @@ class FiberScheduler {
 // Streaming / I/O: one scope per request, asset path as data.
 // ------------------------------------------------------------------------------------------------------
 void streamAsset([[maybe_unused]] const std::string& path) {
-  TACHYON_SCOPE_DATA("IO.ReadAsset", path.c_str());
+  HOTVANE_SCOPE_DATA("IO.ReadAsset", path.c_str());
   burn(std::chrono::microseconds(400));  // stand-in for the read + decompress
 }
 
@@ -442,9 +442,9 @@ class RenderThread {
         frame = m_frames.front();
         m_frames.pop_front();
       }
-      TACHYON_FRAME("Render", frame);  // frame mark at the start of each render-thread frame
+      HOTVANE_FRAME("Render", frame);  // frame mark at the start of each render-thread frame
       {
-        TACHYON_SCOPE_COLOR("Render.Submit", prof::kColorRender);
+        HOTVANE_SCOPE_COLOR("Render.Submit", prof::kColorRender);
         burn(std::chrono::microseconds(500));
       }
       // GPU frame time is recorded as a plot in v1 (no calibration call in the frozen API).
@@ -460,12 +460,12 @@ class RenderThread {
 };
 
 // ------------------------------------------------------------------------------------------------------
-// Console commands: flush goes through the SDK; start/stop shell out to tachyon-cli.
+// Console commands: flush goes through the SDK; start/stop shell out to hotvane-cli.
 // ------------------------------------------------------------------------------------------------------
-// Not thread-safe. Runs `tachyon-cli <args>` and returns its exit code (-1 when it cannot be started).
+// Not thread-safe. Runs `hotvane-cli <args>` and returns its exit code (-1 when it cannot be started).
 int runCli(const std::string& args) {
-  const char* exe = std::getenv("TACHYON_CLI");  // path override; default relies on PATH
-  const std::string cmd = std::string(exe != nullptr ? exe : "tachyon-cli") + " " + args;
+  const char* exe = std::getenv("HOTVANE_CLI");  // path override; default relies on PATH
+  const std::string cmd = std::string(exe != nullptr ? exe : "hotvane-cli") + " " + args;
   const int status = std::system(cmd.c_str());
 #if defined(_WIN32)
   return status;  // std::system returns the command's exit code on Windows
@@ -488,7 +488,7 @@ int consoleCommand(const std::string& line) {
   if (line == "prof.flush") return prof::requestFlush("console") ? 0 : 1;
   if (line == "prof.status") return prof::isConnected() ? 0 : 1;
   if (line.rfind("prof.start", 0) == 0) {
-    const std::string out = line.size() > 11 ? line.substr(11) : "capture.tachyon";
+    const std::string out = line.size() > 11 ? line.substr(11) : "capture.hotvane";
     return runCli("start --mode attach --pid " + std::to_string(currentPid()) + " --out " + out);
   }
   if (line == "prof.stop") return runCli("stop --wait");
@@ -511,9 +511,9 @@ int runEngine(unsigned frames, unsigned workers) {
 
   for (uint64_t frame = 0; frame < frames; ++frame) {
     const Clock::time_point t0 = Clock::now();
-    TACHYON_FRAME("Main", frame);  // frame mark at the start of each main-thread frame
+    HOTVANE_FRAME("Main", frame);  // frame mark at the start of each main-thread frame
     {
-      TACHYON_SCOPE_COLOR("Main.Update", prof::kColorJobs);
+      HOTVANE_SCOPE_COLOR("Main.Update", prof::kColorJobs);
       for (uint32_t i = 0; i < 4; ++i) jobs.submit(kAnimateJob, i);
       for (uint32_t i = 0; i < 4; ++i) jobs.submit(kPhysicsJob, i);
       for (uint32_t i = 0; i < 2; ++i) jobs.submit(kCullJob, i);

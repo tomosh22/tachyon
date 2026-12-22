@@ -22,7 +22,7 @@
 #include <set>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 namespace fs = std::filesystem;
@@ -78,7 +78,7 @@ uint32_t lineOf(const fs::path& file, const std::string& needle) {
 }
 
 struct Testbed {
-  fs::path exe{TACHYON_TESTBED_EXE};
+  fs::path exe{HOTVANE_TESTBED_EXE};
   fs::path pdb;
   model::Module module;
   std::vector<etlconvert::PeFunctionRange> ranges;
@@ -160,7 +160,7 @@ class DiaWindows : public ::testing::Test {
 };
 
 TEST_F(DiaWindows, ResolvesHotFunctionsToFileAndLine) {
-  const fs::path source(TACHYON_TESTBED_SCENARIOS_CPP);
+  const fs::path source(HOTVANE_TESTBED_SCENARIOS_CPP);
   for (const char* name : {"hot_a", "hot_b", "hot_c", "spin_rest"}) {
     const auto it = m_byName.find(name);
     ASSERT_NE(it, m_byName.end()) << name << " not found among " << m_byName.size() << " pdata functions";
@@ -187,7 +187,7 @@ TEST_F(DiaWindows, InlineScenarioYieldsInlineChains) {
   const auto it = m_byName.find("inline_hot_loop");
   ASSERT_NE(it, m_byName.end());
   const uint64_t loopStart = it->second.beginRva;
-  const uint32_t loopDef = lineOf(fs::path(TACHYON_TESTBED_SCENARIOS_CPP), "inline_hot_loop(");
+  const uint32_t loopDef = lineOf(fs::path(HOTVANE_TESTBED_SCENARIOS_CPP), "inline_hot_loop(");
   // The optimizer splits the loop into several blocks; every .pdata block that belongs to the function
   // counts.
   std::vector<etlconvert::PeFunctionRange> blocks;
@@ -318,12 +318,12 @@ TEST_F(DiaWindows, MismatchedAndMissingPdbsMapToErrors) {
   }
   {
     DiaSymbolProvider p(m_strings, m_opener);
-    auto r = p.load(m_tb.module, fs::temp_directory_path() / "tachyon-dia-does-not-exist.pdb");
+    auto r = p.load(m_tb.module, fs::temp_directory_path() / "hotvane-dia-does-not-exist.pdb");
     ASSERT_FALSE(r.ok());
     EXPECT_EQ(r.error().code, ErrorCode::NotFound);
   }
   {
-    const fs::path junk = fs::temp_directory_path() / "tachyon-dia-junk.pdb";
+    const fs::path junk = fs::temp_directory_path() / "hotvane-dia-junk.pdb";
     {
       std::ofstream out(junk, std::ios::binary);
       out << "this is not a PDB file, just some text padding it out to a few hundred bytes. "
@@ -392,4 +392,4 @@ TEST(DiaUndecorateWindows, UndecoratesMsvcNames) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

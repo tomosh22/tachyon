@@ -10,7 +10,7 @@
 #include <atomic>
 #include <map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -338,4 +338,4 @@ TEST(AggregationTest, ResultsAreMemoizedPerFilter) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

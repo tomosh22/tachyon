@@ -10,9 +10,9 @@
 
 #include "core/result.h"
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
-inline constexpr const char* kReportSchema = "tachyon-testbed/1";
+inline constexpr const char* kReportSchema = "hotvane-testbed/1";
 
 struct ExpectedShare {
   std::string function;
@@ -75,4 +75,4 @@ Result<void> validateReportJson(const nlohmann::json& json);
 // scenario and the thread. Anything else that does not sum to 1 is still an error.
 Result<void> validateReportJson(const nlohmann::json& json, std::vector<std::string>* warnings);
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

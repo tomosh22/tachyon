@@ -16,7 +16,7 @@
 #include <string>
 #include <unordered_map>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 class LiveForwarder {
  public:
@@ -39,4 +39,4 @@ class LiveForwarder {
   uint64_t m_malformed = 0;
 };
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

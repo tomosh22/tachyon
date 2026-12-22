@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 struct RundownProcess {
   uint32_t pid = 0, ppid = 0;
@@ -41,4 +41,4 @@ struct RundownSnapshot {
 // cannot be read (protected, not yet initialised) are skipped without an error. Elsewhere: Unsupported.
 Result<RundownSnapshot> captureRundown(const std::vector<uint32_t>& detailPids);
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

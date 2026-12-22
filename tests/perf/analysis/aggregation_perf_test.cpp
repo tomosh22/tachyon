@@ -1,6 +1,6 @@
 // Perf budgets (WP-32): full-range bottomUpFunctions on `medium` < 300 ms and on `large` < 3 s (asserted at
 // 2x); a memoized repeat must be near-instant. `large` is skipped when its fixture has not been generated
-// (target tachyon_fixtures_large). Measured numbers are printed.
+// (target hotvane_fixtures_large). Measured numbers are printed.
 #include "analysis/query.h"
 
 #include "analysis/attribution.h"
@@ -15,7 +15,7 @@
 #include <set>
 #include <thread>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 double seconds(std::chrono::steady_clock::time_point t0) {
@@ -28,9 +28,9 @@ struct Prepared {
 };
 
 bool prepare(Prepared& p, const std::string& name) {
-  const std::filesystem::path dir(TACHYON_GENERATED_FIXTURE_DIR);
-  if (!std::filesystem::exists(dir / (name + ".tachyon"))) return false;
-  auto r = model::TraceModel::load(dir / (name + ".tachyon"));
+  const std::filesystem::path dir(HOTVANE_GENERATED_FIXTURE_DIR);
+  if (!std::filesystem::exists(dir / (name + ".hotvane"))) return false;
+  auto r = model::TraceModel::load(dir / (name + ".hotvane"));
   EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
   if (!r.ok()) return false;
   p.m = std::move(*r);
@@ -198,4 +198,4 @@ TEST(AggregationPerf, LargeSubtreePathVsSubtreeRoot) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

@@ -6,7 +6,7 @@
 #include <fstream>
 #include <new>
 
-namespace tachyon::disasm {
+namespace hotvane::disasm {
 
 namespace {
 
@@ -192,4 +192,4 @@ Result<std::vector<uint8_t>> readModuleBytes(const model::Module& module, uint64
   return readImageBytes(pathOverride.empty() ? std::filesystem::path(module.path) : pathOverride, rva, size);
 }
 
-}  // namespace tachyon::disasm
+}  // namespace hotvane::disasm

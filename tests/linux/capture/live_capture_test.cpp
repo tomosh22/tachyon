@@ -1,9 +1,9 @@
 // WP-65a: the Linux part of the live view acceptance (docs/specs/live.md section 5), against the real agent
-// (`tachyon-agent --backend perf`) and the testbed's `spin` scenario, through the client library and a
+// (`hotvane-agent --backend perf`) and the testbed's `spin` scenario, through the client library and a
 // LiveModel (no viewer). Label linux_privileged: skips itself, with the reason, when the kernel refuses
 // system-wide perf_event_open (the CI privileged step fails when anything skips).
 //
-// What is asserted for a live run of $TACHYON_LIVE_ACCEPTANCE_SECONDS (default 60) seconds at 8 kHz:
+// What is asserted for a live run of $HOTVANE_LIVE_ACCEPTANCE_SECONDS (default 60) seconds at 8 kHz:
 //   * samples reach the client within 1 s of their timestamp (p95 asserted at 2 s; the local clock is the
 //     trace clock, CLOCK_MONOTONIC_RAW),
 //   * the window of every snapshot is at most 30 s,
@@ -27,14 +27,14 @@
 
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
 #endif
 #if defined(__SANITIZE_ADDRESS__)
-#define TACHYON_TEST_ASAN 1
+#define HOTVANE_TEST_ASAN 1
 #endif
-#ifndef TACHYON_TEST_ASAN
-#define TACHYON_TEST_ASAN 0
+#ifndef HOTVANE_TEST_ASAN
+#define HOTVANE_TEST_ASAN 0
 #endif
 
 #include <algorithm>
@@ -50,7 +50,7 @@
 #include <sstream>
 #include <thread>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -61,7 +61,7 @@ using namespace control;
 class TempDir {
  public:
   TempDir() {
-    m_path = fs::temp_directory_path() / ("tachyon-live-acc-" + std::to_string(::getpid()));
+    m_path = fs::temp_directory_path() / ("hotvane-live-acc-" + std::to_string(::getpid()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -196,7 +196,7 @@ class LiveCapture : public ::testing::Test {
     if (in >> maxRate && maxRate > 0 && maxRate < 8000)
       GTEST_SKIP() << "kernel.perf_event_max_sample_rate is " << maxRate << ", below 8000 Hz";
     address = (dir.path() / "agent.sock").string();
-    agentProc = Process::spawn(TACHYON_AGENT_EXE,
+    agentProc = Process::spawn(HOTVANE_AGENT_EXE,
                                {"--backend", "perf", "--socket", address, "--perf-ring-pages", "2048"},
                                dir.path() / "agent.log");
     ASSERT_TRUE(agentProc.valid());
@@ -212,7 +212,7 @@ class LiveCapture : public ::testing::Test {
   StartRequest spinStart(int seconds, const std::string& out) const {
     StartRequest s;
     s.mode = CaptureMode::Launch;
-    s.exe = TACHYON_TESTBED_EXE;
+    s.exe = HOTVANE_TESTBED_EXE;
     s.args = {"--scenario", "spin", "--duration", std::to_string(seconds)};
     s.sampling_hz = 8000;
     s.out_path = (dir.path() / out).string();
@@ -227,13 +227,13 @@ class LiveCapture : public ::testing::Test {
 
 TEST_F(LiveCapture, SpinLiveLatencyWindowSharesMemoryAndNoGaps) {
   int seconds = 60;
-  if (const char* env = std::getenv("TACHYON_LIVE_ACCEPTANCE_SECONDS"))
+  if (const char* env = std::getenv("HOTVANE_LIVE_ACCEPTANCE_SECONDS"))
     seconds = std::max(15, std::atoi(env));
   auto c = connect();
   ASSERT_TRUE(c.ok()) << readTextFile(dir.path() / "agent.log");
   LiveSession session(std::move(*c));
 
-  auto started = session.client.call(spinStart(seconds, "spin.tachyon"), 30000);
+  auto started = session.client.call(spinStart(seconds, "spin.hotvane"), 30000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error << "\n" << readTextFile(dir.path() / "agent.log");
   auto status = session.client.call(StatusRequest{}, 10000);
@@ -331,7 +331,7 @@ TEST_F(LiveCapture, SpinLiveLatencyWindowSharesMemoryAndNoGaps) {
                 bytesPerSample.back());
     EXPECT_LT(bytesPerSample.back(), 64.0) << "live model bytes per sample in the window";
     EXPECT_LT(bytesPerSampleRef, 64.0);
-#if !TACHYON_TEST_ASAN  // the sanitizer's allocator quarantine makes the process size meaningless
+#if !HOTVANE_TEST_ASAN  // the sanitizer's allocator quarantine makes the process size meaningless
     if (rss.size() > static_cast<size_t>(kMemoryReferenceSecond) + 3)
       EXPECT_LT(rss.back(), rss[static_cast<size_t>(kMemoryReferenceSecond)] * 1.5)
           << "process memory is not flat";
@@ -369,7 +369,7 @@ TEST_F(LiveCapture, ASecondSubscriberJoiningMidCaptureGetsTheWindowInAKeyframe) 
   auto c = connect();
   ASSERT_TRUE(c.ok());
   Client driver = std::move(*c);
-  auto started = driver.call(spinStart(8, "join.tachyon"), 30000);
+  auto started = driver.call(spinStart(8, "join.hotvane"), 30000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
   std::this_thread::sleep_for(std::chrono::seconds(4));
@@ -407,14 +407,14 @@ TEST_F(LiveCapture, SystemWideLiveAt8kHzHasNoGapAndBoundedLatency) {
   StartRequest s;
   s.mode = CaptureMode::System;
   s.sampling_hz = 8000;
-  s.out_path = (dir.path() / "system.tachyon").string();
+  s.out_path = (dir.path() / "system.hotvane").string();
   s.live = true;
   auto started = session.client.call(s, 30000);
   ASSERT_TRUE(started.ok());
   ASSERT_TRUE(started->ok) << started->error;
   // Something to sample on every cpu.
   Process load =
-      Process::spawn(TACHYON_TESTBED_EXE, {"--scenario", "spin", "--duration", "8"}, dir.path() / "load.log");
+      Process::spawn(HOTVANE_TESTBED_EXE, {"--scenario", "spin", "--duration", "8"}, dir.path() / "load.log");
   ASSERT_TRUE(load.valid());
   auto sub = session.client.call(LiveSubscribeRequest{}, 30000);
   ASSERT_TRUE(sub.ok());
@@ -441,7 +441,7 @@ TEST_F(LiveCapture, SystemWideLiveAt8kHzHasNoGapAndBoundedLatency) {
       session.latencies.size(), percentile(session.latencies, 0.5), p95,
       static_cast<unsigned long long>(session.model.stats().droppedLive),
       static_cast<unsigned long long>(std::get<CaptureDoneEvent>(*done).summary.events_lost));
-#if !TACHYON_TEST_ASAN
+#if !HOTVANE_TEST_ASAN
   // Sanitizer builds decode ten times slower than the kernel produces samples: there the live path drops
   // stale events by design (and says so), so latency and drops are only checked in normal builds.
   EXPECT_LT(p95, 2.0);
@@ -455,7 +455,7 @@ TEST_F(LiveCapture, LiveCombinesWithTheFlightRecorderAndTheNormalTraceIsStillWri
   auto c = connect();
   ASSERT_TRUE(c.ok());
   LiveSession session(std::move(*c));
-  StartRequest s = spinStart(10, "circular.tachyon");
+  StartRequest s = spinStart(10, "circular.hotvane");
   s.circular_mb = 64;
   auto started = session.client.call(s, 30000);
   ASSERT_TRUE(started.ok());
@@ -503,11 +503,11 @@ TEST(LiveBackend, InProcessBackendFeedsTheEncoderAndTheLiveModelHoldsWhatTheTrac
   EXPECT_TRUE(backend.supportsLive());
   CaptureOptions o;
   o.mode = CaptureMode::Launch;
-  o.exe = TACHYON_TESTBED_EXE;
+  o.exe = HOTVANE_TESTBED_EXE;
   o.args = {"--scenario", "spin", "--duration", "6"};
   o.samplingHz = 8000;
   o.live = true;
-  o.outPath = dir.path() / "inproc.tachyon";
+  o.outPath = dir.path() / "inproc.hotvane";
   auto started = backend.start(o);
   if (!started.ok() &&
       (started.error().code == ErrorCode::NoPrivilege || started.error().code == ErrorCode::Unsupported))
@@ -568,7 +568,7 @@ TEST(LiveBackend, InProcessBackendFeedsTheEncoderAndTheLiveModelHoldsWhatTheTrac
   // Module identity matches the final trace: the testbed's module with its build-id.
   bool found = false;
   for (const model::Module& m : snap->modules)
-    found = found || (m.path == TACHYON_TESTBED_EXE && m.id.kind != 0);
+    found = found || (m.path == HOTVANE_TESTBED_EXE && m.id.kind != 0);
   EXPECT_TRUE(found);
 }
 
@@ -588,11 +588,11 @@ TEST(LiveBackend, DISABLED_LiveOverheadOnTheFinalTraceSampleCount) {
     backend.setLiveSink(encoder);
     CaptureOptions o;
     o.mode = CaptureMode::Launch;
-    o.exe = TACHYON_TESTBED_EXE;
+    o.exe = HOTVANE_TESTBED_EXE;
     o.args = {"--scenario", "spin", "--duration", "5"};
     o.samplingHz = 8000;
     o.live = live;
-    o.outPath = dir.path() / ("ov" + std::to_string(n) + (live ? "L" : "P") + ".tachyon");
+    o.outPath = dir.path() / ("ov" + std::to_string(n) + (live ? "L" : "P") + ".hotvane");
     EXPECT_TRUE(backend.start(o).ok());
     while (!backend.targetExited()) std::this_thread::sleep_for(std::chrono::milliseconds(20));
     auto result = backend.stop();
@@ -614,4 +614,4 @@ TEST(LiveBackend, DISABLED_LiveOverheadOnTheFinalTraceSampleCount) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

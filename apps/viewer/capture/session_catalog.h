@@ -1,5 +1,5 @@
 // SessionCatalog (WP-41): the data behind the Session Explorer. The list is the recent files plus every
-// *.tachyon in the captures directory; per file the metadata of the CaptureInfo chunk (mode, target, sampling
+// *.hotvane in the captures directory; per file the metadata of the CaptureInfo chunk (mode, target, sampling
 // rate, duration, events lost, agent version) and the file size. Everything that touches the disk runs on a
 // worker thread; results are cached by (path, mtime, size). A file that is missing or unreadable becomes a
 // row with a state, never an error.
@@ -20,7 +20,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 enum class SessionState : uint8_t {
   Pending,     // listed, metadata not read yet
@@ -82,7 +82,7 @@ class SessionCatalog {
   SessionCatalog& operator=(const SessionCatalog&) = delete;
 
   // Thread-safe. Replaces the pending request: list `recent` (any path, missing ones become Missing rows) and
-  // the *.tachyon files of `capturesDir` (empty = none). Returns at once.
+  // the *.hotvane files of `capturesDir` (empty = none). Returns at once.
   void refresh(std::vector<std::filesystem::path> recent, std::filesystem::path capturesDir);
   // Thread-safe. Called by the worker after it published new rows (set before the first refresh()).
   void setOnUpdate(std::function<void()> onUpdate);
@@ -124,4 +124,4 @@ class SessionCatalog {
   std::thread m_worker;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

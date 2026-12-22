@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 using testutil::Loaded;
@@ -153,4 +153,4 @@ TEST(ReportJson, InvalidUtf8InNamesDoesNotThrow) {
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

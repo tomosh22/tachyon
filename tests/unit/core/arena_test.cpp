@@ -4,7 +4,7 @@
 
 #include <cstdint>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 TEST(Arena, AlignmentAndGrowth) {
@@ -36,4 +36,4 @@ TEST(Arena, ArraysAndStrings) {
 }
 
 }  // namespace
-}  // namespace tachyon::core
+}  // namespace hotvane::core

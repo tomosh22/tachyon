@@ -1,4 +1,4 @@
-# Hand-built synthetic fixture (NOT a real capture). Layouts follow Appendix B of the Tachyon spec.
+# Hand-built synthetic fixture (NOT a real capture). Layouts follow Appendix B of the Hotvane spec.
 # Scenario: process 100 'game.exe' with threads 101 (busy) and 102; cpu0 runs 101, cpu1 idle.
 # 4 SampledProfile (3 non-idle with stacks + 1 idle with stack), 1 CSwitch with stack, 1 ReadyThread without,
 # 1 stray stack, 1 SetName, 1 Image load, process + thread rundown.

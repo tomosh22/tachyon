@@ -15,22 +15,22 @@
 #include <set>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::timeline;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::timeline;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path fixture(const char* name) {
-  return fs::path(TACHYON_GENERATED_FIXTURE_DIR) / name;
+  return fs::path(HOTVANE_GENERATED_FIXTURE_DIR) / name;
 }
 
 AppOptions headlessOptions() {
   AppOptions o;
   o.persist = false;
   o.pacing = false;
-  o.configPath = fs::path(TACHYON_BINARY_DIR) / "viewer_timeline_test_no_such_settings.json";
+  o.configPath = fs::path(HOTVANE_BINARY_DIR) / "viewer_timeline_test_no_such_settings.json";
   return o;
 }
 
@@ -149,7 +149,7 @@ TEST(TimelineWidget, DrawsNothingWithoutADocument) {
 
 TEST(TimelineWidget, OpensAndDrawsAllRowsOfTheTinyTrace) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   ASSERT_TRUE(h.widget().hasDocument());
   const auto& m = h.app.document()->model();
   EXPECT_EQ(h.widget().rowOrder().size(), m.threads.size());
@@ -169,7 +169,7 @@ TEST(TimelineWidget, OpensAndDrawsAllRowsOfTheTinyTrace) {
 
 TEST(TimelineWidget, RowsAreSortedByRunningTimeMostFirst) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const auto& m = h.app.document()->model();
   const std::vector<ThreadIdx> order = h.widget().rowOrder();  // a copy: the widget rewrites its vector
   ASSERT_EQ(order.size(), m.threads.size());
@@ -194,7 +194,7 @@ TEST(TimelineWidget, RowsAreSortedByRunningTimeMostFirst) {
 
 TEST(TimelineWidget, RowsLookPendingUntilTheirThreadIsReady) {
   Harness h(/*deferBuild=*/true);
-  h.open("medium.tachyon", /*waitForLod=*/false);
+  h.open("medium.hotvane", /*waitForLod=*/false);
   h.frames(3);
   const TimelineFrameStats pending = h.widget().frameStats();
   EXPECT_GT(pending.rowsDrawn, 0u);
@@ -217,7 +217,7 @@ TEST(TimelineWidget, RowsLookPendingUntilTheirThreadIsReady) {
 TEST(TimelineWidget, InlineBuildWorksWithoutAJobQueue) {
   Harness h;
   h.widget().options().buildInline = true;
-  h.open("tiny.tachyon", /*waitForLod=*/false);
+  h.open("tiny.hotvane", /*waitForLod=*/false);
   h.frames(2);
   EXPECT_TRUE(h.widget().lodFinished());
   EXPECT_EQ(h.widget().frameStats().rowsPending, 0u);
@@ -225,7 +225,7 @@ TEST(TimelineWidget, InlineBuildWorksWithoutAJobQueue) {
 
 TEST(TimelineWidget, WheelZoomsAtTheCursor) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const TimelineScreenGeometry g = h.widget().screenGeometry();
   const float x = g.plotX0 + g.plotWidth * 0.25f;
   h.mouse(x, h.bandY());
@@ -242,7 +242,7 @@ TEST(TimelineWidget, WheelZoomsAtTheCursor) {
 
 TEST(TimelineWidget, ShiftWheelPansAndDragPans) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.widget().setView({0, h.widget().limits().total() / 8});
   h.frames(2);
   const TimelineScreenGeometry g = h.widget().screenGeometry();
@@ -268,7 +268,7 @@ TEST(TimelineWidget, ShiftWheelPansAndDragPans) {
 
 TEST(TimelineWidget, DragSelectThenFAppliesTheFilterAndEscClearsIt) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   std::vector<SelectionField> events;
   h.bus().subscribe([&](const SelectionState&, SelectionField f) { events.push_back(f); });
   const TimelineScreenGeometry g = h.widget().screenGeometry();
@@ -302,7 +302,7 @@ TEST(TimelineWidget, DragSelectThenFAppliesTheFilterAndEscClearsIt) {
 
 TEST(TimelineWidget, ShiftDragInTheRowsSelectsToo) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, true);
   h.frames(1);
   h.dragFrom(h.plotCenterX() - 80.0f, h.stripY(), h.plotCenterX() + 80.0f);
@@ -330,7 +330,7 @@ TEST(TimelineWidget, ShiftDragInTheRowsSelectsToo) {
 
 TEST(TimelineWidget, ClickSelectsTheThreadAndTheFunctionUnderTheCursor) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const ThreadIdx first = h.widget().rowOrder().front();
   bool selected = false;
   const TimelineScreenGeometry g = h.widget().screenGeometry();
@@ -361,7 +361,7 @@ TEST(TimelineWidget, ClickSelectsTheThreadAndTheFunctionUnderTheCursor) {
 
 TEST(TimelineWidget, KeyboardNavigation) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.mouse(h.plotCenterX(), h.bandY());  // hovering the plot gives the timeline the keyboard
   const TimeView fit = h.widget().view();
   h.key(ImGuiKey_W);
@@ -401,7 +401,7 @@ TEST(TimelineWidget, KeyboardNavigation) {
 
 TEST(TimelineWidget, ExpandedRowQueriesTheFlameChartAndPinHideReorder) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   const auto order = h.widget().rowOrder();
   ASSERT_GE(order.size(), 4u);
   h.frames(1);
@@ -438,7 +438,7 @@ TEST(TimelineWidget, ExpandedRowQueriesTheFlameChartAndPinHideReorder) {
 
 TEST(TimelineWidget, ContextMenuAndGutterInteraction) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const TimelineScreenGeometry g = h.widget().screenGeometry();
   const ThreadIdx first = h.widget().rowOrder().front();
   // Gutter tooltip and click select the thread.
@@ -458,7 +458,7 @@ TEST(TimelineWidget, ContextMenuAndGutterInteraction) {
 
 TEST(TimelineWidget, ThreadFilterRestrictsTheAnalysisAndKeepsTheRest) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const TimeLimits l = h.widget().limits();
   const ThreadIdx a = h.widget().rowOrder()[0], b = h.widget().rowOrder()[1];
 
@@ -493,7 +493,7 @@ TEST(TimelineWidget, ThreadFilterRestrictsTheAnalysisAndKeepsTheRest) {
 // WP-67e: the thread label column: eye (hide), thread id, name, chevron (expand) at the right edge.
 TEST(TimelineWidget, GutterChevronExpandsAndEyeHidesTheThread) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const TimelineScreenGeometry g = h.widget().screenGeometry();
   const ThreadIdx first = h.widget().rowOrder().front();
   const size_t rows = h.widget().rowOrder().size();
@@ -527,7 +527,7 @@ TEST(TimelineWidget, GutterChevronExpandsAndEyeHidesTheThread) {
 // WP-67e: the navigation mode toolbar above the labels: Zoom turns a drag into a zoom to the dragged range.
 TEST(TimelineWidget, NavigationModeZoomZoomsToTheDraggedRange) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.frames(2);
   ASSERT_EQ(h.widget().navMode(), NavMode::Pointer);
   const double before = h.widget().view().span;
@@ -551,7 +551,7 @@ TEST(TimelineWidget, NavigationModeZoomZoomsToTheDraggedRange) {
 
 TEST(TimelineWidget, OverviewDragMovesTheView) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.widget().setView({0, h.widget().limits().total() / 10});
   h.frames(2);
   const TimelineScreenGeometry g = h.widget().screenGeometry();
@@ -567,7 +567,7 @@ TEST(TimelineWidget, OverviewDragMovesTheView) {
 
 TEST(TimelineWidget, FrameMarksAreDrawnAsTicks) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   ASSERT_FALSE(h.app.document()->model().frameMarks.empty());
   EXPECT_GT(h.widget().frameStats().frameMarksDrawn, 0u);
   // Zooming way in keeps working (ticks outside the view are skipped by binary search).
@@ -580,7 +580,7 @@ TEST(TimelineWidget, FrameMarksAreDrawnAsTicks) {
 
 TEST(TimelineWidget, FollowsTheDocumentAcrossOpenAndClose) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const size_t tinyRows = h.widget().rowOrder().size();
   h.widget().setExpanded(h.widget().rowOrder()[0], true);
   h.widget().setView({10, 100});
@@ -591,17 +591,17 @@ TEST(TimelineWidget, FollowsTheDocumentAcrossOpenAndClose) {
   EXPECT_TRUE(h.widget().rowOrder().empty());
   EXPECT_FALSE(h.widget().selectionRange().has_value());
 
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   EXPECT_GT(h.widget().rowOrder().size(), tinyRows);
   EXPECT_EQ(h.widget().view(), fitView(h.widget().limits()));  // not the stale view
   EXPECT_FALSE(h.widget().flagsOf(h.widget().rowOrder()[0]).expanded);
   EXPECT_EQ(h.widget().frameStats().rowsPending, 0u);
 
   // Re-opening another file while the first LOD may still be building is safe.
-  h.app.openFile(fixture("tiny.tachyon"));
+  h.app.openFile(fixture("tiny.hotvane"));
   ASSERT_TRUE(h.until([&] { return !h.app.loading(); }));
   h.frames(2);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(h.until([&] { return !h.app.loading(); }));
   h.frames(2);  // the build of the new document starts; the old job is cancelled
   h.app.commands().run("file.close");
@@ -611,7 +611,7 @@ TEST(TimelineWidget, FollowsTheDocumentAcrossOpenAndClose) {
 
 TEST(TimelineWidget, ExternalTimeFilterIsShownAndSurvivesRedraw) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const TimeLimits& l = h.widget().limits();
   ViewFilter f;
   f.t0 = l.traceStart + 100;
@@ -628,7 +628,7 @@ TEST(TimelineWidget, ExternalTimeFilterIsShownAndSurvivesRedraw) {
 
 TEST(TimelineWidget, ColorModeAndToolbarOptionsRedrawCleanly) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.widget().options().colorMode = FrameColorMode::ByFunction;
   h.widget().options().columnPixels = 1;
   h.frames(2);
@@ -647,14 +647,14 @@ TEST(TimelineWidget, ColorModeAndToolbarOptionsRedrawCleanly) {
 
 TEST(TimelineWidget, HiddenPanelStillDropsTheOldDocument) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   std::weak_ptr<const model::TraceModel> oldModel = h.app.document()->sharedModel();
   ASSERT_TRUE(h.widget().hasDocument());
   h.app.panels().find(ThreadsTimelinePanel::kName)->open = false;  // never drawn again
   h.frames(2);
-  h.app.openFile(fixture("medium.tachyon"));
+  h.app.openFile(fixture("medium.hotvane"));
   ASSERT_TRUE(
-      h.until([&] { return h.app.document() && h.app.document()->path().filename() == "medium.tachyon"; }));
+      h.until([&] { return h.app.document() && h.app.document()->path().filename() == "medium.hotvane"; }));
   // Reset by onDocumentChanged although draw() did not run: no model, LOD or build job kept alive.
   EXPECT_FALSE(h.widget().hasDocument());
   ASSERT_TRUE(h.until([&] { return oldModel.expired(); })) << "the old model is still referenced";
@@ -663,7 +663,7 @@ TEST(TimelineWidget, HiddenPanelStillDropsTheOldDocument) {
 
 TEST(TimelineWidget, ShortcutsIgnoreCtrlAndAlt) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.mouse(h.plotCenterX(), h.bandY());
   h.key(ImGuiKey_DownArrow);  // selects the first row
   const ThreadIdx t = h.bus().state().selectedThread;
@@ -705,7 +705,7 @@ TEST(TimelineWidget, ShortcutsIgnoreCtrlAndAlt) {
 
 TEST(TimelineWidget, EscClearsOnlyTheRangeTheTimelineSet) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   const TimeLimits& l = h.widget().limits();
   h.mouse(h.plotCenterX(), h.bandY());
 
@@ -750,7 +750,7 @@ TEST(TimelineWidget, EscClearsOnlyTheRangeTheTimelineSet) {
 
 TEST(TimelineWidget, FrameNumberLabelsAreTheModelsFrameNumbers) {
   Harness h;
-  h.open("frames.tachyon");
+  h.open("frames.hotvane");
   const auto& marks = h.app.document()->model().frameMarks;
   ASSERT_GT(marks.size(), 10u);
   std::set<uint64_t> numbers;
@@ -779,7 +779,7 @@ TEST(TimelineWidget, FrameNumberLabelsAreTheModelsFrameNumbers) {
 
 TEST(TimelineWidget, TooltipShowsTimeStateAndTopFunction) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.waitSymbols();
   h.mouse(h.plotCenterX(), h.stripY());
   h.frames(2);
@@ -807,7 +807,7 @@ TEST(TimelineWidget, TooltipShowsTimeStateAndTopFunction) {
 
 TEST(TimelineWidget, RunningTimeOrderStaysInTraceOrderUntilTheSummariesAreReady) {
   Harness h(/*deferBuild=*/true);
-  h.open("medium.tachyon", /*waitForLod=*/false);
+  h.open("medium.hotvane", /*waitForLod=*/false);
   h.frames(3);
   const auto& m = h.app.document()->model();
   std::vector<uint32_t> natural(m.threads.size());
@@ -830,7 +830,7 @@ TEST(TimelineWidget, RunningTimeOrderStaysInTraceOrderUntilTheSummariesAreReady)
 TEST(TimelineWidget, SortKeysIndependentOfTheBuildDoNotReorderWhenItFinishes) {
   Harness h(/*deferBuild=*/true);
   h.widget().options().sortKey = SortKey::SampleCount;
-  h.open("medium.tachyon", /*waitForLod=*/false);
+  h.open("medium.hotvane", /*waitForLod=*/false);
   h.frames(3);
   const std::vector<ThreadIdx> before = h.widget().rowOrder();
   h.widget().options().deferLodBuild = false;
@@ -842,7 +842,7 @@ TEST(TimelineWidget, SortKeysIndependentOfTheBuildDoNotReorderWhenItFinishes) {
 TEST(TimelineWidget, SymbolsResolveAfterOpenAndRedrawTheRows) {
   Harness h;
   const uint64_t genBefore = h.app.symbolGeneration();
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.waitSymbols();
   EXPECT_GT(h.app.symbolGeneration(), genBefore);
   const symbols::SymbolService* svc = h.app.document()->symbols().get();
@@ -875,7 +875,7 @@ TEST(TimelineWidget, SymbolsResolveAfterOpenAndRedrawTheRows) {
 
 TEST(TimelineWidget, RowCachesAreKeyedBySymbolGeneration) {
   Harness h;
-  h.open("tiny.tachyon");
+  h.open("tiny.hotvane");
   h.waitSymbols();
   // Drive the widget by hand so the symbol generation can be changed deterministically.
   TimelineWidget widget;
@@ -969,7 +969,7 @@ struct ManualTimeline {
 
 TEST(TimelineWidget, ResolvingModulesRekeysTheClickedFunctionOnlyWhileItIsStillSelected) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.waitSymbols();
   ManualTimeline t(h);
   ASSERT_TRUE(t.clickSomeFunction());
@@ -987,7 +987,7 @@ TEST(TimelineWidget, ResolvingModulesRekeysTheClickedFunctionOnlyWhileItIsStillS
 
 TEST(TimelineWidget, SymbolGenerationDoesNotRestoreAnOldClickOverAnotherPanelsSelection) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.waitSymbols();
   ManualTimeline t(h);
   ASSERT_TRUE(t.clickSomeFunction());
@@ -1013,7 +1013,7 @@ TEST(TimelineWidget, SymbolGenerationDoesNotRestoreAnOldClickOverAnotherPanelsSe
 
 TEST(TimelineWidget, StaleClickNodeIsNotEvaluatedAgainstTheNextDocument) {
   Harness h;
-  h.open("medium.tachyon");
+  h.open("medium.hotvane");
   h.waitSymbols();
   ManualTimeline t(h);
   ASSERT_TRUE(t.clickSomeFunction());

@@ -48,7 +48,7 @@
 
 #include <cstdint>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 struct BuildOptions {
   // Worker threads; 0 means std::thread::hardware_concurrency(). The result does not depend on it.
@@ -64,4 +64,4 @@ Result<void> buildThreadStates(model::TraceModel& model, const BuildOptions& opt
 // coverage.
 const model::ThreadStateInterval* stateAt(const model::TraceModel& model, ThreadIdx thread, uint64_t ts);
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

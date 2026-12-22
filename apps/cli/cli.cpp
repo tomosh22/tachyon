@@ -26,7 +26,7 @@
 #include <ostream>
 #include <sstream>
 
-namespace tachyon::cli {
+namespace hotvane::cli {
 
 namespace {
 
@@ -34,7 +34,7 @@ using namespace control;
 
 struct Parsed {
   std::string address;
-  std::string tokenFile;    // tcp:// agents (WP-61); else $TACHYON_AGENT_TOKEN_FILE
+  std::string tokenFile;    // tcp:// agents (WP-61); else $HOTVANE_AGENT_TOKEN_FILE
   bool fetchAfter = false;  // capture: fetch the trace at capture_done
   std::string fetchDir;     // capture --fetch: where (default: the current directory)
   std::string fetchPath;    // fetch: the agent-side path
@@ -261,10 +261,10 @@ std::string parse(const std::vector<std::string>& args, Parsed& p) {
 }
 
 void printUsage(std::ostream& err) {
-  err << "usage: tachyon-cli [--socket PATH | --pipe NAME | --agent ADDRESS] [--token-file FILE] [--json]\n"
+  err << "usage: hotvane-cli [--socket PATH | --pipe NAME | --agent ADDRESS] [--token-file FILE] [--json]\n"
          "                   [--timeout SECONDS] <command> [options]\n"
          "ADDRESS is a socket path, a pipe name or tcp://HOST:PORT (a remote agent: needs --token-file or\n"
-         "$TACHYON_AGENT_TOKEN_FILE)\n"
+         "$HOTVANE_AGENT_TOKEN_FILE)\n"
          "commands:\n"
          "  status\n"
          "  start   <target> [start options] [--no-start] [--wait]\n"
@@ -272,11 +272,11 @@ void printUsage(std::ostream& err) {
          "  resume                       begin recording a launch parked with 'start --no-start'\n"
          "  flush   --name N --seconds S [--reason R]\n"
          "  cancel\n"
-         "  merge   TRACE.tachyon INST.tachyon-inst [--out PATH] [--clip] [--no-siblings] [--force]\n"
+         "  merge   TRACE.hotvane INST.hotvane-inst [--out PATH] [--clip] [--no-siblings] [--force]\n"
          "                               adds an instrumentation sidecar (and its numbered siblings) to a "
          "trace;\n"
          "                               needs no agent\n"
-         "  export  TRACE.tachyon --format speedscope|chrome --out PATH [--threads TID,...]\n"
+         "  export  TRACE.hotvane --format speedscope|chrome --out PATH [--threads TID,...]\n"
          "          [--from-ms X] [--to-ms Y] [--symbols PATH]... [--symbol-server URL]...\n"
          "                               writes a speedscope or Chrome trace JSON file; needs no agent\n"
          "  capture <target> [start options] [--duration S] [--fetch [--fetch-dir DIR]]\n"
@@ -297,7 +297,7 @@ void printUsage(std::ostream& err) {
          "  relative paths are resolved in the current directory (on the agent's machine for tcp://); "
          "without "
          "--out\n"
-         "  the trace is ./capture-<unix time>.tachyon\n"
+         "  the trace is ./capture-<unix time>.hotvane\n"
          "exit codes: 0 ok, 1 agent/capture error, 2 connection failure or timeout, 3 usage,\n"
          "            4 capture written but events were lost\n";
 }
@@ -317,7 +317,7 @@ void printResponse(const Response& r, bool json, std::ostream& out, std::ostream
         << "\nelevated: " << (s->elevated ? "yes" : "no") << "\n";
   } else if (const auto* c = std::get_if<CaptureSummary>(&r.body)) {
     out << "flushed: " << c->path << " (events_lost " << c->events_lost << ")\n";
-    for (const std::string& w : c->warnings) err << "tachyon-cli: warning: " << w << "\n";
+    for (const std::string& w : c->warnings) err << "hotvane-cli: warning: " << w << "\n";
   } else {
     out << "ok\n";
   }
@@ -368,7 +368,7 @@ std::string jsonEscape(const std::string& in) {
 // out).
 void reportFailure(bool json, std::ostream& out, std::ostream& err, const char* code,
                    const std::string& message) {
-  err << "tachyon-cli: " << message << "\n";
+  err << "hotvane-cli: " << message << "\n";
   if (json)
     out << "{\"ok\":false,\"error\":{\"code\":\"" << code << "\",\"message\":\"" << jsonEscape(message)
         << "\"}}\n";
@@ -394,9 +394,9 @@ int finish(const Event& event, bool json, std::ostream& out, std::ostream& err) 
   }
   printEvent(event, json, out);
   if (const auto* d = std::get_if<CaptureDoneEvent>(&event); d != nullptr && !json)
-    for (const std::string& w : d->summary.warnings) err << "tachyon-cli: warning: " << w << "\n";
+    for (const std::string& w : d->summary.warnings) err << "hotvane-cli: warning: " << w << "\n";
   if (const auto* d = std::get_if<CaptureDoneEvent>(&event); d != nullptr && d->summary.events_lost > 0) {
-    err << "tachyon-cli: warning: the session lost " << d->summary.events_lost
+    err << "hotvane-cli: warning: the session lost " << d->summary.events_lost
         << " events; the trace is incomplete\n";
     return kExitEventsLost;
   }
@@ -408,7 +408,7 @@ int finish(const Event& event, bool json, std::ostream& out, std::ostream& err) 
 std::filesystem::path localNameFor(const std::string& remotePath, const std::string& dir) {
   const size_t cut = remotePath.find_last_of("/\\");
   std::string name = cut == std::string::npos ? remotePath : remotePath.substr(cut + 1);
-  if (name.empty() || name == "." || name == "..") name = "capture.tachyon";
+  if (name.empty() || name == "." || name == "..") name = "capture.hotvane";
   return std::filesystem::path(dir.empty() ? "." : dir) / name;
 }
 
@@ -539,7 +539,7 @@ int runMerge(const std::vector<std::string>& args, bool json, std::ostream& out,
     }
   }
   if (positional.size() != 2) {
-    reportFailure(json, out, err, "EUSAGE", "merge expects TRACE.tachyon and INST.tachyon-inst");
+    reportFailure(json, out, err, "EUSAGE", "merge expects TRACE.hotvane and INST.hotvane-inst");
     return kExitUsage;
   }
   const fs::path tracePath = positional[0];
@@ -592,7 +592,7 @@ int runMerge(const std::vector<std::string>& args, bool json, std::ostream& out,
   } else {
     out << "nothing merged; " << r.outputPath.string() << " is unchanged\n";
   }
-  for (const std::string& w : r.warnings) err << "tachyon-cli: warning: " << w << "\n";
+  for (const std::string& w : r.warnings) err << "hotvane-cli: warning: " << w << "\n";
   return kExitOk;
 }
 
@@ -615,7 +615,7 @@ size_t commandIndex(const std::vector<std::string>& args) {
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
   // Only as the first word, so that a value or a target's own argument is never mistaken for them.
   if (!args.empty() && (args[0] == "--version" || args[0] == "version")) {
-    out << core::versionLine("tachyon-cli") << "\n";
+    out << core::versionLine("hotvane-cli") << "\n";
     return kExitOk;
   }
   if (!args.empty() && (args[0] == "--help" || args[0] == "-h" || args[0] == "help")) {
@@ -665,7 +665,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         p.tokenFile.empty() ? tokenFileFromEnvironment() : std::filesystem::path(p.tokenFile);
     if (tokenFile.empty()) {
       reportFailure(p.json, out, err, "EUSAGE",
-                    "a tcp:// agent needs --token-file FILE (or $TACHYON_AGENT_TOKEN_FILE)");
+                    "a tcp:// agent needs --token-file FILE (or $HOTVANE_AGENT_TOKEN_FILE)");
       return kExitUsage;
     }
     auto loaded = loadTokenFile(tokenFile, 1);
@@ -734,4 +734,4 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
   return finish(*event, p.json, out, err);
 }
 
-}  // namespace tachyon::cli
+}  // namespace hotvane::cli

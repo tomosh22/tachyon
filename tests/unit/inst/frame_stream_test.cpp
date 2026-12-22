@@ -8,7 +8,7 @@
 
 #include <cstring>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 using testing_util::StreamBuilder;
@@ -160,4 +160,4 @@ TEST(PeekFrame, ReadsTimestampThreadAndDroppedCount) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

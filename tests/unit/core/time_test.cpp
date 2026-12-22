@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::core {
+namespace hotvane::core {
 namespace {
 
 TEST(Time, MonotonicAndFrequency) {
@@ -24,4 +24,4 @@ TEST(Time, ConversionsAvoidOverflow) {
 }
 
 }  // namespace
-}  // namespace tachyon::core
+}  // namespace hotvane::core

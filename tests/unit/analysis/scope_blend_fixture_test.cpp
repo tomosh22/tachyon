@@ -17,20 +17,20 @@
 #include <string>
 #include <tuple>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::TraceModel;
 
 std::filesystem::path generated(const std::string& file) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / file;
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / file;
 }
 
 struct Loaded {
   explicit Loaded(const std::string& name) : svc(std::vector<std::string>{}, std::filesystem::path{}) {
     std::ifstream f(generated(name + ".expected.json"));
     expected = nlohmann::json::parse(f);
-    auto r = TraceModel::load(generated(name + ".tachyon"));
+    auto r = TraceModel::load(generated(name + ".hotvane"));
     EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
     if (r.ok()) m = std::move(*r);
     EXPECT_TRUE(buildThreadStates(m).ok());
@@ -318,4 +318,4 @@ TEST(FibersFixture, BlendByFiberMatchesABruteForceSweepOfThePieces) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

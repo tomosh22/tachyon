@@ -7,7 +7,7 @@
 #include <system_error>
 #include <thread>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 #if defined(_WIN32)
 std::shared_ptr<IHttpClient> makeWinHttpClient(const HttpOptions& options);
@@ -96,7 +96,7 @@ Result<HttpStatus> RetryingHttpClient::get(const std::string& url, const std::fi
   uint32_t backoff = m_options.initialBackoffMs;
   for (uint32_t attempt = 0; attempt <= m_options.maxRetries; ++attempt) {
     if (attempt > 0) {
-      TACHYON_LOG_DEBUG("http: retry {} of {} for {} ({})", attempt, m_options.maxRetries, shown,
+      HOTVANE_LOG_DEBUG("http: retry {} of {} for {} ({})", attempt, m_options.maxRetries, shown,
                         last.message);
       if (!sleepCancellable(backoff, cancel)) {
         removeQuiet(part);
@@ -140,4 +140,4 @@ Result<HttpStatus> RetryingHttpClient::get(const std::string& url, const std::fi
   return last;
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -9,24 +9,24 @@
 
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::status_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::status_test;
 
 namespace {
 
-// <root>/trace/tiny.tachyon without a sidecar, <root>/syms/tiny.symbols.json.
+// <root>/trace/tiny.hotvane without a sidecar, <root>/syms/tiny.symbols.json.
 struct Layout {
   explicit Layout(const std::string& name) : root(name) {
     std::error_code ec;
     fs::create_directories(root.path() / "trace", ec);
     fs::create_directories(root.path() / "syms", ec);
-    fs::copy_file(fixture("tiny.tachyon"), trace(), ec);
+    fs::copy_file(fixture("tiny.hotvane"), trace(), ec);
     EXPECT_FALSE(ec);
     fs::copy_file(fixture("tiny.symbols.json"), symsFile(), ec);
     EXPECT_FALSE(ec);
   }
-  fs::path trace() const { return root.path() / "trace" / "tiny.tachyon"; }
+  fs::path trace() const { return root.path() / "trace" / "tiny.hotvane"; }
   fs::path symsDir() const { return root.path() / "syms"; }
   fs::path symsFile() const { return symsDir() / "tiny.symbols.json"; }
   TempDir root;

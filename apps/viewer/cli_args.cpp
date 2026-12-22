@@ -4,10 +4,10 @@
 
 #include <cstdlib>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 const char* cliUsage() {
-  return "usage: tachyon-viewer [options] [trace.tachyon]\n"
+  return "usage: hotvane-viewer [options] [trace.hotvane]\n"
          "  --config <path>     settings file to use (default: the user config dir)\n"
          "  --selftest <trace>  headless: open the trace, run 100 frames, exit 0 on success\n"
          "  --bench <trace>     headless frame-time benchmark: open the trace, then measure steady,\n"
@@ -61,4 +61,4 @@ CliArgs parseCliArgs(const std::vector<std::string>& args) {
   return out;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

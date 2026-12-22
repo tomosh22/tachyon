@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 struct ElfTableEntry {
   uint64_t rva = 0;
@@ -40,4 +40,4 @@ class ElfSymbolTable {
   RangeIndex m_index;
 };
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

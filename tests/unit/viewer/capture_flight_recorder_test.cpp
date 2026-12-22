@@ -1,10 +1,10 @@
-// WP-60: the Flight Recorder panel inside a headless App against the real tachyon-agent (--backend mock).
+// WP-60: the Flight Recorder panel inside a headless App against the real hotvane-agent (--backend mock).
 #include "capture_test_util.h"
 #include "viewer/capture/capture_paths.h"
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -73,7 +73,7 @@ TEST(FlightRecorderPanel, ArmsFlushesAndListsTheTraces) {
   EXPECT_TRUE(rig.h.app.panels().find(kFlightRecorderPanelName)->open);
   rig.h.frames(3);
 
-  // Flush now: the agent writes <captures dir>/manual-....tachyon and says so with a flushed event.
+  // Flush now: the agent writes <captures dir>/manual-....hotvane and says so with a flushed event.
   cap.flushSeconds() = 5;
   ASSERT_TRUE(cap.flushNow());
   ASSERT_TRUE(rig.h.until([&] { return cap.flushedCaptures().size() == 1; }));

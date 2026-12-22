@@ -6,7 +6,7 @@
 #include <limits>
 #include <sstream>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 namespace {
 int nibble(char c) {
@@ -169,4 +169,4 @@ Result<std::vector<HexEvent>> loadHexEventFile(const std::filesystem::path& path
   return parseHexEvents(buffer.str());
 }
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

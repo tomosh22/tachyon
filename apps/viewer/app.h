@@ -35,14 +35,14 @@
 
 struct ImGuiContext;
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 class QueryExecutor;
-}  // namespace tachyon::analysis
-namespace tachyon::control {
+}  // namespace hotvane::analysis
+namespace hotvane::control {
 struct StartRequest;  // control/protocol.h
-}  // namespace tachyon::control
+}  // namespace hotvane::control
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace timeline {
 class TimelineWidget;  // timeline/timeline_widget.h
@@ -366,4 +366,4 @@ class App {
   int m_paletteSelected = 0;
 };
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

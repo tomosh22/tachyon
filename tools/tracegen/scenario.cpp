@@ -10,7 +10,7 @@
 #include <map>
 #include <sstream>
 
-namespace tachyon::tracegen {
+namespace hotvane::tracegen {
 
 using json = nlohmann::json;
 
@@ -1039,4 +1039,4 @@ Result<Scenario> loadScenario(const std::string& path) {
   return parseScenario(doc, stem);
 }
 
-}  // namespace tachyon::tracegen
+}  // namespace hotvane::tracegen

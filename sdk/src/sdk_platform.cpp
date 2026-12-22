@@ -18,7 +18,7 @@
 #include <sys/un.h>
 #endif
 
-namespace tachyon::sdk {
+namespace hotvane::sdk {
 
 // --------------------------------------------------------------------------------------------------------
 // Process / thread / environment
@@ -133,14 +133,14 @@ std::string currentDirectory() {
 
 std::string defaultAgentAddress() {
   std::string env;
-  if (getEnv("TACHYON_AGENT_PIPE", env) && !env.empty()) return env;
+  if (getEnv("HOTVANE_AGENT_PIPE", env) && !env.empty()) return env;
 #if defined(_WIN32)
-  return R"(\\.\pipe\tachyon-agent)";
+  return R"(\\.\pipe\hotvane-agent)";
 #else
   const std::string runDir = "/run/user/" + std::to_string(static_cast<unsigned long>(getuid()));
   std::error_code ec;
-  if (std::filesystem::is_directory(runDir, ec)) return runDir + "/tachyon-agent.sock";
-  return "/tmp/tachyon-agent.sock";
+  if (std::filesystem::is_directory(runDir, ec)) return runDir + "/hotvane-agent.sock";
+  return "/tmp/hotvane-agent.sock";
 #endif
 }
 
@@ -383,4 +383,4 @@ int Channel::readSome(void* buffer, size_t size, int timeoutMs) {
 
 #endif
 
-}  // namespace tachyon::sdk
+}  // namespace hotvane::sdk

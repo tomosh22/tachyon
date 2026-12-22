@@ -1,11 +1,11 @@
-// Windows-only end-to-end test of instrumentation ingestion (WP-52) with REAL ETW: a `tachyon-agent --backend
-// etw` process captures `tachyon-testbed --instrument`, which streams Tachyon scopes to the agent over the
+// Windows-only end-to-end test of instrumentation ingestion (WP-52) with REAL ETW: a `hotvane-agent --backend
+// etw` process captures `hotvane-testbed --instrument`, which streams Hotvane scopes to the agent over the
 // per-process named pipe while the kernel session samples it. The finished trace must hold the sampling data
 // and the instrumentation (balanced, ordered scopes on threads that exist in the trace) in one file, in one
 // clock domain (QPC). Needs an elevated process (the CI runner is); skips with a message otherwise.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
 
 #include "../../unit/agent/process_util.h"
 #include "capture/windows_etw/etw_session.h"
@@ -32,7 +32,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -47,7 +47,7 @@ std::mutex g_summaryMutex;
 void note(const std::string& line) {
   std::lock_guard lock(g_summaryMutex);
   std::fprintf(stderr, "[inst-windows] %s\n", line.c_str());
-  std::ofstream f(fs::path(TACHYON_BINARY_DIR) / "inst_windows_summary.txt", std::ios::app);
+  std::ofstream f(fs::path(HOTVANE_BINARY_DIR) / "inst_windows_summary.txt", std::ios::app);
   f << line << '\n';
 }
 
@@ -56,14 +56,14 @@ class InstWindowsTest : public ::testing::Test {
   void SetUp() override {
     auto priv = capture::etw::EtwSession::enableProfilePrivilege();
     if (!priv.ok()) GTEST_SKIP() << "no SeSystemProfilePrivilege (not elevated): " << priv.error().message;
-    m_dir = fs::path(TACHYON_BINARY_DIR) / "inst_windows_tmp";
+    m_dir = fs::path(HOTVANE_BINARY_DIR) / "inst_windows_tmp";
     std::error_code ec;
     fs::remove_all(m_dir, ec);
     fs::create_directories(m_dir);
-    m_address = "\\\\.\\pipe\\tachyon-insttest-" + std::to_string(GetCurrentProcessId()) + "-" +
+    m_address = "\\\\.\\pipe\\hotvane-insttest-" + std::to_string(GetCurrentProcessId()) + "-" +
                 std::to_string(static_cast<unsigned>(Clock::now().time_since_epoch().count() & 0xFFFFFF));
     m_agent =
-        Process::spawn(TACHYON_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
+        Process::spawn(HOTVANE_AGENT_EXE, {"--backend", "etw", "--socket", m_address}, m_dir / "agent.log");
     ASSERT_TRUE(m_agent.valid());
     auto c = control::Client::connectWithRetry(m_address, 20000);
     ASSERT_TRUE(c.ok()) << "agent did not start:\n" << readTextFile(m_dir / "agent.log");
@@ -79,11 +79,11 @@ class InstWindowsTest : public ::testing::Test {
     if (!m_dir.empty()) fs::remove_all(m_dir, ec);  // ETL files are large; the numbers live in the summary
   }
 
-  // Runs tachyon-cli against the agent; returns the exit code, stdout+stderr in `out`.
+  // Runs hotvane-cli against the agent; returns the exit code, stdout+stderr in `out`.
   int cli(std::vector<std::string> args, std::string* out, int timeoutMs = 240000) {
     args.insert(args.begin(), {"--socket", m_address});
     const fs::path file = m_dir / ("cli-" + std::to_string(m_runs++) + ".txt");
-    const int code = runToCompletion(TACHYON_CLI_EXE, args, file, timeoutMs);
+    const int code = runToCompletion(HOTVANE_CLI_EXE, args, file, timeoutMs);
     if (out != nullptr) *out = readTextFile(file);
     return code;
   }
@@ -95,11 +95,11 @@ class InstWindowsTest : public ::testing::Test {
 };
 
 TEST_F(InstWindowsTest, LaunchedInstrumentedTestbedYieldsScopesAndSamplesInOneTrace) {
-  const fs::path out = m_dir / "inst.tachyon";
+  const fs::path out = m_dir / "inst.hotvane";
   std::string text;
-  const int code = cli({"--json", "capture", "--launch", TACHYON_TESTBED_EXE, "--args",
+  const int code = cli({"--json", "capture", "--launch", HOTVANE_TESTBED_EXE, "--args",
                         "--instrument --scenario spin,lock,jobs,frames --duration 4", "--env",
-                        "TACHYON_SIDECAR=off", "--out", out.string()},
+                        "HOTVANE_SIDECAR=off", "--out", out.string()},
                        &text);
   ASSERT_EQ(code, 0) << "cli output:\n" << text << "\nagent log:\n" << readTextFile(m_dir / "agent.log");
 
@@ -185,15 +185,15 @@ TEST_F(InstWindowsTest, LaunchedInstrumentedTestbedYieldsScopesAndSamplesInOneTr
 }
 
 // WP-60: the flight recorder with real ETW. The testbed's frames scenario asks for a flush right after each
-// planted hitch frame (Tachyon_RequestFlush("hitch")); the agent flushes the circular ETW session in the
+// planted hitch frame (Hotvane_RequestFlush("hitch")); the agent flushes the circular ETW session in the
 // background. Every flushed trace must load, carry instrumentation and frame marks and cover no more than the
 // window; at least one must hold the hitch frame (a frame of 40 ms or more between two frame marks). An ETW
 // flush restarts the session (a short gap), so which hitch lands in which trace depends on timing.
 TEST_F(InstWindowsTest, HitchTriggersFlushTracesThatHoldTheHitchFrame) {
-  const fs::path out = m_dir / "recorder.tachyon";
+  const fs::path out = m_dir / "recorder.hotvane";
   std::string text;
   const int code = cli({"--json",        "capture",
-                        "--launch",      TACHYON_TESTBED_EXE,
+                        "--launch",      HOTVANE_TESTBED_EXE,
                         "--arg",         "--instrument",
                         "--arg",         "--flush-on-hitch",
                         "--arg",         "--scenario",
@@ -202,7 +202,7 @@ TEST_F(InstWindowsTest, HitchTriggersFlushTracesThatHoldTheHitchFrame) {
                         "--arg",         "12",
                         "--arg",         "--hitch-interval-ms",
                         "--arg",         "2500",
-                        "--env",         "TACHYON_SIDECAR=off",
+                        "--env",         "HOTVANE_SIDECAR=off",
                         "--circular-mb", "64",
                         "--out",         out.string()},
                        &text);
@@ -256,6 +256,6 @@ TEST_F(InstWindowsTest, HitchTriggersFlushTracesThatHoldTheHitchFrame) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst
 
-#endif  // TACHYON_PLATFORM_WINDOWS
+#endif  // HOTVANE_PLATFORM_WINDOWS

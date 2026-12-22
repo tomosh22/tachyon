@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 
 struct HexEvent {
   EtwEvent event;  // payload is rebound by view()
@@ -40,4 +40,4 @@ Result<std::vector<HexEvent>> loadHexEventFile(const std::filesystem::path& path
 // Thread-safe: pure function. One "event ..." line (no trailing newline); the inverse of parseHexEventLine.
 std::string formatHexEventLine(const EtwEvent& event);
 
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

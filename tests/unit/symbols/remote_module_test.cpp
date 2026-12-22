@@ -13,7 +13,7 @@
 
 #include <unistd.h>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -23,7 +23,7 @@ class RemoteModule : public testing::Test {
  protected:
   void SetUp() override {
     if (!haveTool("objcopy")) GTEST_SKIP() << "objcopy (binutils) not available";
-    m_root = fs::temp_directory_path() / ("tachyon-remote-syms-" + std::to_string(::getpid()));
+    m_root = fs::temp_directory_path() / ("hotvane-remote-syms-" + std::to_string(::getpid()));
     fs::remove_all(m_root);
     // The "remote machine": a stripped game binary and its debug file, linked by .gnu_debuglink.
     const fs::path remote = m_root / "remote";
@@ -168,4 +168,4 @@ TEST_F(RemoteModule, LocalSymbolStoreByBuildIdResolves) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

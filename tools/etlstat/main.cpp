@@ -17,8 +17,8 @@
 
 namespace {
 
-using namespace tachyon;
-using namespace tachyon::etlstat;
+using namespace hotvane;
+using namespace hotvane::etlstat;
 
 int fail(const Error& error) {
   std::fprintf(stderr, "etlstat: %s\n", error.message.c_str());

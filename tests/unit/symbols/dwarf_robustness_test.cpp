@@ -7,7 +7,7 @@
 
 #include <random>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 using namespace dwarftest;
@@ -53,20 +53,20 @@ bool loadAndQuery(const fs::path& file, const std::vector<uint64_t>& rvas) {
   return true;
 }
 
-// TACHYON_FUZZ_SEED / TACHYON_FUZZ_SCALE (environment) run a heavier, differently seeded campaign locally.
+// HOTVANE_FUZZ_SEED / HOTVANE_FUZZ_SCALE (environment) run a heavier, differently seeded campaign locally.
 uint64_t fuzzSeed(uint64_t fallback) {
-  const char* v = std::getenv("TACHYON_FUZZ_SEED");
+  const char* v = std::getenv("HOTVANE_FUZZ_SEED");
   return v != nullptr ? std::strtoull(v, nullptr, 10) ^ fallback : fallback;
 }
 int fuzzScale() {
-  const char* v = std::getenv("TACHYON_FUZZ_SCALE");
+  const char* v = std::getenv("HOTVANE_FUZZ_SCALE");
   return v != nullptr ? std::max(1, std::atoi(v)) : 1;
 }
 
 class DwarfRobustness : public testing::Test {
  protected:
   void SetUp() override {
-    m_dir = fs::temp_directory_path() / ("tachyon-dwarf-fuzz-" + std::to_string(::getpid()));
+    m_dir = fs::temp_directory_path() / ("hotvane-dwarf-fuzz-" + std::to_string(::getpid()));
     fs::create_directories(m_dir);
     m_orig = fixture("dwarf_fixture_nopie");
     m_bytes = slurp(m_orig);
@@ -218,4 +218,4 @@ TEST_F(DwarfRobustness, ThirtyTwoBitAndBigEndianElfAreUnsupported) {
 }
 
 }  // namespace
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

@@ -7,11 +7,11 @@
 #include "testbed/platform.h"
 #include "testbed/work_kernel.h"
 
-namespace tachyon::testbed {
+namespace hotvane::testbed {
 
 namespace {
 
-TACHYON_NOINLINE uint64_t calibrationKernel(uint64_t state, uint64_t iterations) {
+HOTVANE_NOINLINE uint64_t calibrationKernel(uint64_t state, uint64_t iterations) {
   return burn<0xCA11B8A7ull>(state, iterations);
 }
 
@@ -76,4 +76,4 @@ std::vector<uint64_t> loopCountsForShares(std::span<const double> shares, uint64
   return counts;
 }
 
-}  // namespace tachyon::testbed
+}  // namespace hotvane::testbed

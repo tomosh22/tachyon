@@ -5,7 +5,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace fs = std::filesystem;
 
@@ -125,4 +125,4 @@ SchedPlan planSched(const fs::path& tracefsRoot, bool wantSwitch, bool wantWake)
   return plan;
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

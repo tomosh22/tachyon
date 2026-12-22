@@ -8,7 +8,7 @@
 #include <optional>
 #include <utility>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 ToastQueue::ToastQueue(ClockFn clock) : m_clock(std::move(clock)) {
   if (!m_clock) {
@@ -97,4 +97,4 @@ void ToastQueue::draw() {
   if (clicked) dismiss(*clicked);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -1,11 +1,11 @@
-# tachyon-testbed
+# hotvane-testbed
 
 A workload with known answers for validating profiler attribution end to end. It runs scenarios, names its
 threads, and prints on stdout a JSON document stating what a profiler should see (`expected`) and what the
 workload itself measured with `rdtsc` (`measured`). Diagnostics go to stderr; stdout is JSON only.
 
 ```
-tachyon-testbed [--scenario <name[,name...]|all>] [--duration <seconds>] [--hitch-interval-ms <ms>] [--instrument] [--flush-on-hitch] [--pretty] [--list] [--help]
+hotvane-testbed [--scenario <name[,name...]|all>] [--duration <seconds>] [--hitch-interval-ms <ms>] [--instrument] [--flush-on-hitch] [--pretty] [--list] [--help]
 ```
 
 `--list` prints the scenario names; `--scenario` defaults to `all` and `--duration` to 5 seconds (it must be positive); `--pretty` indents the JSON. An unknown option prints the usage text on stderr.
@@ -28,14 +28,14 @@ code so identical-code folding cannot merge them.
 | `jobs` | `tb-job-0..7`, `tb-job-prod` | 8 workers on one condition variable; `job_execute` ~25%, `job_wait` ~75% each |
 | `frames` | `tb-frames` | 60 Hz loop: `frame_update` 3 ms, `frame_render` 4 ms, `frame_wait` rest; a 50 ms `frame_hitch` every 2 s |
 
-`inline_a/b/c` are `TACHYON_FORCEINLINE` and appear only as inline frames in an optimized build (never as real
+`inline_a/b/c` are `HOTVANE_FORCEINLINE` and appear only as inline frames in an optimized build (never as real
 frames). Their share is still measured with `rdtsc` between the inlined bodies.
 
 ## `--instrument`
 
-With `--instrument` the testbed also emits Tachyon SDK events, to the agent named by `TACHYON_AGENT_PIPE` (a
-`tachyon-agent` launching it sets that) or, without an agent, to a sidecar `<exe>-<pid>.tachyon-inst` file in the
-working directory (`TACHYON_SIDECAR=<path>` moves it, `TACHYON_SIDECAR=off` disables it). Without the flag the SDK
+With `--instrument` the testbed also emits Hotvane SDK events, to the agent named by `HOTVANE_AGENT_PIPE` (a
+`hotvane-agent` launching it sets that) or, without an agent, to a sidecar `<exe>-<pid>.hotvane-inst` file in the
+working directory (`HOTVANE_SIDECAR=<path>` moves it, `HOTVANE_SIDECAR=off` disables it). Without the flag the SDK
 runtime is never started. What is emitted:
 
 | scenario | events |
@@ -56,12 +56,12 @@ about 5.2 s (calibration adds roughly 0.15 s). With several scenarios and no `--
 interval is scaled to half of the frames scenario's time (at most 2000 ms); a single `--scenario frames` uses 2000 ms.
 The interval used is recorded in `details.hitch_interval_ms`.
 
-## JSON schema (`"schema": "tachyon-testbed/1"`)
+## JSON schema (`"schema": "hotvane-testbed/1"`)
 
 ```
 {
-  "schema": "tachyon-testbed/1",
-  "tool": "tachyon-testbed",
+  "schema": "hotvane-testbed/1",
+  "tool": "hotvane-testbed",
   "platform": "linux" | "windows",
   "pid": <uint>,
   "mode": "sequential",
@@ -104,20 +104,20 @@ timestamps are trace-clock ticks, `flush` is `none`, `accepted` or `refused`), `
 
 ## Flight recorder trigger (`--flush-on-hitch`)
 
-With `--instrument --flush-on-hitch` the `frames` scenario calls `Tachyon_RequestFlush("hitch")` right after each
+With `--instrument --flush-on-hitch` the `frames` scenario calls `Hotvane_RequestFlush("hitch")` right after each
 planted hitch frame ended (its frame mark and the end of its `frame` scope are out). The agent must run a circular
-capture (`tachyon-cli capture --launch tachyon-testbed ... --circular-mb 256`); it answers at once and writes
-`<out dir>/tachyon-testbed-hitch-<YYYYMMDD-HHMMSS>.tachyon` in the background. The request is not part of any frame:
+capture (`hotvane-cli capture --launch hotvane-testbed ... --circular-mb 256`); it answers at once and writes
+`<out dir>/hotvane-testbed-hitch-<YYYYMMDD-HHMMSS>.hotvane` in the background. The request is not part of any frame:
 the next frame starts when the call returns. The report's `details.hitch_frames` gives the hitch frame numbers
 and their timestamps so a test can look for them in the flushed trace (a frame of at least 40 ms between two
 `testbed.frame` marks).
 
 ## Layout and tests
 
-* `testbed/` is the `tachyon::testbed_core` library (calibration, report/JSON, scenarios, platform shims) so unit
+* `testbed/` is the `hotvane::testbed_core` library (calibration, report/JSON, scenarios, platform shims) so unit
   tests can link it without running the full workload.
 * `testbed/hooks.h` holds the instrumentation hooks (`TB_SCOPE`, `InstLockScope`, `onScenarioBegin/End`,
   `onFrameEnd`, `onThreadNamed`, fiber switches, ...). They are no-ops unless `--instrument` is given, in which case they
-  call the public SDK (`sdk/include/tachyon/tachyon.h`) only.
+  call the public SDK (`sdk/include/hotvane/hotvane.h`) only.
 * Tests: `tests/unit/testbed/` (`testbed_tests` label `unit`, `testbed_integration_tests` label `integration`, which
-  runs `tachyon-testbed --scenario all --duration 5`).
+  runs `hotvane-testbed --scenario all --duration 5`).

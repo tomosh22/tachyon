@@ -9,7 +9,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace tachyon::etlconvert {
+namespace hotvane::etlconvert {
 namespace {
 
 using namespace testing;
@@ -128,7 +128,7 @@ Converted convert(const EventScript& script, const ConvertOptions& options, cons
 }
 
 TEST(Pipeline, ProcessModeKeepsTargetSamplesAndRelatedSwitches) {
-  auto c = convert(multiProcessScenario(), baseOptions(), "multi.tachyon");
+  auto c = convert(multiProcessScenario(), baseOptions(), "multi.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const ConvertStats& st = c.stats;
   const ReadBack& rb = *c.rb;
@@ -215,7 +215,7 @@ TEST(Pipeline, ProcessModeKeepsTargetSamplesAndRelatedSwitches) {
 }
 
 TEST(Pipeline, ThreadsProcessesAndNames) {
-  auto c = convert(multiProcessScenario(), baseOptions(), "multi_threads.tachyon");
+  auto c = convert(multiProcessScenario(), baseOptions(), "multi_threads.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const ReadBack& rb = *c.rb;
   std::map<uint32_t, trace::ThreadRec> threads;
@@ -249,7 +249,7 @@ TEST(Pipeline, ThreadsProcessesAndNames) {
 }
 
 TEST(Pipeline, ModulesAreIdentifiedAndMappedPerProcess) {
-  auto c = convert(multiProcessScenario(), baseOptions(), "multi_modules.tachyon");
+  auto c = convert(multiProcessScenario(), baseOptions(), "multi_modules.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const ReadBack& rb = *c.rb;
   ASSERT_EQ(rb.modules.size(), 4u);
@@ -285,7 +285,7 @@ TEST(Pipeline, ModulesAreIdentifiedAndMappedPerProcess) {
 TEST(Pipeline, SystemModeKeepsEverything) {
   ConvertOptions o = baseOptions();
   o.mode = CaptureMode::System;
-  auto c = convert(multiProcessScenario(), o, "multi_system.tachyon");
+  auto c = convert(multiProcessScenario(), o, "multi_system.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.stats.samplesWritten, 5u);
   EXPECT_EQ(c.stats.cswitchesWritten, 3u);
@@ -301,7 +301,7 @@ TEST(Pipeline, SystemModeKeepsEverything) {
 TEST(Pipeline, EmptyTargetListMeansSystemMode) {
   ConvertOptions o = baseOptions();
   o.targetPids.clear();
-  auto c = convert(multiProcessScenario(), o, "multi_notargets.tachyon");
+  auto c = convert(multiProcessScenario(), o, "multi_notargets.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.stats.samplesWritten, 5u);
   for (const auto& t : c.rb->threads) EXPECT_EQ(t.flags, 0u);
@@ -313,8 +313,8 @@ TEST(Pipeline, ThreadedAndInlineOutputsAreIdentical) {
   threadedOpt.threaded = true;
   threadedOpt.batchEvents = 2;  // many small batches through a tiny queue
   threadedOpt.queueDepth = 2;
-  auto a = convert(multiProcessScenario(), inlineOpt, "multi_inline.tachyon");
-  auto b = convert(multiProcessScenario(), threadedOpt, "multi_threaded.tachyon");
+  auto a = convert(multiProcessScenario(), inlineOpt, "multi_inline.hotvane");
+  auto b = convert(multiProcessScenario(), threadedOpt, "multi_threaded.hotvane");
   ASSERT_NE(a.rb, nullptr);
   ASSERT_NE(b.rb, nullptr);
   EXPECT_EQ(a.rb->samples, b.rb->samples);
@@ -329,7 +329,7 @@ TEST(Pipeline, ThreadedAndInlineOutputsAreIdentical) {
 TEST(Pipeline, SinglePassCannotMapModulesWhoseRundownComesLater) {
   ConvertOptions o = baseOptions();
   o.twoPass = false;
-  auto c = convert(multiProcessScenario(), o, "multi_single.tachyon");
+  auto c = convert(multiProcessScenario(), o, "multi_single.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const ReadBack& rb = *c.rb;
   // ntdll frames are still unknown when the samples are processed: they stay absolute addresses.
@@ -343,7 +343,7 @@ TEST(Pipeline, SinglePassCannotMapModulesWhoseRundownComesLater) {
 TEST(Pipeline, UnmappedFramesCanBeDropped) {
   ConvertOptions o = baseOptions();
   o.keepUnmappedFrames = false;
-  auto c = convert(multiProcessScenario(), o, "multi_dropunmapped.tachyon");
+  auto c = convert(multiProcessScenario(), o, "multi_dropunmapped.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.rb->stackOf(c.rb->samples.callstack[1]),
             (std::vector<std::pair<uint32_t, uint64_t>>{{1, 0x100}, {1, 0x200}, {0, 0x2000}}));
@@ -357,7 +357,7 @@ TEST(Pipeline, LateStackIsUnmatchedAndParentGetsNoStack) {
   s.sample(50'000, 101, 100, 0, 0x1000);  // newer event: the window (10'000 ticks) has passed
   s.stack(50'010, 100, 100, 101, {0x1000});
   ConvertOptions o = baseOptions();
-  auto c = convert(s, o, "late.tachyon");
+  auto c = convert(s, o, "late.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.stats.stacksUnmatched, 1u);
   EXPECT_EQ(c.stats.parentsWithoutStack[0], 2u);
@@ -378,7 +378,7 @@ TEST(Pipeline, CountsMalformedAndStackKeyEventsAndWarns) {
   ConvertOptions o = baseOptions();
   o.targetPids.clear();
   o.eventsLost = 12;
-  auto c = convert(s, o, "malformed.tachyon");
+  auto c = convert(s, o, "malformed.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.stats.malformedEvents, 2u);
   EXPECT_EQ(c.stats.stackKeyEvents, 2u);
@@ -396,7 +396,7 @@ TEST(Pipeline, CountsMalformedAndStackKeyEventsAndWarns) {
 }
 
 TEST(Pipeline, CaptureInfoJson) {
-  auto c = convert(multiProcessScenario(), baseOptions(), "multi_info.tachyon");
+  auto c = convert(multiProcessScenario(), baseOptions(), "multi_info.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const auto doc = nlohmann::json::parse(c.rb->captureInfo);
   EXPECT_EQ(doc["source"], "etl");
@@ -417,7 +417,7 @@ TEST(Pipeline, CaptureInfoJson) {
 TEST(Pipeline, NonJsonCaptureOptionsAreKeptAsString) {
   ConvertOptions o = baseOptions();
   o.captureOptionsJson = "not json {";
-  auto c = convert(multiProcessScenario(), o, "multi_badjson.tachyon");
+  auto c = convert(multiProcessScenario(), o, "multi_badjson.hotvane");
   ASSERT_NE(c.rb, nullptr);
   const auto doc = nlohmann::json::parse(c.rb->captureInfo);
   EXPECT_EQ(doc["capture_options"], "not json {");
@@ -428,7 +428,7 @@ TEST(Pipeline, EventsLostIsTakenFromTheLargerOfSessionAndHeader) {
   ConvertOptions o = baseOptions();
   EtlFileInfo info;
   info.clockFrequencyHz = 10'000'000;
-  auto pipeline = ConversionPipeline::create(tempPath("lost.tachyon"), o, info);
+  auto pipeline = ConversionPipeline::create(tempPath("lost.hotvane"), o, info);
   ASSERT_TRUE(pipeline.ok());
   (*pipeline)->beginPass(PipelinePass::Main);
   for (const HexEvent& e : s.events()) (*pipeline)->onEvent(e.view());
@@ -444,7 +444,7 @@ TEST(Pipeline, ProgressIsMonotonicAndEndsAtOne) {
   std::vector<float> seen;
   ConvertOptions o = baseOptions();
   o.progress = [&](float p) { seen.push_back(p); };
-  auto c = convert(multiProcessScenario(), o, "progress.tachyon");
+  auto c = convert(multiProcessScenario(), o, "progress.hotvane");
   ASSERT_NE(c.rb, nullptr);
   ASSERT_FALSE(seen.empty());
   EXPECT_FLOAT_EQ(seen.back(), 1.0f);
@@ -454,7 +454,7 @@ TEST(Pipeline, ProgressIsMonotonicAndEndsAtOne) {
 TEST(Pipeline, RejectsZeroClockFrequency) {
   EtlFileInfo info;
   info.clockFrequencyHz = 0;
-  EXPECT_FALSE(ConversionPipeline::create(tempPath("nofreq.tachyon"), baseOptions(), info).ok());
+  EXPECT_FALSE(ConversionPipeline::create(tempPath("nofreq.hotvane"), baseOptions(), info).ok());
 }
 
 TEST(Pipeline, OutputOrderIsSortedByTimestamp) {
@@ -464,15 +464,15 @@ TEST(Pipeline, OutputOrderIsSortedByTimestamp) {
   s.sample(300, 101, 100, 0, 0x1000);
   s.sample(100, 101, 100, 1, 0x1000);
   s.sample(200, 101, 100, 2, 0x1000);
-  auto c = convert(s, baseOptions(), "unsorted.tachyon");
+  auto c = convert(s, baseOptions(), "unsorted.hotvane");
   ASSERT_NE(c.rb, nullptr);
   EXPECT_EQ(c.rb->samples.ts, (std::vector<uint64_t>{100, 200, 300}));
   EXPECT_EQ(c.rb->samples.cpu, (std::vector<uint16_t>{1, 2, 0}));
 }
 
 TEST(Pipeline, ConvertOnNonWindowsIsUnsupported) {
-#if !TACHYON_PLATFORM_WINDOWS
-  auto r = EtlConverter::convert("x.etl", tempPath("x.tachyon"), baseOptions());
+#if !HOTVANE_PLATFORM_WINDOWS
+  auto r = EtlConverter::convert("x.etl", tempPath("x.hotvane"), baseOptions());
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::Unsupported);
 #else
@@ -491,9 +491,9 @@ TEST(HexFixtures, WP01SyntheticBasicConverts) {
   o.deviceMapper = &mapper;
   EtlFileInfo info;
   info.clockFrequencyHz = 10'000'000;
-  const auto out = tempPath("synthetic_basic.tachyon");
+  const auto out = tempPath("synthetic_basic.hotvane");
   auto st = EtlConverter::convertHexEvents(
-      std::string(TACHYON_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents", out, o, info);
+      std::string(HOTVANE_FIXTURE_DIR) + "/etw/synthetic_basic.hexevents", out, o, info);
   ASSERT_TRUE(st.ok()) << st.error().toString();
   auto rb = readBack(out);
   ASSERT_NE(rb, nullptr);
@@ -526,7 +526,7 @@ std::string scenarioAsHex(const EventScript& s) {
         "# 201, 202. Covers: kernel+user StackWalk pairs, an unmapped frame, filtered "
         "samples/switches/readies, a\n"
         "# cross-process readying stack, kernel image, and the DCEnd image rundown at the end of the file.\n"
-        "# Regenerate with TACHYON_WRITE_FIXTURES=<dir> ctest -R FixtureMatchesBuilder.\n";
+        "# Regenerate with HOTVANE_WRITE_FIXTURES=<dir> ctest -R FixtureMatchesBuilder.\n";
   for (const HexEvent& e : s.events()) os << formatHexEventLine(e.view()) << '\n';
   return os.str();
 }
@@ -534,21 +534,21 @@ std::string scenarioAsHex(const EventScript& s) {
 TEST(HexFixtures, FixtureMatchesBuilder) {
   const std::string text = scenarioAsHex(multiProcessScenario());
   std::string dir;
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   char* raw = nullptr;
   size_t rawLen = 0;
-  if (_dupenv_s(&raw, &rawLen, "TACHYON_WRITE_FIXTURES") == 0 && raw != nullptr) {
+  if (_dupenv_s(&raw, &rawLen, "HOTVANE_WRITE_FIXTURES") == 0 && raw != nullptr) {
     dir = raw;
     free(raw);
   }
 #else
-  if (const char* env = std::getenv("TACHYON_WRITE_FIXTURES")) dir = env;
+  if (const char* env = std::getenv("HOTVANE_WRITE_FIXTURES")) dir = env;
 #endif
   if (!dir.empty()) {
     std::ofstream(dir + "/convert_multiproc.hexevents", std::ios::binary) << text;
     GTEST_SKIP() << "fixture written";
   }
-  std::ifstream f(std::string(TACHYON_FIXTURE_DIR) + "/etw/convert_multiproc.hexevents", std::ios::binary);
+  std::ifstream f(std::string(HOTVANE_FIXTURE_DIR) + "/etw/convert_multiproc.hexevents", std::ios::binary);
   ASSERT_TRUE(f.good());
   std::ostringstream committed;
   committed << f.rdbuf();
@@ -559,11 +559,11 @@ TEST(HexFixtures, MultiProcFixtureGivesTheSameResultAsTheBuilder) {
   ConvertOptions o = baseOptions();
   EtlFileInfo info;
   info.clockFrequencyHz = 10'000'000;
-  const auto out = tempPath("multiproc_hex.tachyon");
+  const auto out = tempPath("multiproc_hex.hotvane");
   auto st = EtlConverter::convertHexEvents(
-      std::string(TACHYON_FIXTURE_DIR) + "/etw/convert_multiproc.hexevents", out, o, info);
+      std::string(HOTVANE_FIXTURE_DIR) + "/etw/convert_multiproc.hexevents", out, o, info);
   ASSERT_TRUE(st.ok()) << st.error().toString();
-  auto direct = convert(multiProcessScenario(), o, "multiproc_direct.tachyon");
+  auto direct = convert(multiProcessScenario(), o, "multiproc_direct.hotvane");
   auto rb = readBack(out);
   ASSERT_NE(rb, nullptr);
   ASSERT_NE(direct.rb, nullptr);
@@ -575,4 +575,4 @@ TEST(HexFixtures, MultiProcFixtureGivesTheSameResultAsTheBuilder) {
 }
 
 }  // namespace
-}  // namespace tachyon::etlconvert
+}  // namespace hotvane::etlconvert

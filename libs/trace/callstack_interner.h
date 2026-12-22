@@ -12,7 +12,7 @@
 #include <span>
 #include <vector>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 
 // Node 0 is the root {parent = invalid, frame = invalid}. A node (parent, frame) exists at most once.
 // The hash maps hash(parent, frame) -> node index (4 bytes per slot) and is verified against the node array.
@@ -85,4 +85,4 @@ class CallstackInterner {
   double m_worstAfterResize = 0;
 };
 
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

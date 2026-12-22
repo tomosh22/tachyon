@@ -4,7 +4,7 @@
 
 #include <type_traits>
 
-namespace tachyon::trace {
+namespace hotvane::trace {
 namespace {
 
 TEST(TraceFormat, RecordSizes) {
@@ -22,7 +22,7 @@ TEST(TraceFormat, SoaSampleRowIsTwentyBytes) {
 
 TEST(TraceFormat, HeaderDefaults) {
   FileHeader h;
-  EXPECT_EQ(std::memcmp(h.magic, "TACHYON\0", 8), 0);
+  EXPECT_EQ(std::memcmp(h.magic, "HOTVANE\0", 8), 0);
   EXPECT_EQ(h.format_version, 1u);
   EXPECT_EQ(h.footer_offset, 0u);
 }
@@ -42,4 +42,4 @@ TEST(TraceFormat, RecordsAreTriviallyCopyable) {
 }
 
 }  // namespace
-}  // namespace tachyon::trace
+}  // namespace hotvane::trace

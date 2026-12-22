@@ -4,7 +4,7 @@
 
 #include "etw_payload.h"
 
-namespace tachyon::etlstat {
+namespace hotvane::etlstat {
 
 const char* parentKindName(ParentKind kind) {
   switch (kind) {
@@ -189,4 +189,4 @@ void StatsAccumulator::finish() {
   m_pending.clear();
 }
 
-}  // namespace tachyon::etlstat
+}  // namespace hotvane::etlstat

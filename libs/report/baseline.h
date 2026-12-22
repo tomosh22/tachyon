@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::report {
+namespace hotvane::report {
 
 // Defaults are documented in apps/report/README.md. A thresholds file is a JSON object with any of these
 // snake_case keys (see thresholdsFromJson); omitted keys keep the defaults below.
@@ -81,4 +81,4 @@ struct Diff {
 // Thread-safe: pure function.
 Diff compareReports(const Report& baseline, const Report& current, const Thresholds& thresholds);
 
-}  // namespace tachyon::report
+}  // namespace hotvane::report

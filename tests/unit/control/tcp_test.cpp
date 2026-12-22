@@ -21,7 +21,7 @@
 #include <thread>
 #include <vector>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -29,7 +29,7 @@
 #include <unistd.h>
 #endif
 
-namespace tachyon::control {
+namespace hotvane::control {
 namespace {
 
 using testing_util::TempDir;
@@ -130,7 +130,7 @@ TEST(TcpAddress, RejectsMalformedAddresses) {
                           "[::1", "tcp://", "tcp://:80"})
     EXPECT_FALSE(parseTcpEndpoint(bad).ok()) << bad;
   EXPECT_TRUE(isTcpAddress("tcp://h:1"));
-  EXPECT_FALSE(isTcpAddress("/run/user/1000/tachyon-agent.sock"));
+  EXPECT_FALSE(isTcpAddress("/run/user/1000/hotvane-agent.sock"));
   EXPECT_FALSE(isTcpAddress("tcp://"));
 }
 
@@ -322,7 +322,7 @@ TEST(TcpAuth, NoAuthLineWithinTheTimeoutDropsTheClient) {
   EXPECT_FALSE(*eof);
 }
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 // The handshake timeout bounds the whole auth line: a peer dribbling bytes without a newline is still
 // dropped.
 TEST(TcpAuth, DribblingBytesDoesNotExtendTheHandshake) {
@@ -474,7 +474,7 @@ TEST(ConnectDeadline, EveryAddressGetsAShareAndLeftoversCarryOver) {
 
 // ---- token file ----
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 void writeToken(const std::filesystem::path& path, const std::string& content, mode_t mode) {
   std::ofstream(path, std::ios::binary | std::ios::trunc) << content;
   ::chmod(path.c_str(), mode);
@@ -645,7 +645,7 @@ TEST(ProtocolRemote, AuthFetchAndProcessesRequestsRoundTrip) {
   Request fetch;
   fetch.id = 4;
   FetchRequest fr;
-  fr.path = "/tmp/x.tachyon";
+  fr.path = "/tmp/x.hotvane";
   fr.offset = 123456789012ULL;
   fr.length = 4096;
   fr.want_sha256 = true;
@@ -711,4 +711,4 @@ TEST(ProtocolRemote, FetchAndProcessesResponsesRoundTrip) {
 }
 
 }  // namespace
-}  // namespace tachyon::control
+}  // namespace hotvane::control

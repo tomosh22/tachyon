@@ -6,7 +6,7 @@
 
 #include <limits>
 
-namespace tachyon::control {
+namespace hotvane::control {
 
 namespace {
 
@@ -59,7 +59,7 @@ Result<void> getU64(const json& obj, const char* key, uint64_t& out, bool requir
 
 Result<void> getU32(const json& obj, const char* key, uint32_t& out, bool required) {
   uint64_t v = out;
-  TACHYON_TRY(getU64(obj, key, v, required));
+  HOTVANE_TRY(getU64(obj, key, v, required));
   if (v > std::numeric_limits<uint32_t>::max()) return bad(std::string("field '") + key + "' out of range");
   out = static_cast<uint32_t>(v);
   return ok();
@@ -96,21 +96,21 @@ std::optional<int64_t> extractId(const json& obj) {
 Result<StartRequest> decodeStart(const json& j) {
   StartRequest r;
   std::string mode;
-  TACHYON_TRY(getString(j, "mode", mode, true));
+  HOTVANE_TRY(getString(j, "mode", mode, true));
   auto parsed = capture::parseCaptureMode(mode);
   if (!parsed) return bad("field 'mode' must be one of launch|attach|system");
   r.mode = *parsed;
-  TACHYON_TRY(getString(j, "exe", r.exe, false));
-  TACHYON_TRY(getString(j, "cwd", r.cwd, false));
-  TACHYON_TRY(getString(j, "child_filter", r.child_filter, false));
-  TACHYON_TRY(getString(j, "out_path", r.out_path, false));
-  TACHYON_TRY(getU32(j, "pid", r.pid, false));
-  TACHYON_TRY(getU32(j, "sampling_hz", r.sampling_hz, false));
-  TACHYON_TRY(getU32(j, "circular_mb", r.circular_mb, false));
-  TACHYON_TRY(getBool(j, "follow_children", r.follow_children, false));
-  TACHYON_TRY(getBool(j, "start_immediately", r.start_immediately, false));
-  TACHYON_TRY(getBool(j, "kernel_stacks", r.kernel_stacks, false));
-  TACHYON_TRY(getBool(j, "live", r.live, false));
+  HOTVANE_TRY(getString(j, "exe", r.exe, false));
+  HOTVANE_TRY(getString(j, "cwd", r.cwd, false));
+  HOTVANE_TRY(getString(j, "child_filter", r.child_filter, false));
+  HOTVANE_TRY(getString(j, "out_path", r.out_path, false));
+  HOTVANE_TRY(getU32(j, "pid", r.pid, false));
+  HOTVANE_TRY(getU32(j, "sampling_hz", r.sampling_hz, false));
+  HOTVANE_TRY(getU32(j, "circular_mb", r.circular_mb, false));
+  HOTVANE_TRY(getBool(j, "follow_children", r.follow_children, false));
+  HOTVANE_TRY(getBool(j, "start_immediately", r.start_immediately, false));
+  HOTVANE_TRY(getBool(j, "kernel_stacks", r.kernel_stacks, false));
+  HOTVANE_TRY(getBool(j, "live", r.live, false));
 
   if (const json* args = find(j, "args")) {
     if (!args->is_array()) return bad("field 'args' must be an array of strings");
@@ -127,11 +127,11 @@ Result<StartRequest> decodeStart(const json& j) {
     }
   }
   const json* sw = nullptr;
-  TACHYON_TRY(getObject(j, "stackwalk", sw));
+  HOTVANE_TRY(getObject(j, "stackwalk", sw));
   if (sw != nullptr) {
-    TACHYON_TRY(getBool(*sw, "profile", r.stackwalk.profile, false));
-    TACHYON_TRY(getBool(*sw, "cswitch", r.stackwalk.cswitch, false));
-    TACHYON_TRY(getBool(*sw, "readythread", r.stackwalk.readythread, false));
+    HOTVANE_TRY(getBool(*sw, "profile", r.stackwalk.profile, false));
+    HOTVANE_TRY(getBool(*sw, "cswitch", r.stackwalk.cswitch, false));
+    HOTVANE_TRY(getBool(*sw, "readythread", r.stackwalk.readythread, false));
   }
 
   if (r.sampling_hz == 0) return bad("field 'sampling_hz' must be positive");
@@ -173,9 +173,9 @@ json summaryToJson(const CaptureSummary& s) {
 
 Result<CaptureSummary> summaryFromJson(const json& j) {
   CaptureSummary s;
-  TACHYON_TRY(getString(j, "path", s.path, true));
-  TACHYON_TRY(getU64(j, "events_lost", s.events_lost, false));
-  TACHYON_TRY(getDouble(j, "duration_s", s.duration_s, false));
+  HOTVANE_TRY(getString(j, "path", s.path, true));
+  HOTVANE_TRY(getU64(j, "events_lost", s.events_lost, false));
+  HOTVANE_TRY(getDouble(j, "duration_s", s.duration_s, false));
   if (const auto it = j.find("warnings"); it != j.end() && it->is_array()) {
     for (const json& w : *it)
       if (w.is_string()) s.warnings.push_back(w.get<std::string>());
@@ -186,7 +186,7 @@ Result<CaptureSummary> summaryFromJson(const json& j) {
 
 Result<CaptureState> stateFromJson(const json& j) {
   std::string name;
-  TACHYON_TRY(getString(j, "state", name, true));
+  HOTVANE_TRY(getString(j, "state", name, true));
   auto st = capture::parseCaptureState(name);
   if (!st) return bad("unknown state '" + name + "'");
   return *st;
@@ -301,7 +301,7 @@ Result<Request> decodeRequest(std::string_view line, std::optional<int64_t>* idO
   const std::optional<int64_t> id = extractId(j);
   if (idOut != nullptr) *idOut = id;
   std::string cmd;
-  TACHYON_TRY(getString(j, "cmd", cmd, true));
+  HOTVANE_TRY(getString(j, "cmd", cmd, true));
   // The handshake line may omit the id ({"cmd":"auth","token":"..."}); its response then carries id null.
   if (!id && cmd != "auth") return bad("missing or invalid required field 'id' (integer)");
 
@@ -314,44 +314,44 @@ Result<Request> decodeRequest(std::string_view line, std::optional<int64_t>* idO
   } else if (cmd == "cancel") {
     req.body = CancelRequest{};
   } else if (cmd == "start") {
-    TACHYON_TRY_ASSIGN(StartRequest s, decodeStart(j));
+    HOTVANE_TRY_ASSIGN(StartRequest s, decodeStart(j));
     req.body = std::move(s);
   } else if (cmd == "flush") {
     FlushRequest f;
-    TACHYON_TRY(getString(j, "name", f.name, true));
-    TACHYON_TRY(getU32(j, "seconds", f.seconds, true));
-    TACHYON_TRY(getString(j, "reason", f.reason, false));
-    TACHYON_TRY(getBool(j, "trigger", f.trigger, false));
-    TACHYON_TRY(getU32(j, "pid", f.pid, false));
+    HOTVANE_TRY(getString(j, "name", f.name, true));
+    HOTVANE_TRY(getU32(j, "seconds", f.seconds, true));
+    HOTVANE_TRY(getString(j, "reason", f.reason, false));
+    HOTVANE_TRY(getBool(j, "trigger", f.trigger, false));
+    HOTVANE_TRY(getU32(j, "pid", f.pid, false));
     req.body = std::move(f);
   } else if (cmd == "auth") {
     AuthRequest a;
-    TACHYON_TRY(getString(j, "token", a.token, true));
+    HOTVANE_TRY(getString(j, "token", a.token, true));
     req.body = std::move(a);
   } else if (cmd == "fetch") {
     FetchRequest fe;
-    TACHYON_TRY(getString(j, "path", fe.path, true));
-    TACHYON_TRY(getU64(j, "offset", fe.offset, false));
-    TACHYON_TRY(getU64(j, "length", fe.length, false));
-    TACHYON_TRY(getBool(j, "sha256", fe.want_sha256, false));
+    HOTVANE_TRY(getString(j, "path", fe.path, true));
+    HOTVANE_TRY(getU64(j, "offset", fe.offset, false));
+    HOTVANE_TRY(getU64(j, "length", fe.length, false));
+    HOTVANE_TRY(getBool(j, "sha256", fe.want_sha256, false));
     req.body = std::move(fe);
   } else if (cmd == "processes") {
     ProcessesRequest pr;
-    TACHYON_TRY(getU32(j, "offset", pr.offset, false));
+    HOTVANE_TRY(getU32(j, "offset", pr.offset, false));
     req.body = pr;
   } else if (cmd == "live_subscribe") {
     LiveSubscribeRequest ls;
     if (find(j, "from_seq") != nullptr) {
       ls.has_from_seq = true;
-      TACHYON_TRY(getU64(j, "from_seq", ls.from_seq, false));
+      HOTVANE_TRY(getU64(j, "from_seq", ls.from_seq, false));
     }
     req.body = ls;
   } else if (cmd == "live_unsubscribe") {
     req.body = LiveUnsubscribeRequest{};
   } else if (cmd == "inst_hello") {
     InstHelloRequest h;
-    TACHYON_TRY(getU32(j, "pid", h.pid, true));
-    TACHYON_TRY(getU32(j, "api_version", h.api_version, true));
+    HOTVANE_TRY(getU32(j, "pid", h.pid, true));
+    HOTVANE_TRY(getU32(j, "api_version", h.api_version, true));
     req.body = h;
   } else {
     return bad("unknown cmd '" + cmd + "'");
@@ -450,46 +450,46 @@ Result<ServerMessage> decodeServerMessage(std::string_view line, std::optional<C
     const std::string name = ev->get<std::string>();
     if (name == "state") {
       StateEvent e;
-      TACHYON_TRY_ASSIGN(e.state, stateFromJson(j));
-      TACHYON_TRY(getDouble(j, "progress", e.progress, false));
+      HOTVANE_TRY_ASSIGN(e.state, stateFromJson(j));
+      HOTVANE_TRY(getDouble(j, "progress", e.progress, false));
       return ServerMessage(Event(e));
     }
     if (name == "capture_done") {
-      TACHYON_TRY_ASSIGN(CaptureSummary s, summaryFromJson(j));
+      HOTVANE_TRY_ASSIGN(CaptureSummary s, summaryFromJson(j));
       return ServerMessage(Event(CaptureDoneEvent{std::move(s)}));
     }
     if (name == "error") {
       ErrorEvent e;
-      TACHYON_TRY(getString(j, "message", e.message, true));
+      HOTVANE_TRY(getString(j, "message", e.message, true));
       return ServerMessage(Event(std::move(e)));
     }
     if (name == "flushed") {
       FlushedEvent e;
-      TACHYON_TRY(getString(j, "path", e.path, true));
-      TACHYON_TRY(getString(j, "name", e.name, false));
-      TACHYON_TRY(getString(j, "reason", e.reason, false));
-      TACHYON_TRY(getDouble(j, "duration_s", e.duration_s, false));
-      TACHYON_TRY(getU64(j, "events_lost", e.events_lost, false));
-      TACHYON_TRY(getU32(j, "coalesced", e.coalesced, false));
+      HOTVANE_TRY(getString(j, "path", e.path, true));
+      HOTVANE_TRY(getString(j, "name", e.name, false));
+      HOTVANE_TRY(getString(j, "reason", e.reason, false));
+      HOTVANE_TRY(getDouble(j, "duration_s", e.duration_s, false));
+      HOTVANE_TRY(getU64(j, "events_lost", e.events_lost, false));
+      HOTVANE_TRY(getU32(j, "coalesced", e.coalesced, false));
       return ServerMessage(Event(std::move(e)));
     }
     if (name == "live") {
       LiveEvent e;
       std::string encoded;
-      TACHYON_TRY(getU64(j, "seq", e.seq, true));
-      TACHYON_TRY(getBool(j, "keyframe", e.keyframe, false));
-      TACHYON_TRY(getString(j, "data", encoded, true));
-      TACHYON_TRY_ASSIGN(e.data, base64Decode(encoded));
+      HOTVANE_TRY(getU64(j, "seq", e.seq, true));
+      HOTVANE_TRY(getBool(j, "keyframe", e.keyframe, false));
+      HOTVANE_TRY(getString(j, "data", encoded, true));
+      HOTVANE_TRY_ASSIGN(e.data, base64Decode(encoded));
       return ServerMessage(Event(std::move(e)));
     }
     if (name == "live_gap") {
       LiveGapEvent e;
-      TACHYON_TRY(getU64(j, "seq", e.seq, false));
+      HOTVANE_TRY(getU64(j, "seq", e.seq, false));
       return ServerMessage(Event(e));
     }
     if (name == "live_end") {
       LiveEndEvent e;
-      TACHYON_TRY(getU64(j, "seq", e.seq, false));
+      HOTVANE_TRY(getU64(j, "seq", e.seq, false));
       return ServerMessage(Event(e));
     }
     return bad("unknown event '" + name + "'");
@@ -500,11 +500,11 @@ Result<ServerMessage> decodeServerMessage(std::string_view line, std::optional<C
     r.id = extractId(j);
     if (!r.id) return bad("invalid response id");
   }
-  TACHYON_TRY(getBool(j, "ok", r.ok, true));
+  HOTVANE_TRY(getBool(j, "ok", r.ok, true));
   if (!r.ok) {
     std::string code;
-    TACHYON_TRY(getString(j, "error", r.error, false));
-    TACHYON_TRY(getString(j, "code", code, false));
+    HOTVANE_TRY(getString(j, "error", r.error, false));
+    HOTVANE_TRY(getString(j, "code", code, false));
     r.code = errorCodeFromProtocol(code);
     return ServerMessage(std::move(r));
   }
@@ -512,51 +512,51 @@ Result<ServerMessage> decodeServerMessage(std::string_view line, std::optional<C
     switch (*pendingCmd) {
       case Cmd::Status: {
         StatusBody s;
-        TACHYON_TRY_ASSIGN(s.state, stateFromJson(j));
-        TACHYON_TRY(getDouble(j, "progress", s.progress, false));
-        TACHYON_TRY(getString(j, "backend", s.backend, false));
-        TACHYON_TRY(getBool(j, "elevated", s.elevated, false));
-        TACHYON_TRY(getBool(j, "live", s.live, false));
-        TACHYON_TRY(getU64(j, "live_seq", s.live_seq, false));
+        HOTVANE_TRY_ASSIGN(s.state, stateFromJson(j));
+        HOTVANE_TRY(getDouble(j, "progress", s.progress, false));
+        HOTVANE_TRY(getString(j, "backend", s.backend, false));
+        HOTVANE_TRY(getBool(j, "elevated", s.elevated, false));
+        HOTVANE_TRY(getBool(j, "live", s.live, false));
+        HOTVANE_TRY(getU64(j, "live_seq", s.live_seq, false));
         r.body = std::move(s);
         break;
       }
       case Cmd::Flush: {
-        TACHYON_TRY_ASSIGN(CaptureSummary s, summaryFromJson(j));
+        HOTVANE_TRY_ASSIGN(CaptureSummary s, summaryFromJson(j));
         r.body = std::move(s);
         break;
       }
       case Cmd::InstHello: {
         InstHelloBody h;
-        TACHYON_TRY(getString(j, "pipe", h.pipe, true));
+        HOTVANE_TRY(getString(j, "pipe", h.pipe, true));
         r.body = std::move(h);
         break;
       }
       case Cmd::Fetch: {
         FetchBody fb;
         std::string encoded;
-        TACHYON_TRY(getString(j, "data", encoded, true));
-        TACHYON_TRY_ASSIGN(fb.data, base64Decode(encoded));
-        TACHYON_TRY(getU64(j, "offset", fb.offset, true));
-        TACHYON_TRY(getU64(j, "size", fb.size, true));
-        TACHYON_TRY(getBool(j, "eof", fb.eof, false));
-        TACHYON_TRY(getString(j, "sha256", fb.sha256, false));
+        HOTVANE_TRY(getString(j, "data", encoded, true));
+        HOTVANE_TRY_ASSIGN(fb.data, base64Decode(encoded));
+        HOTVANE_TRY(getU64(j, "offset", fb.offset, true));
+        HOTVANE_TRY(getU64(j, "size", fb.size, true));
+        HOTVANE_TRY(getBool(j, "eof", fb.eof, false));
+        HOTVANE_TRY(getString(j, "sha256", fb.sha256, false));
         r.body = std::move(fb);
         break;
       }
       case Cmd::Processes: {
         ProcessesBody pb;
-        TACHYON_TRY(getU32(j, "offset", pb.offset, false));
-        TACHYON_TRY(getU32(j, "total", pb.total, false));
+        HOTVANE_TRY(getU32(j, "offset", pb.offset, false));
+        HOTVANE_TRY(getU32(j, "total", pb.total, false));
         if (const json* list = find(j, "processes")) {
           if (!list->is_array()) return bad("field 'processes' must be an array");
           for (const json& e : *list) {
             if (!e.is_object()) return bad("field 'processes' must hold objects");
             ProcessEntry p;
-            TACHYON_TRY(getU32(e, "pid", p.pid, true));
-            TACHYON_TRY(getString(e, "name", p.name, false));
-            TACHYON_TRY(getString(e, "user", p.user, false));
-            TACHYON_TRY(getString(e, "cmdline", p.cmdline, false));
+            HOTVANE_TRY(getU32(e, "pid", p.pid, true));
+            HOTVANE_TRY(getString(e, "name", p.name, false));
+            HOTVANE_TRY(getString(e, "user", p.user, false));
+            HOTVANE_TRY(getString(e, "cmdline", p.cmdline, false));
             pb.processes.push_back(std::move(p));
           }
         }
@@ -565,7 +565,7 @@ Result<ServerMessage> decodeServerMessage(std::string_view line, std::optional<C
       }
       case Cmd::LiveSubscribe: {
         LiveSubscribeBody lb;
-        TACHYON_TRY(getU64(j, "seq", lb.seq, false));
+        HOTVANE_TRY(getU64(j, "seq", lb.seq, false));
         r.body = lb;
         break;
       }
@@ -579,4 +579,4 @@ Result<ServerMessage> decodeServerMessage(std::string_view line, std::optional<C
   return ServerMessage(std::move(r));
 }
 
-}  // namespace tachyon::control
+}  // namespace hotvane::control

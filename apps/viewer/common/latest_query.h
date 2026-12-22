@@ -8,7 +8,7 @@
 #include <memory>
 #include <optional>
 
-namespace tachyon::viewer::common {
+namespace hotvane::viewer::common {
 
 // The newest query of one view. issue() cancels and supersedes the previous one; poll() delivers the result
 // of the newest request exactly once and never the result of a superseded one.
@@ -73,4 +73,4 @@ class LatestQuery {
   uint64_t m_issued = 0;
 };
 
-}  // namespace tachyon::viewer::common
+}  // namespace hotvane::viewer::common

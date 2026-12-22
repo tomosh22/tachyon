@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 SymbolStringTable::SymbolStringTable() : m_pages(new std::atomic<Entry*>[kMaxPages]) {
   for (uint32_t i = 0; i < kMaxPages; ++i) m_pages[i].store(nullptr, std::memory_order_relaxed);
@@ -62,4 +62,4 @@ std::string_view SymbolStringTable::get(StringIdx idx) const {
   return std::string_view(e.data, e.length);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

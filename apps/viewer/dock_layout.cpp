@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <iterator>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -135,4 +135,4 @@ ImGuiID dockTargetFor(const std::string& panelName) {
   return (node != nullptr && node->IsLeafNode()) ? node->ID : 0;
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

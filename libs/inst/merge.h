@@ -1,4 +1,4 @@
-// Merging decoded instrumentation into a finished `.tachyon` trace.
+// Merging decoded instrumentation into a finished `.hotvane` trace.
 //
 // The merge rewrites the trace: tables (Strings / Frames / CallstackNodes) are carried over with identical
 // indices, all sampling chunks are re-appended unchanged, the instrumentation chunks (ScopeEvents,
@@ -34,7 +34,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 struct MergeInput {
   std::filesystem::path file;
@@ -108,4 +108,4 @@ struct ScopeBalance {
 // in a trace (no fiber awareness: it treats every thread as one stack). Pairing is WP-53.
 ScopeBalance checkScopeBalance(std::span<const trace::ScopeEventRec> events);
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

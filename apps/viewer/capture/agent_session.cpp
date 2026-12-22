@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <atomic>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -605,7 +605,7 @@ void AgentSession::resubscribeLive(const char* why) {
     ++m_liveStatus.resubscribes;
     m_liveStatus.state = LiveFeedStatus::State::Resyncing;
   }
-  TACHYON_LOG_INFO("live: resubscribing ({})", why);
+  HOTVANE_LOG_INFO("live: resubscribing ({})", why);
   tryLiveSubscribe();
 }
 
@@ -694,7 +694,7 @@ void AgentSession::onLiveEvent(const control::Event& event) {
     const bool repeated =
         m_lastCorruptAt != Clock::time_point{} && now - m_lastCorruptAt < std::chrono::seconds(30);
     m_lastCorruptAt = now;
-    TACHYON_LOG_WARN("live: malformed batch {}: {}", batch->seq, applied.error().message);
+    HOTVANE_LOG_WARN("live: malformed batch {}: {}", batch->seq, applied.error().message);
     if (repeated) {
       failLive("the agent sent malformed live data twice: " + applied.error().message);
       return;
@@ -764,4 +764,4 @@ void AgentSession::workerMain() {
   dropClient();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

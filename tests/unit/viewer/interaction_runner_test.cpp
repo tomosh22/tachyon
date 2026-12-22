@@ -8,14 +8,14 @@
 #include <filesystem>
 #include <thread>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::interaction;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::interaction;
 
 namespace {
 
 std::shared_ptr<const model::TraceModel> loadShared(const char* name) {
-  auto loaded = model::TraceModel::load(std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / name);
+  auto loaded = model::TraceModel::load(std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / name);
   EXPECT_TRUE(loaded.ok());
   auto m = std::make_shared<model::TraceModel>(std::move(loaded).value());
   EXPECT_TRUE(analysis::buildThreadStates(*m).ok());
@@ -35,7 +35,7 @@ void drain(JobQueue& jobs) {
 }  // namespace
 
 TEST(LongestWaitsRunner, SynchronousWithoutAJobQueue) {
-  const auto m = loadShared("tiny.tachyon");
+  const auto m = loadShared("tiny.hotvane");
   LongestWaitsRunner runner;
   WaitQuery q;
   q.t0 = m->header.start_ts;
@@ -50,7 +50,7 @@ TEST(LongestWaitsRunner, SynchronousWithoutAJobQueue) {
 }
 
 TEST(LongestWaitsRunner, DeliversOnTheMainThreadThroughPump) {
-  const auto m = loadShared("medium.tachyon");
+  const auto m = loadShared("medium.hotvane");
   JobQueue jobs;
   LongestWaitsRunner runner;
   WaitQuery q;
@@ -68,7 +68,7 @@ TEST(LongestWaitsRunner, DeliversOnTheMainThreadThroughPump) {
 }
 
 TEST(LongestWaitsRunner, ANewerRequestMakesTheOlderResultStale) {
-  const auto m = loadShared("medium.tachyon");
+  const auto m = loadShared("medium.hotvane");
   JobQueue jobs;
   LongestWaitsRunner runner;
   WaitQuery first;
@@ -89,7 +89,7 @@ TEST(LongestWaitsRunner, ANewerRequestMakesTheOlderResultStale) {
 }
 
 TEST(LongestWaitsRunner, CancelDropsTheResultInFlightAndKeepsTheOldRows) {
-  const auto m = loadShared("tiny.tachyon");
+  const auto m = loadShared("tiny.hotvane");
   JobQueue jobs;
   LongestWaitsRunner runner;
   WaitQuery q;
@@ -111,7 +111,7 @@ TEST(LongestWaitsRunner, CancelDropsTheResultInFlightAndKeepsTheOldRows) {
 }
 
 TEST(LongestWaitsRunner, NullModelClearsTheRows) {
-  const auto m = loadShared("tiny.tachyon");
+  const auto m = loadShared("tiny.hotvane");
   LongestWaitsRunner runner;
   WaitQuery q;
   q.t0 = m->header.start_ts;

@@ -1,5 +1,5 @@
-// WP-60 acceptance (Linux, label linux_privileged): the flight recorder end to end. A real tachyon-agent with
-// the perf backend, `tachyon-cli capture --launch tachyon-testbed --scenario frames --instrument
+// WP-60 acceptance (Linux, label linux_privileged): the flight recorder end to end. A real hotvane-agent with
+// the perf backend, `hotvane-cli capture --launch hotvane-testbed --scenario frames --instrument
 // --flush-on-hitch --circular-mb 256` for about 20 s. The testbed asks for a flush right after each planted
 // hitch frame; every flushed trace must load in TraceModel, span at most the 10 s window, contain the hitch
 // frame (a frame of at least 40 ms between two frame marks) and have balanced scopes.
@@ -24,7 +24,7 @@
 #include <set>
 #include <sstream>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -35,7 +35,7 @@ using agent::testing_util::runToCompletion;
 class TempDir {
  public:
   TempDir() {
-    m_path = fs::temp_directory_path() / ("tachyon-flight-" + std::to_string(::getpid()));
+    m_path = fs::temp_directory_path() / ("hotvane-flight-" + std::to_string(::getpid()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -74,18 +74,18 @@ TEST(FlightRecorderPerf, TestbedHitchTriggersProduceTracesWithTheHitchInTheLastT
   fs::create_directories(workDir);
   fs::create_directories(capDir);
   ::chmod(sockDir.c_str(), 0700);
-  const std::string address = (sockDir / "tachyon-agent.sock").string();
-  const fs::path out = capDir / "recorder.tachyon";
+  const std::string address = (sockDir / "hotvane-agent.sock").string();
+  const fs::path out = capDir / "recorder.hotvane";
 
   Process agent =
-      Process::spawn(TACHYON_AGENT_EXE, {"--backend", "perf", "--socket", address}, dir.path() / "agent.log");
+      Process::spawn(HOTVANE_AGENT_EXE, {"--backend", "perf", "--socket", address}, dir.path() / "agent.log");
   ASSERT_TRUE(agent.valid());
   auto probeClient = control::Client::connectWithRetry(address, 15000);
   ASSERT_TRUE(probeClient.ok()) << readTextFile(dir.path() / "agent.log");
 
-  const int code = runToCompletion(TACHYON_CLI_EXE, {"--socket",      address,
+  const int code = runToCompletion(HOTVANE_CLI_EXE, {"--socket",      address,
                                                      "--json",        "capture",
-                                                     "--launch",      TACHYON_TESTBED_EXE,
+                                                     "--launch",      HOTVANE_TESTBED_EXE,
                                                      "--cwd",         workDir.string(),
                                                      "--arg",         "--instrument",
                                                      "--arg",         "--flush-on-hitch",
@@ -95,7 +95,7 @@ TEST(FlightRecorderPerf, TestbedHitchTriggersProduceTracesWithTheHitchInTheLastT
                                                      "--arg",         "20",
                                                      "--arg",         "--hitch-interval-ms",
                                                      "--arg",         "2500",
-                                                     "--env",         "TACHYON_AGENT_PIPE=" + address,
+                                                     "--env",         "HOTVANE_AGENT_PIPE=" + address,
                                                      "--circular-mb", "256",
                                                      "--out",         out.string(),
                                                      "--duration",    "90"},
@@ -123,7 +123,7 @@ TEST(FlightRecorderPerf, TestbedHitchTriggersProduceTracesWithTheHitchInTheLastT
   ASSERT_TRUE(done.is_object());
   for (const fs::path& p : {workDir}) {
     for (const auto& entry : fs::recursive_directory_iterator(p))
-      EXPECT_NE(entry.path().extension(), ".tachyon-inst") << "sidecar file " << entry.path();
+      EXPECT_NE(entry.path().extension(), ".hotvane-inst") << "sidecar file " << entry.path();
   }
 
   std::set<std::string> paths;
@@ -132,7 +132,7 @@ TEST(FlightRecorderPerf, TestbedHitchTriggersProduceTracesWithTheHitchInTheLastT
     const fs::path path = event["path"].get<std::string>();
     SCOPED_TRACE(path.string());
     EXPECT_EQ(path.parent_path(), capDir);
-    EXPECT_EQ(path.filename().string().rfind("tachyon-testbed-hitch-", 0), 0u)
+    EXPECT_EQ(path.filename().string().rfind("hotvane-testbed-hitch-", 0), 0u)
         << "<process>-<reason>-<timestamp>";
     EXPECT_TRUE(paths.insert(path.string()).second) << "every flush is its own file";
     ASSERT_TRUE(fs::exists(path));
@@ -231,4 +231,4 @@ TEST(FlightRecorderPerf, TestbedHitchTriggersProduceTracesWithTheHitchInTheLastT
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <unordered_map>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 using namespace detail;
 
@@ -137,4 +137,4 @@ Result<LockSummary> lockSummary(const QueryContext& ctx, const Filter& filter, C
   return **r;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

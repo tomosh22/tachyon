@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 struct ProcessInfo {
   uint32_t pid = 0;
@@ -27,4 +27,4 @@ Result<std::vector<ProcessInfo>> enumerateProcesses(const std::filesystem::path&
 // (case-insensitive; empty text matches all), in list order.
 std::vector<size_t> filterProcesses(const std::vector<ProcessInfo>& list, std::string_view text);
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

@@ -4,7 +4,7 @@
 // nothing is ever registered in the registry.
 #include "core/platform.h"
 
-#if TACHYON_PLATFORM_WINDOWS && TACHYON_HAVE_DIA
+#if HOTVANE_PLATFORM_WINDOWS && HOTVANE_HAVE_DIA
 
 #include "symbols/dia/dia_errors.h"
 #include "symbols/dia/dia_session.h"
@@ -33,7 +33,7 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 namespace {
 
 template <typename T>
@@ -115,8 +115,8 @@ class DiaLibrary {
     if (n > 0 && n < std::size(exe)) {
       candidates.push_back((std::filesystem::path(exe).parent_path() / L"msdia140.dll").wstring());
     }
-#ifdef TACHYON_DIA_DLL_PATH
-    candidates.push_back(std::filesystem::path(TACHYON_DIA_DLL_PATH).wstring());
+#ifdef HOTVANE_DIA_DLL_PATH
+    candidates.push_back(std::filesystem::path(HOTVANE_DIA_DLL_PATH).wstring());
 #endif
     std::string tried;
     for (const std::wstring& c : candidates) {
@@ -397,6 +397,6 @@ std::shared_ptr<IDiaSessionOpener> makeComDiaOpener(std::string* error) {
   return std::make_shared<ComOpener>(std::move(lib));
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols
 
-#endif  // TACHYON_PLATFORM_WINDOWS && TACHYON_HAVE_DIA
+#endif  // HOTVANE_PLATFORM_WINDOWS && HOTVANE_HAVE_DIA

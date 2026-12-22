@@ -23,9 +23,9 @@
 #include <sys/stat.h>
 #endif
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::live_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::live_test;
 
 namespace {
 
@@ -91,7 +91,7 @@ struct RemoteLiveAgent {
 
 TEST(LiveApp, ARemoteAgentStreamsAndStopFetchesTheFinalTrace) {
   TempDir dir("live_remote");
-  RemoteLiveAgent remote(dir.path(), fixture("frames.tachyon"), 2.0);
+  RemoteLiveAgent remote(dir.path(), fixture("frames.hotvane"), 2.0);
   Harness h(liveOptions());
   h.app.settings().capture.capturesDir = pathToUtf8(dir.path() / "captures");
   h.app.settings().capture.autoConnect = false;
@@ -121,10 +121,10 @@ TEST(LiveApp, ARemoteAgentStreamsAndStopFetchesTheFinalTrace) {
 }
 
 TEST(LiveApp, TheRealAgentBinaryWithTheMockBackendStreamsALiveCapture) {
-  // The tachyon-agent executable itself: `--backend mock --mock-live-speed 2` replays the fixture live.
+  // The hotvane-agent executable itself: `--backend mock --mock-live-speed 2` replays the fixture live.
   TempDir dir("live_binary");
   const std::string address = newAddress("live_binary");
-  AgentProcess agentProcess(address, 0, fixture("frames.tachyon"), {"--mock-live-speed", "2"});
+  AgentProcess agentProcess(address, 0, fixture("frames.hotvane"), {"--mock-live-speed", "2"});
   Harness h(liveOptions());
   configureCapture(h.app.settings(), address, dir.path() / "captures");
   CaptureController& cap = h.app.capture();
@@ -148,7 +148,7 @@ TEST(LiveApp, TheRealAgentBinaryWithTheMockBackendStreamsALiveCapture) {
 }
 
 TEST(LiveApp, TheLiveDialogStartsALiveCaptureAndALiveDocumentAppears) {
-  LiveRig rig("live_dialog", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_dialog", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.waitConnected());
   // The menu command opens the Live dialog: the same fields as Run / Attach / System plus the mode choice.
   ASSERT_TRUE(rig.app().commands().run("capture.live"));
@@ -202,7 +202,7 @@ TEST(LiveApp, TheLiveDialogStartsALiveCaptureAndALiveDocumentAppears) {
 }
 
 TEST(LiveApp, SaveLast30SecondsNeedsACircularCaptureAndFlushesIt) {
-  LiveRig rig("live_save", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_save", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive(/*circularMb=*/0));
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument(); }));
   LiveUiState ui = rig.app().liveUiState();
@@ -214,7 +214,7 @@ TEST(LiveApp, SaveLast30SecondsNeedsACircularCaptureAndFlushesIt) {
   ASSERT_TRUE(rig.h.until(
       [&] { return !rig.app().loading() && rig.app().document() && !rig.app().document()->isLive(); }));
 
-  // Again, circular: the flush is accepted by the agent (the mock writes <name>.tachyon) and announced.
+  // Again, circular: the flush is accepted by the agent (the mock writes <name>.hotvane) and announced.
   ASSERT_TRUE(rig.startLive(/*circularMb=*/64));
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
   ui = rig.app().liveUiState();
@@ -226,7 +226,7 @@ TEST(LiveApp, SaveLast30SecondsNeedsACircularCaptureAndFlushesIt) {
 
 TEST(LiveApp, FollowScrollsTheWindowAndPanningOrZoomingTurnsItOff) {
   // A 2 s window over a replay that goes on past it: the window slides with "now".
-  LiveRig rig("live_follow", "frames.tachyon", 1.0, liveOptions(100, 1));
+  LiveRig rig("live_follow", "frames.hotvane", 1.0, liveOptions(100, 1));
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.widget().hasDocument(); }));
   rig.h.frames(2);
@@ -282,7 +282,7 @@ TEST(LiveApp, FollowScrollsTheWindowAndPanningOrZoomingTurnsItOff) {
 }
 
 TEST(LiveApp, RowFlagsAndTheSelectionSurviveTheSwap) {
-  LiveRig rig("live_rows", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_rows", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.widget().rowOrder().size() >= 2; }));
   rig.h.frames(2);
@@ -299,7 +299,7 @@ TEST(LiveApp, RowFlagsAndTheSelectionSurviveTheSwap) {
 }
 
 TEST(LiveApp, TheCallGraphAndTheFunctionListKeepTheirSelectionAcrossSnapshots) {
-  LiveRig rig("live_panels", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_panels", "frames.hotvane", 1.0, liveOptions());
   for (PanelEntry& e : rig.app().panels().entries()) {
     const std::string name = e.panel->name();
     e.open = name == "Threads Timeline" || name == "Call Graph" || name == "Function List";
@@ -334,7 +334,7 @@ TEST(LiveApp, TheCallGraphAndTheFunctionListKeepTheirSelectionAcrossSnapshots) {
 }
 
 TEST(LiveApp, TheStatisticsAndInteractionPanelsKeepWhatTheyShowAcrossSnapshots) {
-  LiveRig rig("live_panels2", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_panels2", "frames.hotvane", 1.0, liveOptions());
   for (PanelEntry& e : rig.app().panels().entries()) {
     const std::string name = e.panel->name();
     e.open = name == "Threads Timeline" || name == FunctionStatsPanel::kName ||
@@ -373,7 +373,7 @@ TEST(LiveApp, TheStatisticsAndInteractionPanelsKeepWhatTheyShowAcrossSnapshots) 
 }
 
 TEST(LiveApp, PausedWhenTheCaptureEndsResumeIsStillThereAndShowsTheFinalSnapshot) {
-  LiveRig rig("live_pause_end", "frames.tachyon", 2.0, liveOptions());
+  LiveRig rig("live_pause_end", "frames.hotvane", 2.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
@@ -394,7 +394,7 @@ TEST(LiveApp, PausedWhenTheCaptureEndsResumeIsStillThereAndShowsTheFinalSnapshot
 }
 
 TEST(LiveApp, AnEndedLiveDocumentResolvesSymbolsAgainLikeAFileDocument) {
-  LiveRig rig("live_ended_syms", "frames.tachyon", 2.0, liveOptions());
+  LiveRig rig("live_ended_syms", "frames.hotvane", 2.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
@@ -409,7 +409,7 @@ TEST(LiveApp, AnEndedLiveDocumentResolvesSymbolsAgainLikeAFileDocument) {
 }
 
 TEST(LiveApp, AnUnusedOpenTheTraceRequestDoesNotOutliveTheCapture) {
-  LiveRig rig("live_open_stale", "frames.tachyon", 4.0, liveOptions());
+  LiveRig rig("live_open_stale", "frames.hotvane", 4.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;
   ASSERT_TRUE(rig.waitConnected());
   rig.cap().stopCaptureAndOpen();  // nothing runs: the agent refuses the stop
@@ -423,7 +423,7 @@ TEST(LiveApp, AnUnusedOpenTheTraceRequestDoesNotOutliveTheCapture) {
 }
 
 TEST(LiveApp, PauseFreezesTheDocumentAndResumeCatchesUp) {
-  LiveRig rig("live_pause", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_pause", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
   rig.app().setLivePaused(true);
@@ -446,7 +446,7 @@ TEST(LiveApp, PauseFreezesTheDocumentAndResumeCatchesUp) {
 }
 
 TEST(LiveApp, StopStopsTheCaptureAndOpensTheFinalTrace) {
-  LiveRig rig("live_stop", "frames.tachyon", 2.0, liveOptions());
+  LiveRig rig("live_stop", "frames.hotvane", 2.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;  // Stop opens the trace whatever autoOpen says
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
@@ -465,7 +465,7 @@ TEST(LiveApp, StopStopsTheCaptureAndOpensTheFinalTrace) {
 }
 
 TEST(LiveApp, LiveEndTurnsTheDocumentIntoAStaticSnapshot) {
-  LiveRig rig("live_end", "frames.tachyon", 2.0, liveOptions());
+  LiveRig rig("live_end", "frames.hotvane", 2.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
@@ -486,7 +486,7 @@ TEST(LiveApp, LiveEndTurnsTheDocumentIntoAStaticSnapshot) {
 }
 
 TEST(LiveApp, AGapResubscribesAndShowsAToast) {
-  LiveRig rig("live_gap", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_gap", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
   EXPECT_EQ(rig.cap().session().liveStatus().gaps, 0u);
@@ -506,7 +506,7 @@ TEST(LiveApp, AGapResubscribesAndShowsAToast) {
 }
 
 TEST(LiveApp, ACorruptBatchResubscribesOnceThenShowsAnError) {
-  LiveRig rig("live_corrupt", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_corrupt", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
   // A record whose length runs past the end of the batch.
@@ -536,7 +536,7 @@ TEST(LiveApp, ACorruptBatchResubscribesOnceThenShowsAnError) {
 }
 
 TEST(LiveApp, ASecondLiveCaptureStartsFresh) {
-  LiveRig rig("live_twice", "frames.tachyon", 4.0, liveOptions());
+  LiveRig rig("live_twice", "frames.hotvane", 4.0, liveOptions());
   rig.app().settings().capture.autoOpen = false;
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
@@ -571,7 +571,7 @@ TEST(LiveApp, SymbolsAreLoadedOncePerModuleAcrossSnapshots) {
           return nullptr;
         });
   };
-  LiveRig rig("live_symbols", "frames.tachyon", 1.0, std::move(options));
+  LiveRig rig("live_symbols", "frames.hotvane", 1.0, std::move(options));
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 8; }));
   ASSERT_TRUE(rig.h.until([&] { return rig.h.symbolsDone(); }));
@@ -597,7 +597,7 @@ TEST(LiveApp, SymbolsAreLoadedOncePerModuleAcrossSnapshots) {
 TEST(LiveApp, DestroyingTheAppDuringALiveCaptureIsClean) {
   // The App is destroyed with the snapshot worker busy, symbol workers running and the agent streaming.
   for (int round = 0; round < 3; ++round) {
-    LiveRig rig("live_destroy", "frames.tachyon", 2.0, liveOptions(50));
+    LiveRig rig("live_destroy", "frames.hotvane", 2.0, liveOptions(50));
     ASSERT_TRUE(rig.startLive());
     ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument(); }));
     if (round > 0) ASSERT_TRUE(rig.waitSwaps(3));
@@ -606,10 +606,10 @@ TEST(LiveApp, DestroyingTheAppDuringALiveCaptureIsClean) {
 }
 
 TEST(LiveApp, OpeningAnotherTraceLeavesLiveMode) {
-  LiveRig rig("live_leave", "frames.tachyon", 1.0, liveOptions());
+  LiveRig rig("live_leave", "frames.hotvane", 1.0, liveOptions());
   ASSERT_TRUE(rig.startLive());
   ASSERT_TRUE(rig.h.until([&] { return rig.liveDocument() && rig.app().liveSwaps() >= 2; }));
-  ASSERT_TRUE(rig.h.open(fixture("tiny.tachyon")));
+  ASSERT_TRUE(rig.h.open(fixture("tiny.hotvane")));
   EXPECT_FALSE(rig.app().document()->isLive());
   EXPECT_EQ(rig.app().liveUiState().phase, LiveUiState::Phase::None);
   EXPECT_FALSE(rig.app().live().active());

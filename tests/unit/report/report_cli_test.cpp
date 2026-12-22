@@ -1,4 +1,4 @@
-// WP-62: the tachyon-report command line: outputs, baseline diff exit codes, usage and I/O errors,
+// WP-62: the hotvane-report command line: outputs, baseline diff exit codes, usage and I/O errors,
 // determinism. Runs report::run in-process; one test also runs the real executable.
 #include "report/report_cli.h"
 
@@ -14,7 +14,7 @@
 #include <sys/wait.h>
 #endif
 
-namespace tachyon::report {
+namespace hotvane::report {
 namespace {
 
 using nlohmann::json;
@@ -39,7 +39,7 @@ RunResult runCli(const std::vector<std::string>& args) {
 }
 
 std::string trace(const std::string& name) {
-  return generated(name + ".tachyon").string();
+  return generated(name + ".hotvane").string();
 }
 
 // Writes the report of `fixture` to <dir>/<file> and returns its parsed JSON.
@@ -75,7 +75,7 @@ TEST(ReportCli, WritesJsonAndMarkdownByExtension) {
   ASSERT_TRUE(doc.is_object());
   EXPECT_EQ(doc["schema_version"], 1);
   EXPECT_TRUE(testutil::reportSchema().validate(doc).empty());
-  EXPECT_EQ(readText(dir / "b.md").rfind("## Tachyon performance report", 0), 0u);
+  EXPECT_EQ(readText(dir / "b.md").rfind("## Hotvane performance report", 0), 0u);
   EXPECT_EQ(readText(dir / "b.md"), readText(dir / "c.markdown"));
   EXPECT_NE(r.out.find("report written"), std::string::npos);
 }
@@ -86,7 +86,7 @@ TEST(ReportCli, StdoutFormatDefaultsToJson) {
   EXPECT_TRUE(json::parse(js.out, nullptr, false).is_object());
   const RunResult md = runCli({trace("frames"), "--format", "md"});
   EXPECT_EQ(md.code, 0);
-  EXPECT_EQ(md.out.rfind("## Tachyon performance report", 0), 0u);
+  EXPECT_EQ(md.out.rfind("## Hotvane performance report", 0), 0u);
   EXPECT_EQ(runCli({trace("frames"), "--format=md"}).out, md.out);
 }
 
@@ -235,17 +235,17 @@ TEST(ReportCli, ChangesWithinThresholdsExit0AndTightThresholdsFlagThem) {
 }
 
 TEST(ReportCli, LostEventsRegression) {
-#if defined(TACHYON_TRACEGEN_EXE) && !defined(_WIN32)
+#if defined(HOTVANE_TRACEGEN_EXE) && !defined(_WIN32)
   const auto dir = tempDir("lost");
-  json scenario = readJson(std::filesystem::path(TACHYON_FIXTURE_DIR) / "tracegen" / "tiny.json");
+  json scenario = readJson(std::filesystem::path(HOTVANE_FIXTURE_DIR) / "tracegen" / "tiny.json");
   ASSERT_TRUE(scenario.is_object());
   scenario["name"] = "lost";
   scenario["events_lost"] = 42;
   writeText(dir / "lost_scenario.json", scenario.dump());
-  const std::string cmd = std::string("\"") + TACHYON_TRACEGEN_EXE + "\" --out-dir \"" + dir.string() +
+  const std::string cmd = std::string("\"") + HOTVANE_TRACEGEN_EXE + "\" --out-dir \"" + dir.string() +
                           "\" \"" + (dir / "lost_scenario.json").string() + "\" > /dev/null 2>&1";
   ASSERT_EQ(std::system(cmd.c_str()), 0);
-  const std::string lostTrace = (dir / "lost.tachyon").string();
+  const std::string lostTrace = (dir / "lost.hotvane").string();
 
   // A baseline taken from the same trace has the same lost events: fine. One taken before the loss: not.
   EXPECT_EQ(runCli({lostTrace, "--out", (dir / "lost.json").string()}).code, kExitOk);
@@ -285,7 +285,7 @@ TEST(ReportCli, UsageErrorsGiveExit2) {
   const std::vector<std::vector<std::string>> bad = {
       {},
       {"--top", "5"},
-      {t, "extra.tachyon"},
+      {t, "extra.hotvane"},
       {t, "--bogus"},
       {t, "--top", "0"},
       {t, "--top", "abc"},
@@ -321,20 +321,20 @@ TEST(ReportCli, InvalidThresholdsGiveExit2AndMissingFileExit3) {
 
 TEST(ReportCli, TraceAndFileErrorsGiveExit3) {
   const auto dir = tempDir("io");
-  EXPECT_EQ(runCli({(dir / "missing.tachyon").string()}).code, kExitIoError);
+  EXPECT_EQ(runCli({(dir / "missing.hotvane").string()}).code, kExitIoError);
 
-  writeText(dir / "corrupt.tachyon", std::string(4096, 'x'));
-  const RunResult corrupt = runCli({(dir / "corrupt.tachyon").string()});
+  writeText(dir / "corrupt.hotvane", std::string(4096, 'x'));
+  const RunResult corrupt = runCli({(dir / "corrupt.hotvane").string()});
   EXPECT_EQ(corrupt.code, kExitIoError);
-  EXPECT_NE(corrupt.err.find("tachyon-report"), std::string::npos);
+  EXPECT_NE(corrupt.err.find("hotvane-report"), std::string::npos);
 
-  writeText(dir / "empty.tachyon", "");
-  EXPECT_EQ(runCli({(dir / "empty.tachyon").string()}).code, kExitIoError);
+  writeText(dir / "empty.hotvane", "");
+  EXPECT_EQ(runCli({(dir / "empty.hotvane").string()}).code, kExitIoError);
 
   // A truncated header.
-  const std::string good = readText(generated("frames.tachyon"));
-  writeText(dir / "short.tachyon", good.substr(0, 20));
-  EXPECT_EQ(runCli({(dir / "short.tachyon").string()}).code, kExitIoError);
+  const std::string good = readText(generated("frames.hotvane"));
+  writeText(dir / "short.hotvane", good.substr(0, 20));
+  EXPECT_EQ(runCli({(dir / "short.hotvane").string()}).code, kExitIoError);
 
   // Bad baselines.
   writeText(dir / "garbage.json", "{ nope");
@@ -354,21 +354,21 @@ TEST(ReportCli, TraceAndFileErrorsGiveExit3) {
 
 TEST(ReportCli, SymbolsOptionResolvesFunctionNames) {
   const auto dir = tempDir("symbols");
-  std::filesystem::copy_file(generated("frames.tachyon"), dir / "nosym.tachyon");  // no sidecar next to it
-  const json plain = json::parse(runCli({(dir / "nosym.tachyon").string()}).out);
+  std::filesystem::copy_file(generated("frames.hotvane"), dir / "nosym.hotvane");  // no sidecar next to it
+  const json plain = json::parse(runCli({(dir / "nosym.hotvane").string()}).out);
   ASSERT_FALSE(plain["functions"]["top"].empty());
   EXPECT_NE(plain["functions"]["top"][0]["name"].get<std::string>().rfind("0x", 0), std::string::npos)
       << "unresolved frames are named by address";
 
   const std::string sym = generated("frames.symbols.json").string();
   // Several values after one --symbols, then more options.
-  const RunResult r = runCli({(dir / "nosym.tachyon").string(), "--symbols", sym, sym, "--top", "3"});
+  const RunResult r = runCli({(dir / "nosym.hotvane").string(), "--symbols", sym, sym, "--top", "3"});
   ASSERT_EQ(r.code, 0) << r.err;
   const json doc = json::parse(r.out);
   EXPECT_EQ(doc["settings"]["top_n"], 3);
   EXPECT_EQ(doc["functions"]["top"][0]["name"], "Render::submit");
   // Identical to the run that found the sidecar next to the trace.
-  EXPECT_EQ(runCli({(dir / "nosym.tachyon").string(), "--symbols=" + sym, "--top", "3"}).out, r.out);
+  EXPECT_EQ(runCli({(dir / "nosym.hotvane").string(), "--symbols=" + sym, "--top", "3"}).out, r.out);
   const json sidecar = json::parse(runCli({trace("frames"), "--top", "3"}).out);
   EXPECT_EQ(sidecar["functions"], doc["functions"]);
 }
@@ -402,15 +402,15 @@ TEST(ReportCli, OutputsAreByteIdenticalAcrossRuns) {
 TEST(ReportCli, MarkdownHasNoAbsolutePaths) {
   const auto dir = tempDir("paths");
   const RunResult r = runCli({trace("scopes"), "--format", "md"});
-  EXPECT_EQ(r.out.find(std::filesystem::path(TACHYON_BINARY_DIR).string()), std::string::npos);
-  EXPECT_EQ(r.out.find(std::filesystem::path(TACHYON_FIXTURE_DIR).string()), std::string::npos);
+  EXPECT_EQ(r.out.find(std::filesystem::path(HOTVANE_BINARY_DIR).string()), std::string::npos);
+  EXPECT_EQ(r.out.find(std::filesystem::path(HOTVANE_FIXTURE_DIR).string()), std::string::npos);
   (void)dir;
 }
 
 TEST(ReportCli, RealExecutableReturnsTheDocumentedExitCodes) {
-#if defined(TACHYON_REPORT_EXE) && !defined(_WIN32)
+#if defined(HOTVANE_REPORT_EXE) && !defined(_WIN32)
   auto exitCode = [](const std::string& args) {
-    const std::string cmd = std::string("\"") + TACHYON_REPORT_EXE + "\" " + args + " > /dev/null 2>&1";
+    const std::string cmd = std::string("\"") + HOTVANE_REPORT_EXE + "\" " + args + " > /dev/null 2>&1";
     const int status = std::system(cmd.c_str());
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
   };
@@ -418,7 +418,7 @@ TEST(ReportCli, RealExecutableReturnsTheDocumentedExitCodes) {
   EXPECT_EQ(exitCode("\"" + trace("frames") + "\" --out \"" + (dir / "base.json").string() + "\""), 0);
   EXPECT_EQ(exitCode("\"" + trace("frames") + "\" --baseline \"" + (dir / "base.json").string() + "\""), 0);
   EXPECT_EQ(exitCode("--nonsense"), 2);
-  EXPECT_EQ(exitCode("\"" + (dir / "nope.tachyon").string() + "\""), 3);
+  EXPECT_EQ(exitCode("\"" + (dir / "nope.hotvane").string() + "\""), 3);
   const json base = readJson(dir / "base.json");
   const std::string slow = doctor(dir, "slow.json", base, [](json& d) {
     d["frames"]["series"][1]["p95_ms"] = d["frames"]["series"][1]["p95_ms"].get<double>() * 0.5;
@@ -426,9 +426,9 @@ TEST(ReportCli, RealExecutableReturnsTheDocumentedExitCodes) {
   EXPECT_EQ(exitCode("\"" + trace("frames") + "\" --baseline \"" + slow + "\""), 1);
   EXPECT_EQ(exitCode("\"" + trace("partial_torn") + "\" --fail-on-lost"), 4);
 #else
-  GTEST_SKIP() << "needs the tachyon-report executable";
+  GTEST_SKIP() << "needs the hotvane-report executable";
 #endif
 }
 
 }  // namespace
-}  // namespace tachyon::report
+}  // namespace hotvane::report

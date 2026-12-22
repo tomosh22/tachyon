@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -50,4 +50,4 @@ std::unique_ptr<IRenderer> makeNullRenderer(float width, float height) {
   return std::make_unique<NullRenderer>(width, height);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

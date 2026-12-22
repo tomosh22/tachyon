@@ -7,7 +7,7 @@
 
 #include <gtest/gtest.h>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 namespace {
 
 using model::ThreadState;
@@ -15,7 +15,7 @@ using testutil::HandModel;
 using testutil::ScopeBuilder;
 
 constexpr uint32_t kLock = 0x4C4F43FFu;
-constexpr const char* kReserved = "Tachyon.LockAcquire";
+constexpr const char* kReserved = "Hotvane.LockAcquire";
 
 TEST(ParseLockAddress, AcceptsHexWithOrWithoutPrefix) {
   uint64_t a = 0;
@@ -198,4 +198,4 @@ TEST(LockSummary, SharedResultIsCachedAndTraceWithoutLocksIsEmpty) {
 }
 
 }  // namespace
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

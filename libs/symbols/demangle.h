@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 // Thread-safe. Windows: UnDecorateSymbolName (name only, serialized internally); elsewhere returns `mangled`
 // unchanged.
@@ -26,4 +26,4 @@ std::string stripParameterList(std::string_view demangled);
 // returned unchanged.
 std::string demangle(std::string_view name);
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

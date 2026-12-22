@@ -23,7 +23,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::viewer::capture_test {
+namespace hotvane::viewer::capture_test {
 
 namespace fs = std::filesystem;
 using status_test::fixture;
@@ -83,11 +83,11 @@ class TestLauncher final : public IProcessLauncher {
   std::vector<agent::testing_util::Process> m_processes;
 };
 
-// An agent process (the real tachyon-agent, mock backend) on a private address.
+// An agent process (the real hotvane-agent, mock backend) on a private address.
 class AgentProcess {
  public:
   explicit AgentProcess(const std::string& address, int mockDurationMs = 0,
-                        const fs::path& mockFixture = fixture("tiny.tachyon"),
+                        const fs::path& mockFixture = fixture("tiny.hotvane"),
                         std::vector<std::string> extraArgs = {})
       : m_address(address) {
     std::vector<std::string> args = {"--backend",          "mock",
@@ -96,7 +96,7 @@ class AgentProcess {
                                      "--mock-duration-ms", std::to_string(mockDurationMs),
                                      "--log-level",        "error"};
     args.insert(args.end(), extraArgs.begin(), extraArgs.end());
-    m_process = agent::testing_util::Process::spawn(TACHYON_AGENT_EXE, args);
+    m_process = agent::testing_util::Process::spawn(HOTVANE_AGENT_EXE, args);
     EXPECT_TRUE(m_process.valid());
     // Ready when it accepts a connection.
     auto c = control::Client::connectWithRetry(address, 10000);
@@ -118,9 +118,9 @@ class AgentProcess {
 // Settings for a viewer talking to an agent on `address` with the mock backend; captures go to `dir`.
 inline void configureCapture(Settings& settings, const std::string& address, const fs::path& dir) {
   settings.capture.agentAddress = address;
-  settings.capture.agentExe = TACHYON_AGENT_EXE;
+  settings.capture.agentExe = HOTVANE_AGENT_EXE;
   settings.capture.agentBackend = "mock";
-  settings.capture.agentArgs = {"--mock-fixture", pathToUtf8(fixture("tiny.tachyon")), "--log-level",
+  settings.capture.agentArgs = {"--mock-fixture", pathToUtf8(fixture("tiny.hotvane")), "--log-level",
                                 "error"};
   settings.capture.capturesDir = pathToUtf8(dir);
   settings.capture.autoConnect = false;
@@ -200,4 +200,4 @@ class BlackholeServer {
   std::vector<std::thread> m_readers;
 };
 
-}  // namespace tachyon::viewer::capture_test
+}  // namespace hotvane::viewer::capture_test

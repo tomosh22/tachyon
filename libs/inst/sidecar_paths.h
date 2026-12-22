@@ -1,4 +1,4 @@
-// Naming of `.tachyon-inst` sidecar files, including the numbered re-open files the SDK writes when it had to
+// Naming of `.hotvane-inst` sidecar files, including the numbered re-open files the SDK writes when it had to
 // open the sidecar again in the same process (inst_wire.md, "Transports").
 #pragma once
 
@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <vector>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 
 // Thread-safe: pure function. The n-th re-open (n >= 1) of `base`: `<stem>.<n><ext>`, i.e. ".<n>" inserted
 // before the last extension of the file name (appended when there is none), exactly as the SDK does.
@@ -16,4 +16,4 @@ std::filesystem::path numberedSidecarPath(const std::filesystem::path& base, uin
 // Gaps in the numbering are fine. `base` itself need not exist (it is returned regardless).
 std::vector<std::filesystem::path> expandSidecarSiblings(const std::filesystem::path& base);
 
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

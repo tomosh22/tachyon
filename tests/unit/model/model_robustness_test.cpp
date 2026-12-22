@@ -10,7 +10,7 @@
 #include <iterator>
 #include <span>
 
-namespace tachyon::model {
+namespace hotvane::model {
 namespace {
 
 using testing_util::TempDir;
@@ -37,7 +37,7 @@ void expectErrorOrConsistent(const Result<TraceModel>& r) {
 }
 
 TEST(ModelRobustness, MissingFileIsAnError) {
-  auto r = TraceModel::load("/nonexistent/definitely/missing.tachyon");
+  auto r = TraceModel::load("/nonexistent/definitely/missing.hotvane");
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::NotFound);
 }
@@ -46,7 +46,7 @@ TEST(ModelRobustness, TruncatedMediumCopy) {
   TempDir dir;
   const std::vector<char> bytes = readAll(testing_util::fixturePath("medium"));
   ASSERT_GT(bytes.size(), 1000u);
-  const auto copy = dir.path() / "medium_cut.tachyon";
+  const auto copy = dir.path() / "medium_cut.hotvane";
   for (size_t keep : {size_t{0}, size_t{10}, size_t{63}, size_t{64}, size_t{100}, bytes.size() / 3,
                       bytes.size() / 2, bytes.size() - 100, bytes.size() - 1}) {
     SCOPED_TRACE(keep);
@@ -62,7 +62,7 @@ TEST(ModelRobustness, TruncatedMediumCopy) {
 TEST(ModelRobustness, CorruptedBytesNeverCrash) {
   TempDir dir;
   const std::vector<char> bytes = readAll(testing_util::fixturePath("tiny"));
-  const auto copy = dir.path() / "tiny_bad.tachyon";
+  const auto copy = dir.path() / "tiny_bad.hotvane";
   for (size_t at = 0; at < bytes.size(); at += bytes.size() / 97 + 1) {
     SCOPED_TRACE(at);
     std::vector<char> bad = bytes;
@@ -76,7 +76,7 @@ TEST(ModelRobustness, CorruptedBytesNeverCrash) {
 
 TEST(ModelRobustness, GarbageFile) {
   TempDir dir;
-  const auto p = dir.path() / "garbage.tachyon";
+  const auto p = dir.path() / "garbage.hotvane";
   const std::string junk(4096, 'x');
   writeAll(p, junk.data(), junk.size());
   EXPECT_FALSE(TraceModel::load(p).ok());
@@ -112,7 +112,7 @@ trace::FileHeader makeHeader() {
 
 TEST(ModelHandBuilt, SynthesisedThreadsMergeSortAndMedianInterval) {
   TempDir dir;
-  const auto path = dir.path() / "synth.tachyon";
+  const auto path = dir.path() / "synth.hotvane";
   {
     auto w = trace::TraceWriter::open(path, makeHeader());
     ASSERT_TRUE(w.ok());
@@ -155,7 +155,7 @@ TEST(ModelHandBuilt, SynthesisedThreadsMergeSortAndMedianInterval) {
 
 TEST(ModelHandBuilt, CaptureInfoDrivesIntervalAndEventsLost) {
   TempDir dir;
-  const auto path = dir.path() / "info.tachyon";
+  const auto path = dir.path() / "info.hotvane";
   {
     auto w = trace::TraceWriter::open(path, makeHeader());
     ASSERT_TRUE(w.ok());
@@ -172,7 +172,7 @@ TEST(ModelHandBuilt, CaptureInfoDrivesIntervalAndEventsLost) {
 
 TEST(ModelHandBuilt, SamplingHzRounds) {
   TempDir dir;
-  const auto path = dir.path() / "round.tachyon";
+  const auto path = dir.path() / "round.hotvane";
   {
     trace::FileHeader h = makeHeader();
     h.clock_frequency_hz = 10'000'000;
@@ -188,7 +188,7 @@ TEST(ModelHandBuilt, SamplingHzRounds) {
 
 TEST(ModelHandBuilt, DanglingCallstackIsErrorInFinalizedFileAndDroppedInPartial) {
   TempDir dir;
-  const auto good = dir.path() / "dangling.tachyon";
+  const auto good = dir.path() / "dangling.hotvane";
   {
     auto w = trace::TraceWriter::open(good, makeHeader());
     ASSERT_TRUE(w.ok());
@@ -201,7 +201,7 @@ TEST(ModelHandBuilt, DanglingCallstackIsErrorInFinalizedFileAndDroppedInPartial)
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::CorruptData);
 
-  const auto partial = dir.path() / "dangling_partial.tachyon";
+  const auto partial = dir.path() / "dangling_partial.hotvane";
   {
     auto w = trace::TraceWriter::open(partial, makeHeader());
     ASSERT_TRUE(w.ok());
@@ -219,7 +219,7 @@ TEST(ModelHandBuilt, DanglingCallstackIsErrorInFinalizedFileAndDroppedInPartial)
 
 TEST(ModelHandBuilt, SchedOnlyThreadsAreSynthesisedAndTidZeroIsNot) {
   TempDir dir;
-  const auto path = dir.path() / "sched_only.tachyon";
+  const auto path = dir.path() / "sched_only.hotvane";
   {
     auto w = trace::TraceWriter::open(path, makeHeader());
     ASSERT_TRUE(w.ok());
@@ -264,4 +264,4 @@ TEST(ModelHandBuilt, SchedOnlyThreadsAreSynthesisedAndTidZeroIsNot) {
 }
 
 }  // namespace
-}  // namespace tachyon::model
+}  // namespace hotvane::model

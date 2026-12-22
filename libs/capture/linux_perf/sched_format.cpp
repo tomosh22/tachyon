@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 namespace {
 
@@ -244,4 +244,4 @@ SwitchStateEncoding encodeSwitchState(uint64_t prevState) {
   return e;
 }
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

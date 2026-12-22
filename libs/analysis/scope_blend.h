@@ -37,7 +37,7 @@
 #include <span>
 #include <vector>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 // One node of the trie of scope stacks. Node 0 is the empty stack (its other fields are unused).
 struct ScopeStackNode {
@@ -110,4 +110,4 @@ inline uint32_t optionBits(const AggregationOptions& o) {
   return (o.blendScopes ? 1u : 0u) | (o.groupByFiber ? 2u : 0u);
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

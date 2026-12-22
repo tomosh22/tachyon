@@ -14,10 +14,10 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::symbols::testutil {
+namespace hotvane::symbols::testutil {
 
 inline std::filesystem::path fixtureFile(const std::string& name, const char* suffix) {
-  return std::filesystem::path(TACHYON_GENERATED_FIXTURE_DIR) / (name + suffix);
+  return std::filesystem::path(HOTVANE_GENERATED_FIXTURE_DIR) / (name + suffix);
 }
 
 inline nlohmann::json readJson(const std::filesystem::path& p) {
@@ -27,7 +27,7 @@ inline nlohmann::json readJson(const std::filesystem::path& p) {
 }
 
 inline model::TraceModel loadModel(const std::string& name) {
-  auto r = model::TraceModel::load(fixtureFile(name, ".tachyon"));
+  auto r = model::TraceModel::load(fixtureFile(name, ".hotvane"));
   EXPECT_TRUE(r.ok()) << (r.ok() ? "" : r.error().toString());
   return r.ok() ? std::move(r).value() : model::TraceModel{};
 }
@@ -78,4 +78,4 @@ class ReferenceSymbols {
   nlohmann::json m_doc;
 };
 
-}  // namespace tachyon::symbols::testutil
+}  // namespace hotvane::symbols::testutil

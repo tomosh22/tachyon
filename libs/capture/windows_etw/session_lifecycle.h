@@ -17,7 +17,7 @@
 
 #include <cstdint>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 enum class SessionPhase : uint8_t { Idle, Starting, Running, Flushing, Stopping, Faulted };
 
@@ -73,4 +73,4 @@ class SessionLifecycle {
   bool m_circular = false;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

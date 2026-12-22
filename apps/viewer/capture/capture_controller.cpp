@@ -23,11 +23,11 @@
 #include <memory>
 #include <optional>
 
-#if !TACHYON_PLATFORM_WINDOWS
+#if !HOTVANE_PLATFORM_WINDOWS
 #include <unistd.h>
 #endif
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 using capture_ui::inputString;
 
@@ -60,16 +60,16 @@ AgentLaunchPlan planAgentLaunch(const CaptureSettings& settings, const std::file
                                 const std::string& address, bool elevate) {
   AgentLaunchPlan plan;
   plan.backend =
-      settings.agentBackend.empty() ? (TACHYON_PLATFORM_WINDOWS ? "etw" : "perf") : settings.agentBackend;
+      settings.agentBackend.empty() ? (HOTVANE_PLATFORM_WINDOWS ? "etw" : "perf") : settings.agentBackend;
   plan.backendNeedsPrivileges = plan.backend != "mock";
   if (!settings.agentExe.empty()) {
     plan.spec.exe = pathFromUtf8(settings.agentExe);
   } else {
     plan.spec.exe =
-        viewerExe.parent_path() / (TACHYON_PLATFORM_WINDOWS ? "tachyon-agent.exe" : "tachyon-agent");
+        viewerExe.parent_path() / (HOTVANE_PLATFORM_WINDOWS ? "hotvane-agent.exe" : "hotvane-agent");
   }
-  plan.spec.args = {"--backend", plan.backend, TACHYON_PLATFORM_WINDOWS ? "--pipe" : "--socket", address};
-#if !TACHYON_PLATFORM_WINDOWS
+  plan.spec.args = {"--backend", plan.backend, HOTVANE_PLATFORM_WINDOWS ? "--pipe" : "--socket", address};
+#if !HOTVANE_PLATFORM_WINDOWS
   // pkexec runs the agent as root: it must hand its sockets to the user who is starting it (WP-41b).
   if (elevate) {
     plan.spec.args.push_back("--socket-owner");
@@ -284,7 +284,7 @@ void CaptureController::fetchRemote(const std::string& remotePath, bool openWhen
   const size_t cut = remotePath.find_last_of("/\\");
   std::string name = cut == std::string::npos ? remotePath : remotePath.substr(cut + 1);
   while (!name.empty() && name.front() == '.') name.erase(name.begin());
-  if (name.empty()) name = "remote-capture.tachyon";
+  if (name.empty()) name = "remote-capture.hotvane";
   const std::filesystem::path dir =
       capturesDir(m_host.settings ? m_host.settings->capture : CaptureSettings());
   std::error_code ec;
@@ -565,7 +565,7 @@ void CaptureController::onCaptureDone(const AgentEvent& e) {
   if (s.warnings.size() > kMaxToasted)
     toast(ToastLevel::Warning,
           "... and " + std::to_string(s.warnings.size() - kMaxToasted) + " more capture warnings");
-  for (const std::string& w : s.warnings) TACHYON_LOG_WARN("capture: {}", w);
+  for (const std::string& w : s.warnings) HOTVANE_LOG_WARN("capture: {}", w);
 
   if (m_session.snapshot().remote && !s.path.empty()) {
     // The trace is on the agent's machine: bring it here first (in the background); it is listed and opened
@@ -753,15 +753,15 @@ void CaptureController::drawAgentControls() {
   ImGui::SameLine();
   const bool needsElevation = agentNeedsElevation();
   if (needsElevation) {
-    if (ImGui::Button(TACHYON_PLATFORM_WINDOWS ? "Start agent (administrator)" : "Start with pkexec"))
+    if (ImGui::Button(HOTVANE_PLATFORM_WINDOWS ? "Start agent (administrator)" : "Start with pkexec"))
       startAgent(true);
     ImGui::SameLine();
     if (ImGui::Button("Start without elevation")) startAgent(false);
     ImGui::TextDisabled("The %s backend needs %s.",
                         m_host.settings && !m_host.settings->capture.agentBackend.empty()
                             ? m_host.settings->capture.agentBackend.c_str()
-                            : (TACHYON_PLATFORM_WINDOWS ? "etw" : "perf"),
-                        TACHYON_PLATFORM_WINDOWS ? "an elevated agent" : "root or CAP_PERFMON");
+                            : (HOTVANE_PLATFORM_WINDOWS ? "etw" : "perf"),
+                        HOTVANE_PLATFORM_WINDOWS ? "an elevated agent" : "root or CAP_PERFMON");
   } else if (ImGui::Button("Start agent")) {
     startAgent(false);
   }
@@ -930,7 +930,7 @@ void CaptureController::drawDialog() {
     changed |=
         inputString(remote ? "Output name (on agent)" : "Output file", m_form.outPath,
                     remote ? "file name only; empty = generated. It is fetched into the captures directory"
-                           : "empty = <captures dir>/<name>-<date>.tachyon");
+                           : "empty = <captures dir>/<name>-<date>.hotvane");
     ImGui::SameLine();
     if (!remote && ImGui::Button("Browse...##out")) {
       m_pickTarget = PickTarget::Out;
@@ -1000,7 +1000,7 @@ void CaptureController::drawRemoteDialog() {
       m_remoteDialogJustOpened = false;
     }
     ImGui::TextWrapped(
-        "A tachyon-agent on another machine, started with --listen HOST:PORT --token-file FILE. Traces are "
+        "A hotvane-agent on another machine, started with --listen HOST:PORT --token-file FILE. Traces are "
         "copied here when a capture finishes. The connection is not encrypted: use a trusted network or an "
         "SSH tunnel (ssh -L 7331:localhost:7331 host, then connect to localhost:7331).");
     inputString("Address", m_remoteAddressText, "host:port, e.g. build-box:7331 or [::1]:7331");
@@ -1241,7 +1241,7 @@ bool CaptureController::flushSeconds(int requestedSeconds) {
   char stamp[32];
   const std::time_t now = std::time(nullptr);
   std::tm tm{};
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
   localtime_s(&tm, &now);
 #else
   localtime_r(&now, &tm);
@@ -1294,7 +1294,7 @@ void CaptureController::drawFlightRecorderContents() {
   ImGui::Text("Flushed captures (%zu)", m_flushed.size());
   if (m_flushed.empty()) {
     ImGui::TextDisabled(
-        "None yet. The engine's Tachyon_RequestFlush() and 'tachyon-cli flush' show up here too.");
+        "None yet. The engine's Hotvane_RequestFlush() and 'hotvane-cli flush' show up here too.");
     return;
   }
   if (!ImGui::BeginTable("##flushed", 5,
@@ -1316,7 +1316,7 @@ void CaptureController::drawFlightRecorderContents() {
     ImGui::TableNextColumn();
     const std::time_t t = std::chrono::system_clock::to_time_t(f.at);
     std::tm tm{};
-#if TACHYON_PLATFORM_WINDOWS
+#if HOTVANE_PLATFORM_WINDOWS
     localtime_s(&tm, &t);
 #else
     localtime_r(&t, &tm);
@@ -1380,4 +1380,4 @@ std::unique_ptr<IPanel> makeFlightRecorderPanel(CaptureController& controller) {
   return std::make_unique<FlightRecorderPanel>(controller);
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

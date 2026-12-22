@@ -6,7 +6,7 @@
 #include <mutex>
 #include <string>
 
-namespace tachyon::control::detail {
+namespace hotvane::control::detail {
 
 class FramedConnection : public IConnection {
  public:
@@ -25,4 +25,4 @@ class FramedConnection : public IConnection {
   std::mutex m_writeMutex;
 };
 
-}  // namespace tachyon::control::detail
+}  // namespace hotvane::control::detail

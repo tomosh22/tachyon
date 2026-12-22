@@ -15,7 +15,7 @@
 #include <chrono>
 #include <cstdio>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -51,7 +51,7 @@ TEST(InstPerf, SpoolDecodeAndMergeThroughput) {
   // 1) Spooling: frame boundaries + append, fed in 64 KiB chunks like the socket reader does. Target 0.5 s
   // (measured 0.07 s).
   {
-    auto spool = Spool::create(dir.path() / "s.tachyon-inst", kDefaultMaxSpoolBytes);
+    auto spool = Spool::create(dir.path() / "s.hotvane-inst", kDefaultMaxSpoolBytes);
     ASSERT_TRUE(spool.ok());
     FrameAssembler assembler;
     const auto t0 = Clock::now();
@@ -74,7 +74,7 @@ TEST(InstPerf, SpoolDecodeAndMergeThroughput) {
   {
     InstDecoder decoder;
     const auto t0 = Clock::now();
-    ASSERT_TRUE(decoder.addFile(dir.path() / "s.tachyon-inst").ok());
+    ASSERT_TRUE(decoder.addFile(dir.path() / "s.hotvane-inst").ok());
     decoded = decoder.finish();
     const double s = secondsSince(t0);
     std::fprintf(stderr, "[inst-perf] decode: %.0f MB, %zu records in %.2f s = %.0f MB/s, %.1f M records/s\n",
@@ -89,10 +89,10 @@ TEST(InstPerf, SpoolDecodeAndMergeThroughput) {
   // 3) Merging into a trace with a small sampling part: string remap, union, chunked write with zstd. Target
   // 1 s (measured 0.23 s).
   {
-    const auto base = testing_util::writeBaseTrace(dir.path() / "base.tachyon", 1000, 100'000'000);
+    const auto base = testing_util::writeBaseTrace(dir.path() / "base.hotvane", 1000, 100'000'000);
     const auto t0 = Clock::now();
     MergeOptions options;
-    options.outPath = dir.path() / "merged.tachyon";
+    options.outPath = dir.path() / "merged.hotvane";
     auto merged = mergeDecoded(base.path, std::move(decoded), options);
     ASSERT_TRUE(merged.ok()) << merged.error().toString();
     const double s = secondsSince(t0);
@@ -106,4 +106,4 @@ TEST(InstPerf, SpoolDecodeAndMergeThroughput) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

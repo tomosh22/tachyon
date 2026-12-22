@@ -3,7 +3,7 @@
 // seccomp).
 //
 // The workload is the testbed's `spin` scenario (hot_a 40%, hot_b 20%, hot_c 10%, spin_rest 30%). The capture
-// is converted to a .tachyon, loaded by the model loader and symbolised with the DWARF provider.
+// is converted to a .hotvane, loaded by the model loader and symbolised with the DWARF provider.
 #include "capture/linux_perf/launch.h"
 #include "capture/linux_perf/linux_perf_backend.h"
 #include "model/model.h"
@@ -26,7 +26,7 @@
 #include <sstream>
 #include <thread>
 
-namespace tachyon::capture {
+namespace hotvane::capture {
 namespace {
 
 namespace fs = std::filesystem;
@@ -36,7 +36,7 @@ using perf::LaunchSpec;
 class TempDir {
  public:
   TempDir() {
-    m_path = fs::temp_directory_path() / ("tachyon-perf-live-" + std::to_string(::getpid()));
+    m_path = fs::temp_directory_path() / ("hotvane-perf-live-" + std::to_string(::getpid()));
     fs::remove_all(m_path);
     fs::create_directories(m_path);
   }
@@ -111,7 +111,7 @@ Analysis analyse(const fs::path& trace, uint32_t pid) {
           // ASAN's), so only the testbed executable's main() counts.
           const model::Frame& frame = a.model.frames[fr.get()];
           hasMain |= n == "main" && frame.module.valid() &&
-                     a.model.modules[frame.module.get()].path == TACHYON_TESTBED_EXE;
+                     a.model.modules[frame.module.get()].path == HOTVANE_TESTBED_EXE;
         }
         leaf = false;
       }
@@ -236,9 +236,9 @@ class PerfCapture : public ::testing::Test {
   CaptureOptions testbedOptions(double seconds) {
     CaptureOptions o;
     o.mode = CaptureMode::Launch;
-    o.exe = TACHYON_TESTBED_EXE;
+    o.exe = HOTVANE_TESTBED_EXE;
     o.args = {"--scenario", "spin", "--duration", std::to_string(seconds)};
-    o.outPath = m_dir.path() / "spin.tachyon";
+    o.outPath = m_dir.path() / "spin.hotvane";
     o.samplingHz = 8000;
     return o;
   }
@@ -361,7 +361,7 @@ TEST_F(PerfCapture, SpinScenarioSystemWideLaunch) {
   // The target's own modules were identified by GNU build-id.
   bool exeModule = false;
   for (const auto& m : a.model.modules)
-    if (m.pid == pid && m.path == TACHYON_TESTBED_EXE) {
+    if (m.pid == pid && m.path == HOTVANE_TESTBED_EXE) {
       exeModule = true;
       EXPECT_EQ(m.id.kind, trace::kModuleIdGnuBuildId);
     }
@@ -393,7 +393,7 @@ TEST_F(PerfCapture, SpinScenarioPerThreadLaunch) {
 TEST_F(PerfCapture, AttachToARunningProcess) {
   REQUIRE_SYSTEM_WIDE_PERF();
   LaunchSpec spec;
-  spec.exe = TACHYON_TESTBED_EXE;
+  spec.exe = HOTVANE_TESTBED_EXE;
   spec.args = {"--scenario", "spin", "--duration", "4"};
   auto spawned = LaunchedProcess::spawnParked(spec);
   ASSERT_TRUE(spawned.ok());
@@ -405,7 +405,7 @@ TEST_F(PerfCapture, AttachToARunningProcess) {
   CaptureOptions o;
   o.mode = CaptureMode::Attach;
   o.pid = spawned->pid();
-  o.outPath = m_dir.path() / "attach.tachyon";
+  o.outPath = m_dir.path() / "attach.hotvane";
   o.samplingHz = 8000;
   CpuMeter cpu(spawned->pid(), /*fromZero=*/false);
   auto started = backend.start(o);
@@ -424,7 +424,7 @@ TEST_F(PerfCapture, PerThreadAttachCoversEveryThreadOfAMultiThreadedTarget) {
   // The `jobs` scenario: 8 workers and a producer. Without privileges (the per-thread plan) the backend opens
   // every thread on every cpu and joins the events of a cpu into that cpu's ring.
   LaunchSpec spec;
-  spec.exe = TACHYON_TESTBED_EXE;
+  spec.exe = HOTVANE_TESTBED_EXE;
   spec.args = {"--scenario", "jobs", "--duration", "5"};
   auto spawned = LaunchedProcess::spawnParked(spec);
   ASSERT_TRUE(spawned.ok());
@@ -439,7 +439,7 @@ TEST_F(PerfCapture, PerThreadAttachCoversEveryThreadOfAMultiThreadedTarget) {
   CaptureOptions o;
   o.mode = CaptureMode::Attach;
   o.pid = spawned->pid();
-  o.outPath = m_dir.path() / "jobs.tachyon";
+  o.outPath = m_dir.path() / "jobs.hotvane";
   o.samplingHz = 4000;
   CpuMeter cpu(spawned->pid(), /*fromZero=*/false);
   auto started = backend.start(o);
@@ -468,7 +468,7 @@ TEST_F(PerfCapture, PerThreadAttachCoversEveryThreadOfAMultiThreadedTarget) {
 TEST_F(PerfCapture, SystemModeSeesTheWholeMachine) {
   REQUIRE_SYSTEM_WIDE_PERF();
   LaunchSpec spec;
-  spec.exe = TACHYON_TESTBED_EXE;
+  spec.exe = HOTVANE_TESTBED_EXE;
   spec.args = {"--scenario", "spin", "--duration", "3"};
   auto spawned = LaunchedProcess::spawnParked(spec);
   ASSERT_TRUE(spawned.ok());
@@ -477,7 +477,7 @@ TEST_F(PerfCapture, SystemModeSeesTheWholeMachine) {
   LinuxPerfBackend backend(testConfig());
   CaptureOptions o;
   o.mode = CaptureMode::System;
-  o.outPath = m_dir.path() / "system.tachyon";
+  o.outPath = m_dir.path() / "system.hotvane";
   o.samplingHz = 4000;
   ASSERT_TRUE(backend.start(o).ok());
   std::this_thread::sleep_for(std::chrono::milliseconds(1200));
@@ -537,4 +537,4 @@ TEST_F(PerfCapture, CircularCaptureFlushesTheLastSeconds) {
 }
 
 }  // namespace
-}  // namespace tachyon::capture
+}  // namespace hotvane::capture

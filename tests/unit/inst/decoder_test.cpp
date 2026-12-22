@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <fstream>
 
-namespace tachyon::inst {
+namespace hotvane::inst {
 namespace {
 
 namespace fs = std::filesystem;
@@ -68,7 +68,7 @@ TEST(Decoder, ScopesGetTheirStringsInlineDataColorAndCaller) {
 TEST(Decoder, LockWaitsKeepTheSentinelColorAndHexData) {
   StreamBuilder b;
   b.header();
-  const uint64_t name = b.string("Tachyon.LockAcquire");
+  const uint64_t name = b.string("Hotvane.LockAcquire");
   b.scopeBegin(10, 3, name, "0x7ffd1234abcd", 0x4C4F43FF);
   b.scopeEnd(20, 3);
   const DecodedInstrumentation d = decodeBytes(b);
@@ -368,7 +368,7 @@ TEST(Decoder, MalformedFramesAreSkipped) {
 
 TEST(Decoder, FileThatIsNotAStreamIsRejected) {
   TempDir dir;
-  const fs::path path = dir.path() / "junk.tachyon-inst";
+  const fs::path path = dir.path() / "junk.hotvane-inst";
   {
     std::ofstream out(path, std::ios::binary);
     out << "this is definitely not a wire stream, just text";
@@ -390,14 +390,14 @@ TEST(Decoder, StreamHeaderWithWrongMagicIsRejected) {
 
 TEST(Decoder, MissingFileIsNotFound) {
   InstDecoder decoder;
-  const auto r = decoder.addFile("/nonexistent/dir/nothing.tachyon-inst");
+  const auto r = decoder.addFile("/nonexistent/dir/nothing.hotvane-inst");
   ASSERT_FALSE(r.ok());
   EXPECT_EQ(r.error().code, ErrorCode::NotFound);
 }
 
 TEST(Decoder, EmptyFileIsAcceptedWithANote) {
   TempDir dir;
-  const fs::path path = dir.path() / "empty.tachyon-inst";
+  const fs::path path = dir.path() / "empty.hotvane-inst";
   std::ofstream(path).close();
   InstDecoder decoder;
   ASSERT_TRUE(decoder.addFile(path).ok());
@@ -441,7 +441,7 @@ TEST(Decoder, SnapshotOfAGrowingFileReadsOnlyTheRequestedPrefix) {
   b.scopeBegin(10, 1, k);
   const size_t boundary = b.bytes().size();
   b.scopeEnd(20, 1);
-  const fs::path path = b.write(dir.path() / "grow.tachyon-inst");
+  const fs::path path = b.write(dir.path() / "grow.hotvane-inst");
   InstDecoder decoder;
   ASSERT_TRUE(decoder.addFile(path, boundary).ok());
   const DecodedInstrumentation d = decoder.finish();
@@ -516,8 +516,8 @@ TEST(Decoder, SeveralSourcesAreCombinedInOrder) {
   c.scopeBegin(200, 2, kc);
   c.scopeEnd(250, 2);
   InstDecoder decoder;
-  ASSERT_TRUE(decoder.addFile(a.write(dir.path() / "a.tachyon-inst")).ok());
-  ASSERT_TRUE(decoder.addFile(c.write(dir.path() / "c.tachyon-inst")).ok());
+  ASSERT_TRUE(decoder.addFile(a.write(dir.path() / "a.hotvane-inst")).ok());
+  ASSERT_TRUE(decoder.addFile(c.write(dir.path() / "c.hotvane-inst")).ok());
   const DecodedInstrumentation d = decoder.finish();
   EXPECT_EQ(d.stats.sources, 2u);
   EXPECT_EQ(d.stats.streams, 2u);
@@ -543,4 +543,4 @@ TEST(Decoder, EqualStringsShareOneLocalIndex) {
 }
 
 }  // namespace
-}  // namespace tachyon::inst
+}  // namespace hotvane::inst

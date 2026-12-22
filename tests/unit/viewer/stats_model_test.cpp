@@ -14,9 +14,9 @@
 #include <string>
 #include <vector>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::stats;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::stats;
 using analysis::Instance;
 
 namespace {

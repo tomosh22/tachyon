@@ -6,7 +6,7 @@
 #include <functional>
 #include <string_view>
 
-namespace tachyon::core {
+namespace hotvane::core {
 
 enum class LogLevel : int { Trace = 0, Debug, Info, Warn, Error, Off };
 
@@ -30,10 +30,10 @@ void log(LogLevel level, fmt::format_string<Args...> format, Args&&... args) {
   logMessage(level, fmt::format(format, std::forward<Args>(args)...));
 }
 
-}  // namespace tachyon::core
+}  // namespace hotvane::core
 
-#define TACHYON_LOG_TRACE(...) ::tachyon::core::log(::tachyon::core::LogLevel::Trace, __VA_ARGS__)
-#define TACHYON_LOG_DEBUG(...) ::tachyon::core::log(::tachyon::core::LogLevel::Debug, __VA_ARGS__)
-#define TACHYON_LOG_INFO(...) ::tachyon::core::log(::tachyon::core::LogLevel::Info, __VA_ARGS__)
-#define TACHYON_LOG_WARN(...) ::tachyon::core::log(::tachyon::core::LogLevel::Warn, __VA_ARGS__)
-#define TACHYON_LOG_ERROR(...) ::tachyon::core::log(::tachyon::core::LogLevel::Error, __VA_ARGS__)
+#define HOTVANE_LOG_TRACE(...) ::hotvane::core::log(::hotvane::core::LogLevel::Trace, __VA_ARGS__)
+#define HOTVANE_LOG_DEBUG(...) ::hotvane::core::log(::hotvane::core::LogLevel::Debug, __VA_ARGS__)
+#define HOTVANE_LOG_INFO(...) ::hotvane::core::log(::hotvane::core::LogLevel::Info, __VA_ARGS__)
+#define HOTVANE_LOG_WARN(...) ::hotvane::core::log(::hotvane::core::LogLevel::Warn, __VA_ARGS__)
+#define HOTVANE_LOG_ERROR(...) ::hotvane::core::log(::hotvane::core::LogLevel::Error, __VA_ARGS__)

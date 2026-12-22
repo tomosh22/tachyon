@@ -40,7 +40,7 @@
 #include <string>
 #include <vector>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 class SourcePanel final : public IPanel {
  public:
@@ -233,4 +233,4 @@ class SourcePanel final : public IPanel {
 // Thread-safe: factory.
 std::unique_ptr<IPanel> makeSourcePanel(SourcePanel::Host host = {});
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

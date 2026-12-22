@@ -3,15 +3,15 @@
   "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <!-- Only the text of the password prompt changes: an administrator still has to authenticate. -->
-  <action id="tachyon.profiler.agent">
-    <description>Run the Tachyon capture agent</description>
-    <message>Authentication is required to record CPU performance data with Tachyon</message>
-    <icon_name>tachyon-profiler</icon_name>
+  <action id="hotvane.profiler.agent">
+    <description>Run the Hotvane capture agent</description>
+    <message>Authentication is required to record CPU performance data with Hotvane</message>
+    <icon_name>hotvane</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/opt/tachyon-profiler/bin/tachyon-agent</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/hotvane/bin/hotvane-agent</annotate>
   </action>
 </policyconfig>

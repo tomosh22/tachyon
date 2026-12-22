@@ -1,6 +1,6 @@
 #include "symbols/function_key.h"
 
-namespace tachyon::symbols {
+namespace hotvane::symbols {
 
 namespace {
 
@@ -23,4 +23,4 @@ FunctionKey functionKeyForCaller(const SymbolService& symbols, FrameIdx frameIdx
   return keyFor(symbols.frame(frameIdx), symbols.lookupCaller(frameIdx), expandInline);
 }
 
-}  // namespace tachyon::symbols
+}  // namespace hotvane::symbols

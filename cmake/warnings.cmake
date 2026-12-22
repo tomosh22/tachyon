@@ -1,6 +1,6 @@
 # Project warning level (Part 2.2): /W4 /WX on MSVC, -Wall -Wextra -Werror on Clang/GCC.
 # Applied per target so third-party code is unaffected.
-function(tachyon_set_warnings target)
+function(hotvane_set_warnings target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4 /permissive- /Zc:__cplusplus /utf-8)
   else()

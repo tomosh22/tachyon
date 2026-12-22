@@ -14,10 +14,10 @@
 #include <utility>
 #include <vector>
 
-namespace tachyon::capture::etw {
+namespace hotvane::capture::etw {
 
 // The variable through which a launched process finds the agent (the SDK connects to it).
-inline constexpr std::string_view kAgentPipeEnvVar = "TACHYON_AGENT_PIPE";
+inline constexpr std::string_view kAgentPipeEnvVar = "HOTVANE_AGENT_PIPE";
 
 // Thread-safe: pure function. Quotes one argument following the MSVC CRT / CommandLineToArgvW rules: empty
 // arguments and arguments with space, tab, newline or '"' are wrapped in quotes; backslashes that precede a
@@ -84,4 +84,4 @@ class TargetProcess {
   std::unique_ptr<Impl> m_impl;
 };
 
-}  // namespace tachyon::capture::etw
+}  // namespace hotvane::capture::etw

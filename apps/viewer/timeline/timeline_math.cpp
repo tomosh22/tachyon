@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace tachyon::viewer::timeline {
+namespace hotvane::viewer::timeline {
 
 namespace {
 
@@ -235,4 +235,4 @@ TickRange overviewColumnRange(const TimeLimits& limits, uint32_t column, uint32_
   return r;
 }
 
-}  // namespace tachyon::viewer::timeline
+}  // namespace hotvane::viewer::timeline

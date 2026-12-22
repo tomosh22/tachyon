@@ -18,21 +18,21 @@
 //
 // Target exit (WP-13): for such backends the agent watches the launched or attached target of a capturing
 // session and, when ITargetWatch::targetExited() turns true, finishes the capture by itself exactly as if a
-// `stop` had arrived (converting, capture_done, idle). That is what lets `tachyon-cli capture` end when the
+// `stop` had arrived (converting, capture_done, idle). That is what lets `hotvane-cli capture` end when the
 // game exits.
 //
-// Environment: a launched process gets TACHYON_AGENT_PIPE=<AgentConfig::agentAddress> merged over the
+// Environment: a launched process gets HOTVANE_AGENT_PIPE=<AgentConfig::agentAddress> merged over the
 // request's env, so the SDK connects to this agent.
 //
 // Instrumentation (WP-52): while a capture is starting or capturing, an `inst_hello` from an SDK client opens
 // a per-process listener (instrumentationAddress) and a spool file next to the output trace
-// (`<out>.inst/inst-<pid>.tachyon-inst`); raw wire frames are appended to the spool as they arrive. When the
+// (`<out>.inst/inst-<pid>.hotvane-inst`); raw wire frames are appended to the spool as they arrive. When the
 // capture ends the connections are drained, the backend converts as usual, and the spools are merged into the
 // finished trace (inst::mergeInstrumentation: scope / fiber / frame-mark / marker / plot / thread-name
 // chunks, kFlagHasInstrumentation). A `flush` merges a snapshot of the spools into the flushed trace, clipped
 // to its window. With no spooled data the trace of a stop is left byte for byte as the backend wrote it (a
 // flush still gets its flush_reason entry). A merge failure is logged and the spool directory is kept
-// (`tachyon-cli merge` can redo it); the capture still completes. An `inst_hello` while no capture is running
+// (`hotvane-cli merge` can redo it); the capture still completes. An `inst_hello` while no capture is running
 // is answered ENOTFOUND: the SDK then falls back to its sidecar file and retries. Only pids that belong to
 // the capture may say hello (else ENOPRIV): any pid in system mode, the attach pid in attach mode, the
 // launched root pid (ITargetWatch::rootPid) in launch mode; with follow_children the descendants are not
@@ -53,14 +53,14 @@
 //
 // Flight recorder (WP-60): a start with circular_mb > 0 is a circular capture. The backend keeps the newest
 // samples; the instrumentation spools become rings (inst/spool.h) that keep the newest max(circular_mb, 64)
-// MiB per process. Any number of flushes can follow; each writes `<dir of the output>/<name>.tachyon` with
+// MiB per process. Any number of flushes can follow; each writes `<dir of the output>/<name>.hotvane` with
 // the last `seconds` of every kind of data (sampling and instrumentation clipped to the same window,
 // instrumented scopes of the window balanced) and a CaptureInfo that carries flush_reason, flush_name and
 // flush_window_s. `name` is made a safe file name (characters outside [A-Za-z0-9._-] become '_') and gets a
 // -N suffix when the file exists. A flush of a capture that is not circular is rejected. After a flush the
 // agent emits `flushed` to every client.
 //   * A flush request (CLI, viewer) is synchronous: the response carries the path.
-//   * A trigger (FlushRequest::trigger, sent by Tachyon_RequestFlush) is asynchronous so the engine thread is
+//   * A trigger (FlushRequest::trigger, sent by Hotvane_RequestFlush) is asynchronous so the engine thread is
 //     never held up: the agent uses its own window (AgentConfig::flushSeconds), names the file
 //     `<process>-<reason>-<YYYYMMDD-HHMMSS>`, answers ok with the planned path at once and flushes on a
 //     worker thread; a failure arrives as an `error` event. At most one flush runs at a time; triggers that
@@ -90,7 +90,7 @@
 #include <string>
 #include <thread>
 
-namespace tachyon::agent {
+namespace hotvane::agent {
 
 struct AgentConfig {
   std::string backendName;   // reported by status
@@ -101,7 +101,7 @@ struct AgentConfig {
   control::SocketOwner socketOwner;
 
   // Instrumentation ingestion (WP-52).
-  // Per-process spool cap in bytes; frames past it are dropped and reported as tachyon.dropped markers.
+  // Per-process spool cap in bytes; frames past it are dropped and reported as hotvane.dropped markers.
   uint64_t maxInstSpoolBytes = inst::kDefaultMaxSpoolBytes;
   // Directory for the spool directories; empty: next to the output trace.
   std::filesystem::path instSpoolRoot;
@@ -135,7 +135,7 @@ struct AgentConfig {
   // minRingBytes) per process (the total cap above still applies). ringSegmentBytes 0: ring / 8.
   uint64_t minRingBytes = inst::kMinRingBytes;
   uint64_t ringSegmentBytes = 0;
-  // Window of a flush requested by the SDK (Tachyon_RequestFlush), in seconds of trace.
+  // Window of a flush requested by the SDK (Hotvane_RequestFlush), in seconds of trace.
   uint32_t flushSeconds = 10;
   // SDK triggers that arrive within this long after the previous accepted one are coalesced into it.
   int flushCoalesceMs = 2000;
@@ -227,7 +227,7 @@ class Agent final : public control::IRequestHandler {
   Result<control::CaptureSummary> performFlush(const FlushJob& job);
   // Clears m_flushing and wakes the waiters.
   void endFlush();
-  // A file stem for `requested` in the output directory of the session: the file <stem>.tachyon is created
+  // A file stem for `requested` in the output directory of the session: the file <stem>.hotvane is created
   // empty (O_EXCL, never through a symlink) so the name is ours and nobody can plant a link there before
   // the backend writes it; a taken name gets "-N". `identity` is the reserved file. Fails with IoError.
   Result<std::string> reserveFlushName(const std::string& requested, control::FileIdentity& identity);
@@ -337,4 +337,4 @@ class Agent final : public control::IRequestHandler {
   bool m_sessionFollow = false;                                       // follow_children; guarded by m_mutex
 };
 
-}  // namespace tachyon::agent
+}  // namespace hotvane::agent

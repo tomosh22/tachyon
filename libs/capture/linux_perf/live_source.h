@@ -39,7 +39,7 @@
 #include <thread>
 #include <vector>
 
-namespace tachyon::capture::perf {
+namespace hotvane::capture::perf {
 
 struct LiveDecoderConfig {
   std::shared_ptr<ILiveSink> sink;
@@ -154,4 +154,4 @@ class LiveSource {
   std::thread m_thread;
 };
 
-}  // namespace tachyon::capture::perf
+}  // namespace hotvane::capture::perf

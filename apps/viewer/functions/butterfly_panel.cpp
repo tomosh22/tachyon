@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace fl = functions;
 using common::drawSpinner;
@@ -122,7 +122,7 @@ void ButterflyPanel::issue(const PanelContext& context, const QuerySpec& spec) {
     return doc.analysis().submit<Value>(
         executor, so, snapshot,
         [filter, key, clockHz](const analysis::QueryContext& qc,
-                               analysis::Cancel cancel) -> tachyon::Result<Value> {
+                               analysis::Cancel cancel) -> hotvane::Result<Value> {
           auto bf = analysis::butterflyShared(qc, filter, key, cancel);
           if (!bf.ok()) return bf.error();
           auto data = std::make_shared<Data>();
@@ -439,4 +439,4 @@ std::unique_ptr<IPanel> makeButterflyPanel() {
   return std::make_unique<ButterflyPanel>();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer

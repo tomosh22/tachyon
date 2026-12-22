@@ -4,9 +4,9 @@
 
 #include <fstream>
 
-using namespace tachyon;
-using namespace tachyon::viewer;
-using namespace tachyon::viewer::capture_test;
+using namespace hotvane;
+using namespace hotvane::viewer;
+using namespace hotvane::viewer::capture_test;
 
 namespace {
 
@@ -66,31 +66,31 @@ TEST(SessionExplorerPanel, IsRegisteredAndClosedByDefault) {
 
 TEST(SessionExplorerPanel, ListsTheCapturesDirectoryAndRecentFiles) {
   ExplorerRig rig("explorer_list");
-  fs::copy_file(fixture("tiny.tachyon"), rig.captures / "one.tachyon");
-  fs::copy_file(fixture("medium.tachyon"), rig.captures / "two.tachyon");
-  const fs::path outside = rig.dir.path() / "outside.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), outside);
-  rig.h.app.settings().recentFiles = {pathToUtf8(outside), pathToUtf8(rig.dir.path() / "stale.tachyon")};
+  fs::copy_file(fixture("tiny.hotvane"), rig.captures / "one.hotvane");
+  fs::copy_file(fixture("medium.hotvane"), rig.captures / "two.hotvane");
+  const fs::path outside = rig.dir.path() / "outside.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), outside);
+  rig.h.app.settings().recentFiles = {pathToUtf8(outside), pathToUtf8(rig.dir.path() / "stale.hotvane")};
   rig.h.frames(2);
   rig.settle(4);
 
-  const SessionInfo* one = rig.row(rig.captures / "one.tachyon");
+  const SessionInfo* one = rig.row(rig.captures / "one.hotvane");
   ASSERT_NE(one, nullptr);
   EXPECT_EQ(one->state, SessionState::Ok);
   EXPECT_EQ(one->agentVersion.rfind("tracegen-", 0), 0u);
   EXPECT_GT(one->samplingHz, 0u);
   EXPECT_GT(one->sizeBytes, 0u);
   EXPECT_TRUE(rig.row(outside)->recent);
-  ASSERT_NE(rig.row(rig.dir.path() / "stale.tachyon"), nullptr);
-  EXPECT_EQ(rig.row(rig.dir.path() / "stale.tachyon")->state, SessionState::Missing);
+  ASSERT_NE(rig.row(rig.dir.path() / "stale.hotvane"), nullptr);
+  EXPECT_EQ(rig.row(rig.dir.path() / "stale.hotvane")->state, SessionState::Missing);
   // The medium fixture is bigger: size sort puts it first.
   rig.panel->setSort(SessionSort::Size, false);
-  EXPECT_EQ(rig.panel->visibleRows().front().path, rig.captures / "two.tachyon");
+  EXPECT_EQ(rig.panel->visibleRows().front().path, rig.captures / "two.hotvane");
   rig.panel->setSort(SessionSort::Name, true);
-  EXPECT_EQ(rig.panel->visibleRows().front().path.filename(), fs::path("one.tachyon"));
+  EXPECT_EQ(rig.panel->visibleRows().front().path.filename(), fs::path("one.hotvane"));
   rig.panel->setFilter("two");
   ASSERT_EQ(rig.panel->visibleRows().size(), 1u);
-  EXPECT_EQ(rig.panel->visibleRows()[0].path.filename(), fs::path("two.tachyon"));
+  EXPECT_EQ(rig.panel->visibleRows()[0].path.filename(), fs::path("two.hotvane"));
   rig.panel->setFilter("");
   EXPECT_EQ(rig.panel->visibleRows().size(), 4u);
   rig.h.frames(3);  // draws the table with every row state without crashing
@@ -98,11 +98,11 @@ TEST(SessionExplorerPanel, ListsTheCapturesDirectoryAndRecentFiles) {
 
 TEST(SessionExplorerPanel, RescansWhenTheRecentFilesChange) {
   ExplorerRig rig("explorer_rescan");
-  fs::copy_file(fixture("tiny.tachyon"), rig.captures / "one.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), rig.captures / "one.hotvane");
   rig.h.frames(2);
   rig.settle(1);
-  const fs::path outside = rig.dir.path() / "outside.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), outside);
+  const fs::path outside = rig.dir.path() / "outside.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), outside);
   rig.h.app.settings().addRecentFile(pathToUtf8(outside));
   rig.h.frames(2);
   rig.settle(2);
@@ -111,25 +111,25 @@ TEST(SessionExplorerPanel, RescansWhenTheRecentFilesChange) {
 
 TEST(SessionExplorerPanel, OpenLoadsTheTrace) {
   ExplorerRig rig("explorer_open");
-  fs::copy_file(fixture("tiny.tachyon"), rig.captures / "one.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), rig.captures / "one.hotvane");
   rig.h.frames(2);
   rig.settle(1);
-  rig.panel->open(rig.captures / "one.tachyon");
+  rig.panel->open(rig.captures / "one.hotvane");
   ASSERT_TRUE(rig.h.until([&] { return !rig.h.app.loading() && rig.h.app.document() != nullptr; }));
-  EXPECT_EQ(rig.h.app.document()->path(), rig.captures / "one.tachyon");
+  EXPECT_EQ(rig.h.app.document()->path(), rig.captures / "one.hotvane");
 }
 
 TEST(SessionExplorerPanel, RevealGoesThroughTheInjectedLauncher) {
   ExplorerRig rig("explorer_reveal");
   rig.launcher->spawn = false;
-  fs::copy_file(fixture("tiny.tachyon"), rig.captures / "one.tachyon");
-  rig.panel->reveal(rig.captures / "one.tachyon");
+  fs::copy_file(fixture("tiny.hotvane"), rig.captures / "one.hotvane");
+  rig.panel->reveal(rig.captures / "one.hotvane");
   ASSERT_EQ(rig.launcher->launches(), 1u);
   const LaunchSpec spec = rig.launcher->last();
-  EXPECT_EQ(spec.exe, revealSpec(rig.captures / "one.tachyon").exe);
+  EXPECT_EQ(spec.exe, revealSpec(rig.captures / "one.hotvane").exe);
   EXPECT_FALSE(spec.elevate);
   rig.launcher->failWith = "no file manager";
-  rig.panel->reveal(rig.captures / "one.tachyon");
+  rig.panel->reveal(rig.captures / "one.hotvane");
   rig.h.frames(2);
   bool toasted = false;
   for (const Toast& t : rig.h.app.toasts().toasts())
@@ -139,12 +139,12 @@ TEST(SessionExplorerPanel, RevealGoesThroughTheInjectedLauncher) {
 
 TEST(SessionExplorerPanel, DeleteAsksFirstAndRemovesTheTraceWithItsSiblings) {
   ExplorerRig rig("explorer_delete");
-  const fs::path trace = rig.captures / "run.tachyon";
-  fs::copy_file(fixture("tiny.tachyon"), trace);
-  std::ofstream(rig.captures / "run.tachyon.etl") << "etl";
-  fs::create_directories(rig.captures / "run.tachyon.perfspool");
-  std::ofstream(rig.captures / "run.tachyon.perfspool" / "session.json") << "{}";
-  fs::copy_file(fixture("tiny.tachyon"), rig.captures / "keep.tachyon");
+  const fs::path trace = rig.captures / "run.hotvane";
+  fs::copy_file(fixture("tiny.hotvane"), trace);
+  std::ofstream(rig.captures / "run.hotvane.etl") << "etl";
+  fs::create_directories(rig.captures / "run.hotvane.perfspool");
+  std::ofstream(rig.captures / "run.hotvane.perfspool" / "session.json") << "{}";
+  fs::copy_file(fixture("tiny.hotvane"), rig.captures / "keep.hotvane");
   rig.h.app.settings().addRecentFile(pathToUtf8(trace));
   rig.h.frames(2);
   rig.settle(2);
@@ -163,23 +163,23 @@ TEST(SessionExplorerPanel, DeleteAsksFirstAndRemovesTheTraceWithItsSiblings) {
   rig.panel->requestDelete(trace);
   EXPECT_TRUE(rig.panel->confirmDelete());
   EXPECT_FALSE(fs::exists(trace));
-  EXPECT_FALSE(fs::exists(rig.captures / "run.tachyon.etl"));
-  EXPECT_FALSE(fs::exists(rig.captures / "run.tachyon.perfspool"));
-  EXPECT_TRUE(fs::exists(rig.captures / "keep.tachyon"));
+  EXPECT_FALSE(fs::exists(rig.captures / "run.hotvane.etl"));
+  EXPECT_FALSE(fs::exists(rig.captures / "run.hotvane.perfspool"));
+  EXPECT_TRUE(fs::exists(rig.captures / "keep.hotvane"));
   for (const std::string& r : rig.h.app.settings().recentFiles) EXPECT_NE(r, pathToUtf8(trace));
   rig.settle(1);
-  EXPECT_EQ(rig.panel->rows()[0].path.filename(), fs::path("keep.tachyon"));
+  EXPECT_EQ(rig.panel->rows()[0].path.filename(), fs::path("keep.hotvane"));
 }
 
 TEST(SessionExplorerPanel, BrokenRowsNeverCrashAndCanBeForgotten) {
   ExplorerRig rig("explorer_broken");
-  std::ofstream(rig.captures / "junk.tachyon") << "not a trace";
-  fs::create_directories(rig.captures / "dir.tachyon");
-  const fs::path stale = rig.dir.path() / "gone.tachyon";
+  std::ofstream(rig.captures / "junk.hotvane") << "not a trace";
+  fs::create_directories(rig.captures / "dir.hotvane");
+  const fs::path stale = rig.dir.path() / "gone.hotvane";
   rig.h.app.settings().recentFiles = {pathToUtf8(stale)};
   rig.h.frames(2);
   rig.settle(2);  // a directory is not a capture: only the junk file and the stale entry are rows
-  EXPECT_EQ(rig.row(rig.captures / "junk.tachyon")->state, SessionState::Unreadable);
+  EXPECT_EQ(rig.row(rig.captures / "junk.hotvane")->state, SessionState::Unreadable);
   EXPECT_EQ(rig.row(stale)->state, SessionState::Missing);
   rig.h.frames(5);
 
@@ -188,7 +188,7 @@ TEST(SessionExplorerPanel, BrokenRowsNeverCrashAndCanBeForgotten) {
   rig.h.frames(2);
   rig.settle(1);
   EXPECT_EQ(rig.row(stale), nullptr);
-  EXPECT_TRUE(fs::exists(rig.captures / "junk.tachyon")) << "forgetting never touches the disk";
+  EXPECT_TRUE(fs::exists(rig.captures / "junk.hotvane")) << "forgetting never touches the disk";
 }
 
 TEST(SessionExplorerPanel, ADirectoryThatDoesNotExistIsAnEmptyList) {

@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::analysis {
+namespace hotvane::analysis {
 
 using namespace detail;
 
@@ -183,4 +183,4 @@ Result<ThreadStateTotals> threadStateTotals(const QueryContext& ctx, const Filte
   return **r;
 }
 
-}  // namespace tachyon::analysis
+}  // namespace hotvane::analysis

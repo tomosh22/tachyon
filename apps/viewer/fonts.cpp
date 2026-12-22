@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace tachyon::viewer {
+namespace hotvane::viewer {
 
 namespace {
 
@@ -27,11 +27,11 @@ void loadFonts(float scale) {
   config.OversampleV = 1;
   config.PixelSnapH = true;
   const float pixels = std::round(kFontPixels * std::clamp(scale, 0.5f, 8.0f));
-  atlas->AddFontFromMemoryCompressedTTF(TachyonInterfaceFont_compressed_data,
-                                        static_cast<int>(TachyonInterfaceFont_compressed_size), pixels,
+  atlas->AddFontFromMemoryCompressedTTF(HotvaneInterfaceFont_compressed_data,
+                                        static_cast<int>(HotvaneInterfaceFont_compressed_size), pixels,
                                         &config, kInterfaceRanges);
-  atlas->AddFontFromMemoryCompressedTTF(TachyonCodeFont_compressed_data,
-                                        static_cast<int>(TachyonCodeFont_compressed_size), pixels, &config,
+  atlas->AddFontFromMemoryCompressedTTF(HotvaneCodeFont_compressed_data,
+                                        static_cast<int>(HotvaneCodeFont_compressed_size), pixels, &config,
                                         kCodeRanges);
   static_assert(kInterfaceFont == 0, "the first font of the atlas is the default");
 }
@@ -47,4 +47,4 @@ CodeFontScope::~CodeFontScope() {
   if (m_pushed) ImGui::PopFont();
 }
 
-}  // namespace tachyon::viewer
+}  // namespace hotvane::viewer
